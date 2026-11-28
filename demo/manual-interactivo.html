@@ -877,7 +877,7 @@ function scrMiAct() {
   const T = [['✅', 30, 'Cerrados', '#16a34a'], ['⏳', 6, 'Falta cerrar', '#d97706'], ['🩺', 28, 'A cargo', '#2563eb'], ['🤝', 8, 'Ayudante', '#7c3aed']];
   const M = [['A', 4, '#8b5cf6'], ['B', 15, '#2980d9'], ['C', 8, '#1fa971']];
   const mes = [4, 4, 0, 3, 4, 3, 3, 8, 3, 4, 1];
-  return `<div class="ptabs"><span class="on">👤 Mi actividad</span><span>Por servicio</span><span>Por tipo</span></div>
+  return `<div class="s-card" style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(120deg,#7c3aed,#a21caf);color:#fff;border:0;width:fit-content"><span style="font-size:1.1rem">👤</span><span><small style="display:block;font-size:.62rem;letter-spacing:.1em;opacity:.85">VER</small><b>Mi actividad</b></span><span>▾</span></div>
     <div class="s-card" style="background:linear-gradient(120deg,#1e3a8a,#0f766e,#7c3aed);color:#fff;border:0">
       <b style="font-size:.95rem">${R.cir.n}</b><small style="display:block;opacity:.85">Cirugía General · Endoscopía Digestiva</small>
       <p style="margin:6px 0 0;font-size:.85rem">Este año hiciste <b style="font-size:1.2em">36</b> procedimientos, <b>67,7</b> horas de sala, <b>7</b> de urgencia.</p>
@@ -887,6 +887,19 @@ function scrMiAct() {
     <div class="s-card"><b style="font-size:.78rem">📈 Mes a mes</b><div style="display:flex;align-items:flex-end;gap:4px;height:60px;margin-top:6px">${mes.map((v, i) => `<i style="flex:1;height:${v / 8 * 100}%;min-height:3px;border-radius:4px 4px 1px 1px;background:linear-gradient(#0d9488,#2563eb);animation-delay:${i * 50}ms"></i>`).join('')}</div></div>
     <div class="s-card"><b style="font-size:.78rem">🏥 Mis servicios</b><p class="nota" style="margin:4px 0 0">Cirugía General: 26 hechos · mi parte 81 % &nbsp;|&nbsp; Endoscopía Digestiva: 9 hechos · mi parte 67 %</p></div>
     ${btn('estad', '📊 Ver las estadísticas del bloque', '', 'var(--cir)')}`;
+}
+function scrInfPDF() {
+  const C = [['54', 'Finalizadas', '#7c3aed'], ['92,4', 'Horas', '#db2777'], ['5', 'Servicios', '#f97316'], ['6', 'Urgencias', '#0ea5e9']];
+  const I = ['Lo más destacado', 'Ocupación por servicio', 'Realizadas y suspendidas', 'Detalle por servicio', 'Causas de suspensión'];
+  const K = ['#7c3aed', '#db2777', '#f97316', '#0ea5e9', '#10b981'];
+  return `<div class="s-card" style="border:0;color:#fff;background:linear-gradient(120deg,#4c1d95,#7c3aed 30%,#db2777 65%,#f97316)">
+      <small style="opacity:.85;font-size:.6rem;letter-spacing:.14em">HOSPITAL REGIONAL USHUAIA · HRU QUIRÓFANOS</small>
+      <b style="display:block;font-size:1.15rem">Informe estadístico</b><small>Del 01/09 al 28/11</small>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">${['Por servicio', 'Últimos 3 meses', 'Ordenado por Realizadas'].map((t, i) => `<span style="font-size:.66rem;font-weight:800;border-radius:99px;padding:2px 8px;${i ? 'border:1px solid #ffffff88' : 'background:#fff;color:#7c3aed'}">${t}</span>`).join('')}</div></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">${C.map(([n, l, c]) => `<div style="background:${c};color:#fff;border-radius:10px;padding:6px 7px"><b style="font-size:1rem">${n}</b><small style="display:block;font-size:.62rem">${l}</small></div>`).join('')}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:4px">${I.map((t, i) => `<span style="font-size:.64rem;font-weight:700;border:2px solid ${K[i]};border-radius:99px;padding:1px 7px 1px 2px"><i style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:${K[i]};color:#fff;font-style:normal;font-size:.55rem;margin-right:3px">${i + 1}</i>${t}</span>`).join('')}</div>
+    <p class="nota">Sale con lo mismo que ves en la pantalla y la selección que elegiste. Cada médico, lo suyo; la Jefatura, el bloque entero. Sin datos de pacientes.</p>
+    ${btn('infpdf', '📄 Bajar informe PDF', '', 'var(--cir)')}`;
 }
 function scrEstad() {
   const B = [['Cirugía General', 42], ['Traumatología', 31], ['Ginecología y Obst.', 24], ['Urología', 14], ['Otorrino', 9], ['Oftalmología', 8]];
@@ -1411,6 +1424,7 @@ UR({ id: 'urg-fin', e: 'Comparar', r: 'fin', q: 'jef', h: '—', tit: 'Las dos u
 
 /* Acto 5 · Estadísticas y cierre */
 P({ a: 'cie', e: 'Mi actividad', q: 'cir', h: 'Vie 17:30', tit: 'Mi actividad, de un vistazo', txt: 'Al entrar a Estadísticas, cada cirujano o endoscopista ve primero <b>lo suyo</b>: cuántos hizo, cuántos están cerrados y cuántos falta cerrar, a cargo y como ayudante, sus <b>módulos A, B y C</b>, mes a mes y lo que más hizo. Debajo, una tarjeta por cada uno de sus servicios con su parte. Cuenta todo lo hecho, aunque falte cerrarlo.', t: 'estad', go: 'Toque «Ver las estadísticas del bloque»', ver: scrMiAct, ok: 'Y la Jefatura ve el bloque entero.' });
+P({ a: 'cie', e: 'Mi actividad', q: 'cir', h: 'Vie 17:35', tit: 'El informe estadístico en PDF', txt: 'Arriba a la derecha, <b>📄 Bajar informe PDF</b> arma una foto completa de lo que estás viendo, con la misma selección (período, vista, profesional, área). Portada de colores, las cifras principales en fichas, un índice con un número de color por sección y cada gráfico con su franja. La vista se cambia en la barra desplegable <b>Ver ▾</b>.', t: 'infpdf', go: 'Toque «Bajar informe PDF»', ver: scrInfPDF, ok: 'En el cuadro de impresión, «Guardar como PDF»: listo para mandar o imprimir.' });
 P({ a: 'cie', e: 'Estadísticas', q: 'jef', h: 'Vie 18:00', tit: 'Un pantallazo de las estadísticas', txt: 'Todo lo que se firmó en la semana arma los números sin cargar nada a mano: cirugías, puntualidad, suspensiones, LVQ completas, por especialidad. También se bajan en Excel.', t: 'copa', go: 'Toque «Ver la copa de oro de la semana»', ver: scrEstad, ok: 'Y quien más operó se lleva la copa.' });
 P({ a: 'cie', e: 'Copa de oro', q: 'cir', h: 'Dom 21:00', tit: 'La copa de oro', txt: 'Cada semana, el cirujano con más cirugías realizadas gana la copa de oro. Al entrar la ve con papelitos y queda en su medallero.', t: 'festejar', fiesta: true, go: 'Toque «Entregar la copa»', ver: scrCopa, ok: '¡Copa de oro para el Dr. Sosa: 9 cirugías esta semana!' });
 P({ a: 'cie', e: 'Incidencias', q: 'enf', h: 'Jue 09:45', tit: 'Una incidencia, de punta a punta', txt: 'Lo que sale de lo previsto queda registrado con su seguimiento: Pendiente → En Revisión → Resuelta. Ejemplo: en un recuento faltaba una gasa.', t: 'resolver', go: 'Toque «Marcar como Resuelta»', ver: scrIncidencia, ok: 'Incidencia resuelta y asentada. Cuenta en los indicadores de calidad.' });

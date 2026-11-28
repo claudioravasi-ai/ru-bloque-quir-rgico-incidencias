@@ -4786,6 +4786,35 @@
   .est-tabs .tab:not(.active):hover { transform: translateY(-2px); background: var(--card) !important; }
   .est-exp { color: #fff !important; border: 0 !important; background: linear-gradient(120deg, #059669, #0ea5e9) !important; box-shadow: 0 8px 18px -8px #059669; transition: transform .2s; }
   .est-exp:hover { transform: translateY(-2px); }
+  /* 3.55.0 · Informe estadístico en PDF */
+  .est-head-acc { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .est-pdf { color: #fff !important; border: 0 !important; background: linear-gradient(120deg, #7c3aed, #db2777 55%, #f97316) !important; box-shadow: 0 8px 18px -8px #db2777; transition: transform .2s; }
+  .est-pdf:hover { transform: translateY(-2px); }
+  .est-vsel-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 16px; }
+  .est-vsel { position: relative; z-index: 5; }
+  .est-vsel > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; min-width: 270px; padding: 9px 16px 9px 9px; border-radius: 16px; color: #fff;
+    background: linear-gradient(120deg, var(--vc), color-mix(in srgb, var(--vc) 55%, #db2777)); box-shadow: 0 10px 22px -12px var(--vc); transition: transform .2s; }
+  .est-vsel > summary::-webkit-details-marker { display: none; }
+  .est-vsel > summary:hover { transform: translateY(-2px); }
+  .est-vsel-ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; font-size: 1.3rem; background: #ffffff33; }
+  .est-vsel-tx { display: flex; flex-direction: column; line-height: 1.15; flex: 1; min-width: 0; }
+  .est-vsel-tx small { font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+  .est-vsel-tx b { font-size: 1.08rem; font-weight: 900; }
+  .est-vsel-tx b i { font-style: normal; font-size: .78rem; background: #fff; color: var(--vc); border-radius: 99px; padding: 1px 8px; margin-left: 4px; vertical-align: 2px; }
+  .est-vsel-fl { font-size: 1.1rem; transition: transform .25s; }
+  .est-vsel[open] .est-vsel-fl { transform: rotate(180deg); }
+  .est-vsel-m { position: absolute; top: calc(100% + 8px); left: 0; width: max(100%, 320px); max-width: calc(100vw - 32px); padding: 8px; border-radius: 18px; background: var(--card, #fff);
+    border: 1px solid var(--line, #e2e8f0); box-shadow: 0 24px 50px -18px #0f172a55; display: grid; gap: 6px; }
+  .est-vsel-m button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 8px 12px 8px 8px; border-radius: 13px; border: 2px solid transparent; background: none; color: var(--ink, #0f172a); cursor: pointer;
+    font: inherit; animation: estVselIn .28s both; animation-delay: calc(var(--i) * 45ms); }
+  .est-vsel-m button .est-vsel-ic { background: color-mix(in srgb, var(--vc) 16%, transparent); }
+  .est-vsel-m button small { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--muted, #64748b); opacity: 1; font-size: .8rem; }
+  .est-vsel-m button:hover { background: color-mix(in srgb, var(--vc) 9%, transparent); }
+  .est-vsel-m button.on { border-color: var(--vc); background: color-mix(in srgb, var(--vc) 10%, transparent); }
+  .est-vsel-m button em { font-style: normal; font-weight: 900; color: var(--vc); font-size: 1.1rem; }
+  @keyframes estVselIn { from { opacity: 0; transform: translateY(-6px); } }
+  .est-vsel-quitar { border: 2px solid #10b981; color: #047857; background: #ecfdf5; border-radius: 12px; padding: 8px 12px; font-weight: 800; cursor: pointer; }
+  @media (max-width: 560px) { .est-vsel, .est-vsel > summary { width: 100%; min-width: 0; } }
   .est-exp-i { display: inline-flex; animation: estBaja 1.8s ease-in-out infinite; }
   @keyframes estBaja { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(3px); } }
   @media (prefers-reduced-motion: reduce) { .est-chip, .est-exp-i { animation: none !important; } }
@@ -10673,7 +10702,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.54.1';
+const APP_VERSION = '3.55.0';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -26250,7 +26279,10 @@ function renderEstadisticas() {
           <p class="page-sub">Producción por servicio, por cirujano y por tipo de cirugía — ${fmtFecha(desde)} al ${fmtFecha(hasta)}</p>
         </div>
       </div>
-      <button class="btn btn-sm est-exp" onclick="exportarEstadisticas()"><span class="est-exp-i">${ICONS.download}</span> Exportar CSV</button>
+      <div class="est-head-acc">
+        <button class="btn btn-sm est-pdf" onclick="estBajarPDF()" title="Un informe en PDF con todo lo que muestra esta pantalla, con la selección que eligió"><span class="est-exp-i">${ICONS.download}</span> Bajar informe PDF</button>
+        <button class="btn btn-sm est-exp" onclick="exportarEstadisticas()"><span class="est-exp-i">${ICONS.download}</span> Exportar CSV</button>
+      </div>
     </div>
 
     ${oroMedallero()}
@@ -26315,15 +26347,150 @@ function renderEstadisticas() {
     ${seccionEstGrupos(clave, visibles, { todoElBloque, totBloqueMin: totBloque.minutos, tot, causasArr, porServ })}`}`}`;
   if (esYo) emaContar();
 }
+/* ================= 3.55.0 · INFORME ESTADÍSTICO EN PDF =================
+   Pedido de Claudio (28-11): «una foto completa» de la solapa Estadísticas tal cual se ve,
+   con la selección elegida (por profesional, por servicio, por cirujano, por tipo, período,
+   área, rol), con un diseño de colores vivos y fácil de leer. Se arma en el equipo, con lo
+   que la pantalla ya muestra a quien la mira: no agrega datos que esa persona no vea. */
+const EPDF_COL = ['#7c3aed', '#db2777', '#f97316', '#0ea5e9', '#10b981', '#eab308', '#ef4444', '#6366f1', '#14b8a6', '#a855f7'];
+function estSeleccionTexto(main) {
+  const vistos = new Set(), out = [];
+  const poner = (t, tipo) => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t && !vistos.has(t)) { vistos.add(t); out.push({ t, tipo }); } };
+  poner((estVistas().find((v) => v.k === estTab) || {}).n, 'vista');
+  main.querySelectorAll('.est-preset.on').forEach((b) => { const c = b.cloneNode(true); c.querySelectorAll('i').forEach((i) => i.remove()); poner(c.textContent, 'filtro'); });
+  main.querySelectorAll('select').forEach((s) => { if (!s.value || !s.selectedOptions[0]) return;
+    poner((s.closest('.estv-orden') ? 'Ordenado por ' : '') + s.selectedOptions[0].textContent, s.closest('.estv-orden') ? 'filtro' : 'quien'); });
+  main.querySelectorAll('.ema-chips button.on').forEach((b) => { const t = b.textContent.trim(); poner(t === 'Todo' ? 'Todas las áreas' : t, 'filtro'); });
+  if (estServicio) poner('Servicio: ' + estServicio, 'filtro');
+  return out;
+}
+function estInformeHTML() {
+  const main = $('main'); if (!main) return '';
+  const u = usuarioActual();
+  const [desde, hasta] = estRango();
+  const sel = estSeleccionTexto(main);
+  const clon = main.cloneNode(true);
+  const selOrig = main.querySelectorAll('select'), inOrig = main.querySelectorAll('input');
+  clon.querySelectorAll('select').forEach((s, i) => { const o = selOrig[i]; const sp = document.createElement('b'); sp.className = 'epdf-val';
+    sp.textContent = o && o.selectedOptions[0] && o.value ? o.selectedOptions[0].textContent : '—'; s.replaceWith(sp); });
+  clon.querySelectorAll('input').forEach((el, i) => { const o = inOrig[i]; const sp = document.createElement('b'); sp.className = 'epdf-val';
+    const v = (o && o.value) || ''; sp.textContent = el.type === 'date' && v ? fmtFecha(v) : v || '—'; el.replaceWith(sp); });
+  clon.querySelectorAll('[data-cuenta]').forEach((el) => { el.textContent = el.dataset.cuenta; });
+  clon.querySelectorAll('details').forEach((d) => { d.open = true; });
+  clon.querySelectorAll('.page-head, .est-toolbar, .est-tabs, .est-vsel-fila, .kpi-grid, .ema-tiles, .ema-chips, .estv-seg, .ema-elegir, script').forEach((el) => el.remove());
+  clon.querySelectorAll('.banner').forEach((b) => { if (/^\s*Cómo leer/.test(b.textContent)) b.remove(); });
+  clon.querySelectorAll('.estv-dest').forEach((d) => d.insertAdjacentHTML('beforebegin', '<h3 class="epdf-h">Lo más destacado</h3>'));
+  clon.querySelectorAll('*').forEach((el) => { [...el.attributes].forEach((a) => { if (/^on/i.test(a.name)) el.removeAttribute(a.name); }); });
+  // Índice: cada título de la pantalla recibe un número de color, y la portada los lista.
+  const tits = [];
+  clon.querySelectorAll('h2, h3, .card-title, .estv-barra-t').forEach((h) => {
+    if (h.closest('.ema-serv, .estv-cards, .epdf-num')) return;
+    const txt = (h.childNodes[0] && h.childNodes[0].textContent || h.textContent).replace(/\s+/g, ' ').trim();
+    if (!txt) return;
+    const n = tits.length + 1, col = EPDF_COL[(n - 1) % EPDF_COL.length];
+    const id = 'epdf-s' + n;
+    h.id = id; h.classList.add('epdf-tit'); h.style.setProperty('--ec', col);
+    h.insertAdjacentHTML('afterbegin', `<span class="epdf-num" style="background:${col}">${n}</span>`);
+    tits.push({ n, txt, col, id });
+  });
+  // «En una mirada»: las cifras grandes de la pantalla, en fichas de color.
+  const cifras = [];
+  main.querySelectorAll('.kpi').forEach((k) => { const v = k.querySelector('.kpi-val'), l = k.querySelector('.kpi-label'), m = k.querySelector('.kpi-meta');
+    if (v && l) cifras.push({ v: v.textContent.trim(), l: l.textContent.trim(), m: m ? m.textContent.trim() : '' }); });
+  main.querySelectorAll('.ema-tile').forEach((k) => { const v = k.querySelector('b'), l = k.querySelector('small'), m = k.querySelector('em');
+    if (v && l) cifras.push({ v: (v.dataset.cuenta || v.textContent).trim(), l: l.textContent.trim(), m: m ? m.textContent.trim() : '' }); });
+  if (!cifras.length) main.querySelectorAll('.ema-frase b').forEach((b) => cifras.push({ v: (b.dataset.cuenta || b.textContent).trim(), l: '', m: '' }));
+  const css = [...document.querySelectorAll('style')].map((s) => s.textContent).join('\n');
+  const tema = document.body.dataset.tema && document.body.dataset.tema !== 'noche' ? ` data-tema="${esc(document.body.dataset.tema)}"` : '';
+  const vista = (sel.find((s) => s.tipo === 'vista') || { t: 'Estadísticas' }).t;
+  const quien = u ? u.nombre : jefe ? JEFATURA : director ? 'Dirección Médica' : '';
+  const ahora = nowDT();
+  const archivo = `informe-estadistico-${sinTildes(vista).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${desde}_${hasta}`;
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><base href="${esc(location.href.split(/[?#]/)[0])}"><title>${esc(archivo)}</title>
+  <style>${css}</style>
+  <style>
+    @page { size: A4 landscape; margin: 9mm 9mm 12mm; }
+    *, *::before, *::after { animation-duration: .001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { background: #fff !important; }
+    body { margin: 0; display: block !important; overflow: visible !important; height: auto !important; }
+    .epdf { max-width: 1120px; margin: 0 auto; padding: 0 4px; }
+    .main { padding: 0 !important; margin: 0 !important; overflow: visible !important; height: auto !important; }
+    .epdf-tapa { position: relative; overflow: hidden; border-radius: 22px; padding: 26px 30px 22px; color: #fff;
+      background: radial-gradient(circle at 92% 10%, #f9731688 0 120px, transparent 121px), radial-gradient(circle at 78% 120%, #facc1566 0 150px, transparent 151px),
+        linear-gradient(120deg, #4c1d95, #7c3aed 30%, #db2777 65%, #f97316); }
+    .epdf-tapa small { display: block; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 800; opacity: .9; }
+    .epdf-tapa h1 { margin: 4px 0 2px; font-size: 34px; line-height: 1.1; font-weight: 900; }
+    .epdf-tapa .per { font-size: 17px; font-weight: 700; opacity: .96; }
+    .epdf-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .epdf-chips span { background: #ffffff26; border: 1px solid #ffffff66; border-radius: 99px; padding: 5px 13px; font-weight: 800; font-size: 13px; }
+    .epdf-chips span.vista { background: #fff; color: #7c3aed; border-color: #fff; }
+    .epdf-firma { margin-top: 12px; font-size: 12px; opacity: .9; }
+    .epdf-mirada { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 16px 0 6px; }
+    .epdf-c { border-radius: 16px; padding: 12px 14px 11px; color: #fff; background: var(--c); box-shadow: 0 10px 22px -14px var(--c); break-inside: avoid; }
+    .epdf-c b { display: block; font-size: 30px; line-height: 1.05; font-weight: 900; }
+    .epdf-c span { display: block; font-weight: 800; font-size: 13px; margin-top: 3px; }
+    .epdf-c em { display: block; font-style: normal; font-size: 11px; opacity: .92; margin-top: 2px; }
+    .epdf-sub { font-size: 12px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: #7c3aed; margin: 16px 0 6px; }
+    .epdf-ind { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 18px; padding: 0; list-style: none; }
+    .epdf-ind li { display: flex; align-items: center; gap: 7px; border: 2px solid var(--ec); border-radius: 99px; padding: 3px 12px 3px 3px; font-weight: 700; font-size: 12.5px; color: #1e293b; }
+    .epdf-ind li i, .epdf-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-style: normal; font-weight: 900; font-size: 12px; flex: none; }
+    .epdf-ind li i { background: var(--ec); }
+    .epdf-ind a { color: inherit; text-decoration: none; }
+    .epdf-tit { display: flex !important; align-items: center; gap: 9px; border-left: 6px solid var(--ec); padding-left: 10px !important; }
+    .epdf-num { margin-right: 2px; }
+    .epdf-val { display: inline-block; background: #f1f5f9; border-radius: 8px; padding: 3px 10px; color: #0f172a; }
+    .epdf-foto { border-top: 3px dashed #e9d5ff; padding-top: 14px; }
+    .epdf-foto .page-head { margin-bottom: 10px; }
+    .kpi, .ema-card, .ema-tile, .ema-serv, .card, .chart-card, tr, .banner, .ema-hero, li { break-inside: avoid; page-break-inside: avoid; }
+    .epdf-tit, .estv-barra, .epdf-h { break-after: avoid; page-break-after: avoid; }
+    .epdf-pie { margin-top: 18px; display: flex; justify-content: space-between; gap: 12px; font-size: 11px; color: #64748b; border-top: 2px solid #f1f5f9; padding-top: 8px; }
+    .epdf-barra { position: sticky; top: 0; z-index: 9; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #0f172aee; }
+    .epdf-barra button { border: 0; border-radius: 12px; padding: 10px 18px; font-weight: 800; font-size: 15px; cursor: pointer; color: #fff; background: linear-gradient(120deg, #7c3aed, #db2777); }
+    @media print { .epdf-barra { display: none; } }
+  </style></head><body${tema}>
+  ${ESTPDF_MUESTRA ? '<div class="epdf-barra"><button onclick="print()">Guardar como PDF</button></div>' : ''}
+  <div class="epdf">
+    <header class="epdf-tapa">
+      <small>Hospital Regional Ushuaia · HRU Quirófanos</small>
+      <h1>Informe estadístico</h1>
+      <div class="per">Del ${fmtFecha(desde)} al ${fmtFecha(hasta)}</div>
+      <div class="epdf-chips">${sel.map((s) => `<span class="${s.tipo}">${esc(s.t)}</span>`).join('')}</div>
+      <div class="epdf-firma">Generado por ${esc(quien || '—')} · ${esc(fmtDT(ahora))} h</div>
+    </header>
+    ${cifras.length ? `<div class="epdf-sub">En una mirada</div><div class="epdf-mirada">${cifras.slice(0, 10).map((c, i) => `<div class="epdf-c" style="--c:${EPDF_COL[i % EPDF_COL.length]}"><b>${esc(c.v)}</b><span>${esc(c.l)}</span>${c.m ? `<em>${esc(c.m)}</em>` : ''}</div>`).join('')}</div>` : ''}
+    ${tits.length ? `<div class="epdf-sub">Qué hay en este informe</div><ol class="epdf-ind">${tits.map((t) => `<li style="--ec:${t.col}"><i>${t.n}</i><a href="#${t.id}">${esc(t.txt)}</a></li>`).join('')}</ol>` : ''}
+    <div class="epdf-foto">${clon.innerHTML}</div>
+    <div class="epdf-pie"><span>Informe armado en el equipo con lo mismo que muestra la pantalla a quien lo generó. Uso interno: guárdelo en lugar seguro (Ley 25.326).</span><span>${esc(archivo)}.pdf</span></div>
+  </div></body></html>`;
+}
+let ESTPDF_MUESTRA = false;
+function estBajarPDF() {
+  const html = estInformeHTML(); if (!html) return;
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;left:-12000px;top:0;width:1123px;height:800px;border:0';
+  document.body.appendChild(f);
+  const d = f.contentDocument; d.open(); d.write(html); d.close();
+  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} setTimeout(() => f.remove(), 3000); }, 600);
+  toastTurno('Informe listo: elija «Guardar como PDF»', '#7c3aed');
+}
 /* Solapas de Estadísticas. «Mi actividad» va primero y es la que se abre al entrar. */
+/* 3.55.0 · Pedido de Claudio (28-11): la vista se elige en una barra desplegable, con un color por vista. */
+function estVistas() {
+  return [
+    { k: 'yo', n: estTodoElBloque() ? 'Por profesional' : 'Mi actividad', i: '👤', c: '#7c3aed', s: estTodoElBloque() ? 'el tablero de un profesional' : 'lo que hiciste en el período' },
+    { k: 'servicio', n: 'Por servicio', i: '🏥', c: '#0ea5e9', s: 'producción de cada servicio' },
+    { k: 'cirujano', n: 'Por cirujano', i: '🩺', c: '#10b981', s: estTodoElBloque() ? 'rendimiento de cada cirujano' : 'sus propios datos' },
+    { k: 'tipo', n: 'Por tipo de cirugía', i: '🧩', c: '#f97316', s: 'qué se operó y cuánto' },
+  ];
+}
 function estTabsHTML(clave, nServ) {
-  return `<div class="tabs est-tabs">
-      <button class="tab ${clave === 'yo' ? 'active' : ''}" onclick="estTab='yo';renderEstadisticas()">👤 ${estTodoElBloque() ? 'Por profesional' : 'Mi actividad'}</button>
-      <button class="tab ${clave === 'servicio' ? 'active' : ''}" onclick="estTab='servicio';estServicio='';renderEstadisticas()">${ICONS.layers.replace('18', '15')} Por servicio${nServ ? ` <span class="n">${nServ}</span>` : ''}</button>
-      <button class="tab ${clave === 'cirujano' ? 'active' : ''}" onclick="estTab='cirujano';renderEstadisticas()">${ICONS.steth} Por cirujano</button>
-      <button class="tab ${clave === 'tipo' ? 'active' : ''}" onclick="estTab='tipo';renderEstadisticas()">${ICONS.pieChart.replace('18', '15')} Por tipo de cirugía</button>
-      ${clave === 'cirujano' && estServicio ? `<button class="tab" onclick="estServicio='';renderEstadisticas()">${ICONS.x} Quitar filtro: ${esc(estServicio)}</button>` : ''}
-    </div>`;
+  const V = estVistas(), act = V.find((v) => v.k === clave) || V[0];
+  return `<div class="est-vsel-fila"><details class="est-vsel" style="--vc:${act.c}">
+      <summary aria-label="Elegir qué ver"><span class="est-vsel-ic">${act.i}</span><span class="est-vsel-tx"><small>Ver</small><b>${esc(act.n)}${clave === 'servicio' && nServ ? ` <i>${nServ}</i>` : ''}</b></span><span class="est-vsel-fl">▾</span></summary>
+      <div class="est-vsel-m" role="listbox">${V.map((v, n) => `<button role="option" aria-selected="${v.k === clave}" class="${v.k === clave ? 'on' : ''}" style="--vc:${v.c};--i:${n}"
+        onclick="estTab='${v.k}';${v.k === 'servicio' ? "estServicio='';" : ''}renderEstadisticas()"><span class="est-vsel-ic">${v.i}</span><span class="est-vsel-tx"><b>${esc(v.n)}</b><small>${esc(v.s)}</small></span>${v.k === clave ? '<em>✓</em>' : ''}</button>`).join('')}</div>
+    </details>
+    ${clave === 'cirujano' && estServicio ? `<button class="est-vsel-quitar" onclick="estServicio='';renderEstadisticas()">✕ Quitar filtro: ${esc(estServicio)}</button>` : ''}</div>`;
 }
 
 /* ================= RECLAMOS (canal Jefe a Jefe) ================= */

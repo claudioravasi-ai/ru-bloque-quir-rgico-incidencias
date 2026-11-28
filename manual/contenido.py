@@ -15,7 +15,7 @@ Formato de los bloques:
 En los textos, **así** va en negrita.
 """
 
-VERSION = '3.54.1'
+VERSION = '3.55.0'
 FECHA = 'Noviembre de 2026'
 
 PORTADA = {
@@ -464,6 +464,8 @@ BLOQUES = [
     '**Mi actividad cuenta todo lo hecho** (operado o realizado), esté cerrado o no, y lo separa: así nadie ve «cero» porque le falte un parte. Las otras solapas siguen contando solo lo **cerrado**.',
     '**Una tarjeta por cada servicio.** Quien es de dos servicios —por ejemplo, Cirugía General y Endoscopía Digestiva— ve una tarjeta por cada uno: hechos, cerrados, horas, urgencias, suspendidos, módulos del servicio, lo que más se hizo y **«Mi parte del servicio»**. Lo hecho en la Sala de Endoscopía cuenta en Endoscopía Digestiva aunque el turno diga otro servicio. De los colegas no se ve ningún nombre.',
     '**Jefatura y Dirección:** la misma solapa se llama «Por profesional» y tiene un desplegable para elegir a quién mirar.',
+    '**Ver (desde la 3.55).** La vista se elige en la barra desplegable **Ver**: Mi actividad (o Por profesional), Por servicio, Por cirujano y Por tipo de cirugía.',
+    '**Bajar informe PDF (desde la 3.55).** Arma una foto completa de la pantalla, con la selección elegida, en un PDF de colores con portada, cifras principales e índice. Cada uno lo baja con lo que ve en su pantalla.',
     'El período arranca en el **año en curso** (antes, en el mes, y a principios de mes casi todo daba cero).',
     'Volumen por período, por servicio, por cirujano y por tipo de cirugía; urgencias y programación fuera de horario por separado.',
     'Suspensiones y sus causas; distribución por complejidad; espera quirúrgica, con alerta sobre los turnos que superan los 90 días.',
@@ -592,6 +594,13 @@ BLOQUES = [
 
 # ─────────────────────────────────────────────────────────────── 14
 ('h1', '14. Novedades de las versiones 3.12 a 3.42'),
+('h2', 'Versión 3.55.0 — Informe estadístico en PDF; la vista se elige en una barra desplegable'),
+('ul', [
+    '**Bajar informe PDF.** En Estadísticas, arriba a la derecha, el botón **Bajar informe PDF** arma una foto completa de lo que se ve en ese momento, con la misma selección: período, vista (Mi actividad o Por profesional, Por servicio, Por cirujano, Por tipo de cirugía), profesional elegido, área, orden. En el cuadro de impresión se elige **Guardar como PDF**.',
+    '**Diseño del informe.** Hoja A4 acostada. Portada de colores con el período y la selección en etiquetas, quién lo generó y cuándo; **En una mirada** con las cifras principales en fichas de color; **Qué hay en este informe**, un índice con un número de color por sección; y cada sección de la pantalla con su número y su franja del mismo color. No lleva botones ni ayudas para tocar.',
+    '**Cada uno, lo suyo.** El informe sale con lo mismo que la pantalla le muestra a quien lo baja: el médico, su actividad y la de su servicio sin nombres de colegas; la Jefatura y la Dirección, el bloque entero. Se arma en el equipo, sin pasar por ningún servidor, y no lleva datos de pacientes.',
+    '**Ver: barra desplegable.** Las solapas Por profesional / Por servicio / Por cirujano / Por tipo de cirugía pasaron a un botón de color que dice qué se está viendo; al tocarlo se despliega la lista, cada opción con su color, su ícono y una línea que explica qué muestra.',
+]),
 ('h2', 'Versión 3.54.1 — Cambio de fecha: se ve al volver a entrar y el consentimiento pasa a «Falta firmar»'),
 ('ul', [
     '**Salir y volver a entrar muestra lo último.** Antes, si se salía de la cuenta y se volvía a entrar sin cerrar la app, a veces quedaba a la vista la copia del tablero público (por ejemplo, con la fecha vieja de un turno recién pasado a otro día) y ningún botón guardaba —tampoco «Reenviar el pase»— hasta cerrar y abrir la app. Ahora la sesión se marca antes de volver a escuchar la base y, si quedó la copia pública, se reemplaza en el acto por los datos reales. Si igual se toca algo sobre datos viejos, la app avisa «ya se actualizaron, repita lo que estaba haciendo».',
