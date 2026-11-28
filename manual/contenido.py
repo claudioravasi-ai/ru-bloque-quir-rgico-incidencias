@@ -15,7 +15,7 @@ Formato de los bloques:
 En los textos, **así** va en negrita.
 """
 
-VERSION = '3.55.0'
+VERSION = '3.55.1'
 FECHA = 'Noviembre de 2026'
 
 PORTADA = {
@@ -594,6 +594,13 @@ BLOQUES = [
 
 # ─────────────────────────────────────────────────────────────── 14
 ('h1', '14. Novedades de las versiones 3.12 a 3.42'),
+('h2', 'Versión 3.55.1 — Tres copas de oro, una por área; el informe PDF completo también en Safari'),
+('ul', [
+    '**Tres copas de oro.** Cada semana hay una copa para **Cirugías** (🔪, Quirófanos), otra para **Endoscopías** (🔭, Sala de Endoscopía) y otra para **Cesáreas y partos** (👶, Obstetricia). Cada una cuenta solo lo de su área y lo dice con su palabra: «3 endoscopías», no «3 cirugías». Quien gana en dos áreas se lleva las dos.',
+    '**Mis copas de oro** en Estadísticas: una tarjeta de color por área, con cuántas copas lleva (×2) y debajo cada semana. Las copas ganadas antes de esta versión se ubican solas en su área según lo que contaron.',
+    'El Panel avisa «¡Va primero en la copa de Endoscopías!» (o la que corresponda) y el asistente «Preguntale a la app» responde sobre la copa del área en la que más hizo en la semana.',
+    '**Informe PDF:** en Safari el anillo de «Mi actividad» salía vacío (un brillo decorativo lo tapaba) y algunas tarjetas en blanco. Ahora el informe sale con todo dibujado en Safari, Chrome y en el iPhone, y las tarjetas no se cortan entre hojas.',
+]),
 ('h2', 'Versión 3.55.0 — Informe estadístico en PDF; la vista se elige en una barra desplegable'),
 ('ul', [
     '**Bajar informe PDF.** En Estadísticas, arriba a la derecha, el botón **Bajar informe PDF** arma una foto completa de lo que se ve en ese momento, con la misma selección: período, vista (Mi actividad o Por profesional, Por servicio, Por cirujano, Por tipo de cirugía), profesional elegido, área, orden. En el cuadro de impresión se elige **Guardar como PDF**.',
@@ -1237,7 +1244,7 @@ BLOQUES = [
     '**Panel como centro de mando:** saludo con reloj en vivo y cuenta regresiva al próximo cierre de solicitudes. **Quirófanos en vivo**: cuatro píldoras que se tocan (parte de hoy, en curso, en validación, suspendidas del mes) y una línea de tiempo de 8 a 20 h por sala (o de 24 h, desde la 3.22.1; las urgencias y emergencias, en rojo con 🚑 y titilando), con cada cirugía como un bloque del color de su estado, la línea de la hora actual que avanza sola, la luz de cada sala (en uso, con turnos, libre) y las cirugías propias marcadas en dorado. Tocar un bloque abre la ficha; sin sesión no se ve ningún paciente.',
     '**Roles de Enfermería e Instrumentación** con cuenta propia: Mi Sala (equipo de cada cirugía, Lista de Verificación por fases, recuento que frena la Salida si no coincide, cajas e insumos) y Relevo de turno (sección 3.2). Los insumos los verifica Instrumentación en lugar de Farmacia.',
     '**Reconocimiento entre colegas** (solapa nueva, un único voto para médicos, enfermería e instrumentación): Distinción del mes por voto secreto con valores, Servicio del mes, Vocación HRU del año, Muro de gratitud con filtro y aviso a la Jefatura, e insignias personales.',
-    '**Premio de oro de la semana:** de lunes a domingo la app cuenta lo que cada cirujano operó como cirujano principal en todo el bloque —programadas, urgencias, endoscopías y cesáreas, ya realizadas—. Quien va primero lo ve en el Panel con un mensaje de aliento. El lunes, el ganador ve al abrir la app la copa de oro con papelitos de colores (2 segundos) y su mensaje; el premio queda en su legajo y en un **medallero** en sus Estadísticas (pasar el mouse o tocar una copa repite el festejo). Los integrantes de su especialidad ven un aviso de 2 segundos que se borra solo; a ellos no les queda nada guardado. Si hay empate, la copa es compartida.',
+    '**Premio de oro de la semana (tres copas desde la 3.55.1):** de lunes a domingo la app cuenta, por separado, lo que cada profesional hizo como principal en cada área, ya realizado: **Cirugías** (Quirófanos: programadas y urgencias), **Endoscopías** y **Cesáreas y partos**. Hay una copa por área y cada una se nombra con su palabra. Quien va primero lo ve en el Panel con un mensaje de aliento. El lunes, el ganador ve al abrir la app la copa de oro con papelitos de colores (2 segundos) y su mensaje; el premio queda en su legajo y en el **medallero** de sus Estadísticas, con una tarjeta por área (pasar el mouse o tocar una copa repite el festejo). Los integrantes de su especialidad ven un aviso de 2 segundos que se borra solo; a ellos no les queda nada guardado. Si hay empate, la copa es compartida.',
     '**Menú lateral nuevo:** íconos de color, una luz que acompaña a la opción señalada y el buscador **Ir a…** (también con Ctrl K o ⌘K). Salieron del menú *Parte Quirúrgico* y *Nueva Incidencia* (se abren desde el Panel). *Descargas* nace cerrada. El **Libro Blanco** es un librito en 3D que se abre al pasar el mouse.',
     '**Estados del turno como línea de metro**: el camino normal en siete estaciones y los desvíos aparte; tocar una estación explica qué significa.',
     '**Día cerrado:** cartel luminoso «Quirófanos cerrados» con dos salidas: **Pedir la apertura** (arma el pedido a la Jefatura en Reclamos) e **Ir al turno de urgencia**.',
