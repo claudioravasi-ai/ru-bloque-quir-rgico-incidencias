@@ -6022,6 +6022,42 @@
   .oro-med { display: flex; flex-direction: column; align-items: center; padding: 8px 12px; border-radius: 14px; background: #fff; border: 1px solid #fde68a; min-width: 110px; }
   .oro-med { cursor: pointer; transition: transform .25s cubic-bezier(.3,1.5,.5,1), box-shadow .25s; }
   .oro-med:hover, .oro-med:focus-visible { transform: translateY(-4px) scale(1.06); box-shadow: 0 10px 22px -10px #d4a017; }
+  /* 3.55.2 · Ventana de aliento */
+  .al-ov { position: fixed; inset: 0; z-index: 1300; display: flex; justify-content: center; align-items: flex-start; padding: 12px; overflow-y: auto; background: rgba(15, 23, 42, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); transition: background .3s, backdrop-filter .3s; }
+  .al-ov.open { background: rgba(15, 23, 42, .78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .al-ov.sale { background: rgba(15, 23, 42, 0); }
+  .al-ov .al { position: relative; width: min(440px, 100%); margin: auto 0; border-radius: 26px; overflow: hidden; background: #fff; color: #0f172a; box-shadow: 0 40px 80px -30px #0f172a99;
+    opacity: 0; transform: translateY(30px) scale(.92); transition: opacity .35s, transform .5s cubic-bezier(.2, 1.4, .4, 1); }
+  .al-ov.open .al { opacity: 1; transform: none; }
+  .al-ov.sale .al { opacity: 0; transform: translateY(20px) scale(.95); transition: opacity .25s, transform .3s ease-in; }
+  .al-cab { position: relative; padding: 16px 20px 44px; color: #fff; text-align: center; background: var(--g); }
+  .al-cab small { font-size: .7rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; opacity: .9; }
+  .al-cat { margin-top: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; animation: alCat .6s .25s both; }
+  .al-cat span { font-size: .68rem; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; background: rgba(255,255,255,.22); border-radius: 99px; padding: 2px 10px; }
+  .al-cat b { font-size: 1.7rem; font-weight: 900; line-height: 1.1; text-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  .al-cat em { font-style: normal; font-weight: 700; font-size: .95rem; opacity: .95; }
+  @keyframes alCat { from { opacity: 0; transform: scale(.8); } }
+  .al-ic { width: 70px; height: 70px; margin: 8px auto 0; display: grid; place-items: center; font-size: 2.4rem; border-radius: 50%; background: rgba(255,255,255,.2); animation: alLate 2.2s ease-in-out infinite; }
+  .al-conejo .al-ic span { filter: brightness(.18) contrast(1.2); }
+  @keyframes alLate { 0%, 100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.1) rotate(4deg); } }
+  .al-ola { position: absolute; left: -1px; bottom: -1px; width: calc(100% + 2px); height: 40px; }
+  .al-cuerpo { padding: 2px 22px 18px; text-align: center; }
+  .al-frase { font-size: 1.08rem; font-weight: 700; line-height: 1.35; margin: 0; color: #334155; }
+  .al-autor { display: block; margin-top: 6px; font-size: .9rem; font-weight: 700; color: #64748b; }
+  .al-comp { margin: 12px 0 4px; padding: 10px 14px; border-radius: 16px; background: #f8fafc; text-align: left; }
+  .al-comp b { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #64748b; }
+  .al-fila { display: grid; grid-template-columns: 84px 1fr 40px; align-items: center; gap: 8px; margin-top: 8px; font-size: .9rem; font-weight: 700; }
+  .al-bar { height: 12px; border-radius: 99px; background: #e2e8f0; overflow: hidden; }
+  .al-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--c); transition: width 1.1s .45s cubic-bezier(.2, .9, .3, 1); }
+  .al-ov.open .al-bar i { width: var(--w); }
+  .al-fila span:last-child { text-align: right; font-size: 1rem; }
+  .al-nota { font-size: .78rem; color: #64748b; margin: 8px 0 0; }
+  .al-acc { display: grid; gap: 8px; margin-top: 12px; }
+  @media (min-width: 560px) { .al-acc { grid-template-columns: 1fr 1fr; } }
+  .al-acc button { border: 0; border-radius: 14px; padding: 13px; font: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; min-height: 48px; }
+  .al-si { color: #fff; background: var(--g); box-shadow: 0 10px 20px -10px rgba(15,23,42,.5); }
+  .al-no { background: #f1f5f9; color: #334155; }
+  @media (prefers-reduced-motion: reduce) { .al-ov .al, .al-bar i { transition: none; } .al-ic { animation: none; } }
   /* 3.55.1 · Una copa por área */
   .oro-a-qx { --oa: #2563eb; --ob: #7c3aed; } .oro-a-endo { --oa: #0d9488; --ob: #0ea5e9; } .oro-a-obs { --oa: #d946ef; --ob: #f97316; }
   .oro-copas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
@@ -10722,7 +10758,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.55.1';
+const APP_VERSION = '3.55.2';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -14789,6 +14825,7 @@ function renderPanel() {
   panelAnimar();
   paMontar();
   setTimeout(oroRevisar, 700);
+  setTimeout(alientoRevisar, 2600);
   setTimeout(recRevisarCeremonia, 3200);
 }
 
@@ -19403,8 +19440,8 @@ function oroAreaPremio(p) {
   const qx = (p.prog || 0) + (p.urg || 0), en = p.endo || 0, ob = p.obst || 0;
   return en >= qx && en >= ob ? 'endo' : ob > qx ? 'obs' : 'qx';
 }
-function oroSemana(lunes, area) {
-  const dom = sumarDias(lunes, 6);
+function oroSemana(lunes, area, hasta) {
+  const dom = hasta || sumarDias(lunes, 6);
   const map = {};
   DB.cirugias.forEach((c) => {
     if (!operada(c) || !c.fecha || c.fecha < lunes || c.fecha > dom) return;
@@ -19501,6 +19538,105 @@ function oroRevisar() {
     oroModal(`🏆 Copa de oro de ${esc(ORO_AREAS[a].n)}`, `<b>${esc(g.nombre)}</b>, perteneciente a vuestra especialidad${esp ? ' (' + esc(esp) + ')' : ''}, fue galardonado/a con la <b>mayor cantidad de ${esc(ORO_AREAS[a].us)} de la semana</b>: ${g.n} ${esc(ORO_AREAS[a].donde)}. ¡Felicitaciones al equipo!`, true);
   }
 }
+/* ================= 3.55.2 · VENTANA DE ALIENTO =================
+   Pedido de Claudio (28-11): si un médico queda por debajo del promedio de su área en la
+   semana, al entrar le sale una ventana con una frase (ironía liviana o frase célebre, sin
+   tocar la familia ni la plata: se le recomendó así y lo aprobó) y la comparación con el
+   promedio. Reglas: la semana completa anterior (de lunes a domingo); se compara con el
+   promedio de los profesionales que hicieron algo en esa área; no sale si esa semana no tuvo
+   turnos en el área (licencia, vacaciones); sale como mucho una vez por semana; la ve solo él
+   y nunca nombra a nadie. Las frases rotan sin repetirse hasta pasar todas. */
+const ALIENTO_FRASES = [
+  ['El quirófano te extraña. Dice que pasás poco a visitarlo.', ''],
+  ['Tus estadísticas están en modo ahorro de energía. ¿Las despertamos?', ''],
+  ['A este ritmo, la copa de oro va a pensar que sos un mito.', ''],
+  ['El bisturí preguntó por vos. Le dijimos que estabas ocupado… ¿era verdad?', ''],
+  ['Que la inspiración te encuentre trabajando.', 'Pablo Picasso'],
+  ['La suerte es lo que sucede cuando la preparación se encuentra con la oportunidad.', 'Séneca'],
+  ['No cuentes los días: hacé que los días cuenten.', 'Muhammad Ali'],
+  ['La grilla tiene huecos con tu nombre escrito en lápiz.', ''],
+  ['Hasta la camilla tiene más horas de quirófano este mes.', ''],
+  ['El éxito es la suma de pequeños esfuerzos repetidos día tras día.', 'Robert Collier'],
+  ['La lámpara scialítica pregunta si la vas a prender este mes.', ''],
+  ['Lo que se hace con ganas no cansa: lo que cansa es esperar.', ''],
+];
+/* 28-11 · Tres categorías según cuántos casos le faltan para el promedio del área en las
+   últimas 4 semanas (pedido de Claudio; la tercera la eligió él: «Estatua de plaza»).
+   Con menos de 5 por debajo no sale nada. La categoría se ve SOLO en esta ventana privada. */
+const ALIENTO_CATS = [
+  { min: 15, k: 'estatua', i: '🗿', n: 'Estatua de plaza', r: 'Solo te mueves cuando te vienen a limpiar.', g: 'linear-gradient(120deg,#ef4444,#991b1b)' },
+  { min: 10, k: 'conejo', i: '🐇', n: 'Conejo negro', r: 'Ni los magos te hacen trabajar.', g: 'linear-gradient(120deg,#f97316,#c2410c)' },
+  { min: 5, k: 'perro', i: '🐕', n: 'Perro de iglesia', r: 'Te mantiene el padre.', g: 'linear-gradient(120deg,#eab308,#d97706)' },
+];
+const ALIENTO_SEMANAS = 4;
+function alientoCategoria(falta) { return ALIENTO_CATS.find((c) => falta >= c.min) || null; }
+let alientoRevisado = false;
+function alientoDatos(u, desde, hasta) {
+  const out = [];
+  Object.keys(ORO_AREAS).forEach((a) => {
+    const delPeriodo = DB.cirugias.filter((c) => c.fecha && c.fecha >= desde && c.fecha <= hasta && emaAreaDe(c) === a);
+    const mios = delPeriodo.filter((c) => c.cirujanoEmail && String(c.cirujanoEmail).toLowerCase() === String(u.email).toLowerCase());
+    if (!mios.some((c) => c.estado !== 'borrador')) return;   // sin turnos en el área en el período: no se compara
+    const o = oroSemana(desde, a, hasta);
+    if (o.ranking.length < 2) return;                         // con uno solo no hay promedio que valga
+    const tot = o.ranking.reduce((x, g) => x + g.n, 0), prom = tot / o.ranking.length;
+    const yo = (o.ranking.find((g) => oroEsYo(g, u)) || { n: 0 }).n;
+    const cat = alientoCategoria(prom - yo);
+    if (cat) out.push({ a, yo, prom, falta: prom - yo, cat });
+  });
+  return out.sort((x, y) => y.falta - x.falta);
+}
+function alientoRevisar(forzar) {
+  if (alientoRevisado && !forzar) return;
+  const u = usuarioActual();
+  if (!u || jefe || director || admis || !programaCirugias(u)) return;
+  alientoRevisado = true;
+  const hasta = sumarDias(lunesDe(hoyISO()), -1), desde = sumarDias(lunesDe(hoyISO()), -7 * ALIENTO_SEMANAS);
+  const clave = `hruq_aliento_${desde}_${claveMail(u.email)}`;
+  let visto = null; try { visto = localStorage.getItem(clave); } catch (e) {}
+  if (visto && !forzar) return;
+  if ($('oro-overlay') && $('oro-overlay').classList.contains('open')) { alientoRevisado = false; setTimeout(alientoRevisar, 4000); return; }
+  const d = alientoDatos(u, desde, hasta)[0];
+  if (!d) return;
+  try { localStorage.setItem(clave, '1'); } catch (e) {}
+  alientoAbrir(d, desde, hasta);
+}
+function alientoFrase() {
+  let i = 0; try { i = Number(localStorage.getItem('hruq_aliento_frase')) || 0; localStorage.setItem('hruq_aliento_frase', String((i + 1) % ALIENTO_FRASES.length)); } catch (e) {}
+  return ALIENTO_FRASES[i % ALIENTO_FRASES.length];
+}
+function alientoAbrir(d, desde, hasta) {
+  const A = ORO_AREAS[d.a], [t, autor] = alientoFrase();
+  const promTxt = (Math.round(d.prom * 10) / 10).toLocaleString('es-AR');
+  const max = Math.max(d.yo, d.prom) || 1;
+  let ov = $('al-ov');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'al-ov'; ov.className = 'al-ov'; document.body.appendChild(ov); }
+  const C = d.cat;
+  ov.innerHTML = `<div class="al al-${C.k}" role="dialog" aria-modal="true" aria-labelledby="al-cat" style="--g:${C.g}">
+    <div class="al-cab"><small>${A.i} Tu mes en ${esc(EMA_AREAS[d.a].n)}</small><div class="al-ic"><span>${C.i}</span></div>
+      <div class="al-cat" id="al-cat"><span>Tu categoría</span><b>${esc(C.n)}</b><em>${esc(C.r)}</em></div>
+      <svg class="al-ola" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C 80 2, 160 40, 240 20 S 360 6, 401 18 L401 41 L-1 41 Z" fill="#fff"/></svg></div>
+    <div class="al-cuerpo">
+      <p class="al-frase">«${esc(t)}»</p>${autor ? `<span class="al-autor">— ${esc(autor)}</span>` : ''}
+      <div class="al-comp"><b>Últimas ${ALIENTO_SEMANAS} semanas · del ${esc(fmtFecha(desde))} al ${esc(fmtFecha(hasta))}</b>
+        <div class="al-fila"><span>Vos</span><span class="al-bar"><i style="--c:#f59e0b;--w:${(d.yo / max * 100).toFixed(1)}%"></i></span><span>${d.yo}</span></div>
+        <div class="al-fila"><span>Promedio</span><span class="al-bar"><i style="--c:#10b981;--w:${(d.prom / max * 100).toFixed(1)}%"></i></span><span>${promTxt}</span></div>
+        <p class="al-nota">${esc(A.us)} por profesional de ${esc(EMA_AREAS[d.a].n)}: te ${Math.round(d.falta) === 1 ? 'falta 1' : `faltan ${Math.round(d.falta)}`} para el promedio. La categoría la ves solo vos; sale como mucho una vez por semana.</p></div>
+      <div class="al-acc"><button class="al-si" onclick="alientoCerrar('grilla')">📅 Ver turnos libres</button><button class="al-no" onclick="alientoCerrar()">Gracias, ¡a trabajar! 💪</button></div>
+    </div></div>`;
+  ov.onclick = (e) => { if (e.target === ov) alientoCerrar(); };
+  document.addEventListener('keydown', alientoTecla);
+  requestAnimationFrame(() => ov.classList.add('open'));
+  setTimeout(() => { const b = ov.querySelector('.al-no'); if (b) b.focus(); }, 400);
+}
+function alientoTecla(e) { if (e.key === 'Escape') alientoCerrar(); }
+function alientoCerrar(ir) {
+  const ov = $('al-ov'); if (!ov) return;
+  document.removeEventListener('keydown', alientoTecla);
+  ov.classList.remove('open'); ov.classList.add('sale');
+  setTimeout(() => { ov.remove(); if (ir) go(ir); }, 320);
+}
+
 /* Pasar el mouse (o tocar) una copa del medallero repite el festejo. */
 let oroFestejando = false;
 function oroRepetir() {
@@ -26428,6 +26564,7 @@ function estInformeHTML() {
   const [desde, hasta] = estRango();
   const sel = estSeleccionTexto(main);
   const clon = main.cloneNode(true);
+  estPdfEncuadrar(main, clon);
   const selOrig = main.querySelectorAll('select'), inOrig = main.querySelectorAll('input');
   clon.querySelectorAll('select').forEach((s, i) => { const o = selOrig[i]; const sp = document.createElement('b'); sp.className = 'epdf-val';
     sp.textContent = o && o.selectedOptions[0] && o.value ? o.selectedOptions[0].textContent : '—'; s.replaceWith(sp); });
@@ -26450,6 +26587,30 @@ function estInformeHTML() {
     h.id = id; h.classList.add('epdf-tit'); h.style.setProperty('--ec', col);
     h.insertAdjacentHTML('afterbegin', `<span class="epdf-num" style="background:${col}">${n}</span>`);
     tits.push({ n, txt, col, id });
+  });
+  // Cada título viaja pegado a lo que titula, si entran juntos en una hoja.
+  clon.querySelectorAll('.epdf-tit').forEach((h) => {
+    const uni = h.closest('.estv-barra') || h;
+    if (uni.closest('[data-epdf-a]') && uni.closest('[data-epdf-a]') !== uni) return;
+    const sig = uni.nextElementSibling;
+    if (!sig || !uni.parentNode) return;
+    const alto = (Number(uni.dataset.epdfH) || 40) + (Number(sig.dataset.epdfH) || 9999);
+    if (alto > EPDF_ALTO) {
+      // Lo titulado no entra entero en una hoja: si es una grilla de tarjetas, el título pasa a
+      // ser su primer renglón y no puede quedar solo al pie (orphans: 2).
+      if (sig.classList.contains('epdf-fila')) { uni.classList.add('epdf-pieza'); uni.style.setProperty('width', '100%', 'important'); uni.style.setProperty('margin-bottom', '10px', 'important'); sig.insertBefore(uni, sig.firstChild); }
+      return;
+    }
+    const par = document.createElement('div'); par.className = 'epdf-par';
+    uni.parentNode.insertBefore(par, uni); par.appendChild(uni); par.appendChild(sig);
+  });
+  // Safari solo respeta «no cortar» en piezas en renglón: cada caja que entra en una hoja
+  // va envuelta en una pieza de ancho completo (su propio diseño adentro no cambia).
+  clon.querySelectorAll('[data-epdf-a]').forEach((el) => {
+    if (el === clon || el.classList.contains('epdf-pieza') || !el.parentElement || el.parentElement.closest('[data-epdf-a], .epdf-pieza, .epdf-atomo, .epdf-par')) return;
+    if (/^(TR|TD|TH|TBODY|THEAD|LI|SPAN|B|I|SMALL|EM|STRONG|svg|circle|text|path)$/i.test(el.tagName) || el.closest('table')) return;
+    const w = document.createElement('div'); w.className = 'epdf-atomo';
+    el.parentNode.insertBefore(w, el); w.appendChild(el);
   });
   // «En una mirada»: las cifras grandes de la pantalla, en fichas de color.
   const cifras = [];
@@ -26474,7 +26635,8 @@ function estInformeHTML() {
     .ema-hero::after, .oro-ficha::after { display: none !important; }
     .ema-arco { animation: none !important; }
     body { margin: 0; display: block !important; overflow: visible !important; height: auto !important; }
-    .epdf { max-width: 1120px; margin: 0 auto; padding: 0 4px; }
+    .epdf { margin: 0 auto; padding: 0 4px; }
+    @media print { .epdf { zoom: ${EPDF_ZOOM}; } }
     .main { padding: 0 !important; margin: 0 !important; overflow: visible !important; height: auto !important; }
     .epdf-tapa { position: relative; overflow: hidden; border-radius: 22px; padding: 26px 30px 22px; color: #fff;
       background: linear-gradient(120deg, #4c1d95, #7c3aed 30%, #db2777 65%, #f97316); }
@@ -26503,6 +26665,11 @@ function estInformeHTML() {
     .epdf-foto .page-head { margin-bottom: 10px; }
     .kpi, .ema-card, .ema-tile, .ema-serv, .card, .chart-card, tr, .banner, .ema-hero, li, .oro-medallero, .oro-copa, .estv-dest, .ema-grid > * { break-inside: avoid; page-break-inside: avoid; }
     .epdf-tit, .estv-barra, .epdf-h { break-after: avoid; page-break-after: avoid; }
+    [data-epdf-a], .epdf-par, .epdf-pieza, svg { break-inside: avoid !important; page-break-inside: avoid !important; }
+    .epdf-fila { display: block !important; orphans: 2; widows: 2; }
+    .epdf-pieza { display: inline-block !important; vertical-align: top; box-sizing: border-box; max-width: 100%; }
+    .epdf-par, .epdf-atomo { display: inline-block !important; width: 100%; vertical-align: top; break-inside: avoid; page-break-inside: avoid; }
+    .epdf-atomo > *:first-child { margin-top: 0; }
     .epdf-pie { margin-top: 18px; display: flex; justify-content: space-between; gap: 12px; font-size: 11px; color: #64748b; border-top: 2px solid #f1f5f9; padding-top: 8px; }
     .epdf-barra { position: sticky; top: 0; z-index: 9; display: flex; gap: 10px; justify-content: center; padding: 10px; background: #0f172aee; }
     .epdf-barra button { border: 0; border-radius: 12px; padding: 10px 18px; font-weight: 800; font-size: 15px; cursor: pointer; color: #fff; background: linear-gradient(120deg, #7c3aed, #db2777); }
@@ -26524,6 +26691,46 @@ function estInformeHTML() {
   </div></body></html>`;
 }
 let ESTPDF_MUESTRA = false;
+/* 3.55.2 · Pedido de Claudio (28-11): «entre el salto de una hoja a otra los números y círculos
+   se cortan y se ven a medias». Se mide la pantalla real: toda tarjeta que entra en una hoja se
+   marca para no partirse, y las grillas de tarjetas pasan a renglones de piezas enteras
+   (inline-block, con el mismo ancho que en pantalla), porque Safari no respeta «no cortar»
+   dentro de una grilla. Así cada tarjeta, anillo o número pasa entero a la hoja siguiente. */
+const EPDF_ZOOM = .8;    // el informe se imprime al 80 %: entra más por hoja y la letra sigue cómoda
+const EPDF_ALTO = 820;   // alto útil de una hoja A4 acostada a esa escala, en píxeles de pantalla (con margen)
+function estPdfEncuadrar(main, clon) {
+  const vivos = [main, ...main.querySelectorAll('*')], copias = [clon, ...clon.querySelectorAll('*')];
+  if (vivos.length !== copias.length) return;
+  const idx = new Map(vivos.map((v, i) => [v, i]));
+  const caja = (cs) => parseFloat(cs.borderTopLeftRadius) > 0 || (cs.backgroundColor && !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor)) || parseFloat(cs.borderTopWidth) > 0 || cs.backgroundImage !== 'none';
+  vivos.forEach((v, i) => {
+    const c = copias[i]; if (!(c instanceof HTMLElement) && !(c instanceof SVGElement)) return;
+    const r = v.getBoundingClientRect(); if (!r.height) return;
+    c.dataset.epdfH = Math.round(r.height);
+    if (!(c instanceof HTMLElement)) return;
+    const cs = getComputedStyle(v);
+    if (r.height <= EPDF_ALTO && r.height >= 24 && caja(cs)) { c.dataset.epdfA = '1'; }
+    // Grilla o fila de tarjetas → renglones de piezas enteras.
+    if (!/grid|flex/.test(cs.display) || (cs.display.includes('flex') && cs.flexDirection.startsWith('column'))) return;
+    const hijos = [...v.children].filter((h) => h.getBoundingClientRect().height > 0 && getComputedStyle(h).position !== 'absolute');
+    if (hijos.length < 2 || r.height < 110 || !r.width) return;
+    if (hijos.some((h) => h.getBoundingClientRect().height > EPDF_ALTO)) return;
+    const gap = parseFloat(cs.columnGap) || 0, rgap = parseFloat(cs.rowGap) || 0;
+    const medio = /center/.test(cs.alignItems);
+    c.classList.add('epdf-fila');
+    [...c.childNodes].forEach((n) => { if (n.nodeType === 3 && !n.textContent.trim()) n.remove(); });
+    hijos.forEach((h, k) => {
+      const hc = copias[idx.get(h)]; if (!(hc instanceof HTMLElement)) return;
+      const hr = h.getBoundingClientRect(), sig = hijos[k + 1];
+      const finDeRenglon = !sig || sig.getBoundingClientRect().top > hr.top + 2;
+      hc.classList.add('epdf-pieza');
+      hc.style.setProperty('width', `${(hr.width / r.width * 100).toFixed(3)}%`, 'important');
+      hc.style.setProperty('margin-right', finDeRenglon ? '0' : `${(gap / r.width * 100).toFixed(3)}%`, 'important');
+      hc.style.setProperty('margin-bottom', finDeRenglon && !sig ? '0' : `${rgap}px`, 'important');
+      if (medio) hc.style.setProperty('vertical-align', 'middle', 'important');
+    });
+  });
+}
 function estBajarPDF() {
   const html = estInformeHTML(); if (!html) return;
   const f = document.createElement('iframe');
@@ -27703,6 +27910,7 @@ async function doLogin() {
   }
   go(esAnestesia(u) ? 'anestesia' : esEquipoSala(u) ? 'sala' : 'mis');
   oroRevisado = false; setTimeout(oroRevisar, 900);
+  alientoRevisado = false;
   inactActividad();
   // 3.21: si al cerrarse por inactividad quedó algo sin concluir, se ofrece retomarlo.
   ofrecerRetomar(u);

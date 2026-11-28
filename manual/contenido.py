@@ -15,7 +15,7 @@ Formato de los bloques:
 En los textos, **así** va en negrita.
 """
 
-VERSION = '3.55.1'
+VERSION = '3.55.2'
 FECHA = 'Noviembre de 2026'
 
 PORTADA = {
@@ -594,6 +594,13 @@ BLOQUES = [
 
 # ─────────────────────────────────────────────────────────────── 14
 ('h1', '14. Novedades de las versiones 3.12 a 3.42'),
+('h2', 'Versión 3.55.2 — El informe PDF sin cortes entre hojas; ventana «Tu categoría» para quien queda debajo del promedio'),
+('ul', [
+    '**Informe PDF sin cortes.** Cada tarjeta, anillo, gráfico y número pasa entero a la hoja siguiente si no entra en la que queda; los títulos viajan pegados a lo que titulan y nunca quedan solos al pie. El informe se imprime al 80 % para que entre más en cada hoja. Probado en Safari (también iPhone) y Chrome.',
+    '**Ventana «Tu categoría».** Al entrar, si en las **últimas 4 semanas** un médico quedó por debajo del promedio de su área (Quirófanos, Endoscopía u Obstetricia), le aparece una ventana con su categoría, una frase que rota (ironía liviana o frase célebre), las barras **Vos** y **Promedio**, y los botones **Ver turnos libres** y **Gracias, ¡a trabajar!** (también se cierra con Esc o tocando el fondo).',
+    '**Las tres categorías:** 5 o más por debajo del promedio, **Perro de iglesia** («Te mantiene el padre»); 10 o más, **Conejo negro** («Ni los magos te hacen trabajar»); 15 o más, **Estatua de plaza** («Solo te mueves cuando te vienen a limpiar»). Con menos de 5 por debajo no sale nada.',
+    '**Reglas de cuidado:** la ve solo el propio médico; no nombra a nadie; la categoría no figura en Estadísticas, informes ni PDF; sale como mucho una vez por semana; no sale si en esas semanas no tuvo turnos en el área (licencia, vacaciones). La Jefatura, la Dirección y Admisión no la ven.',
+]),
 ('h2', 'Versión 3.55.1 — Tres copas de oro, una por área; el informe PDF completo también en Safari'),
 ('ul', [
     '**Tres copas de oro.** Cada semana hay una copa para **Cirugías** (🔪, Quirófanos), otra para **Endoscopías** (🔭, Sala de Endoscopía) y otra para **Cesáreas y partos** (👶, Obstetricia). Cada una cuenta solo lo de su área y lo dice con su palabra: «3 endoscopías», no «3 cirugías». Quien gana en dos áreas se lleva las dos.',

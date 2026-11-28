@@ -901,6 +901,19 @@ function scrInfPDF() {
     <p class="nota">Sale con lo mismo que ves en la pantalla y la selección que elegiste. Cada médico, lo suyo; la Jefatura, el bloque entero. Sin datos de pacientes.</p>
     ${btn('infpdf', '📄 Bajar informe PDF', '', 'var(--cir)')}`;
 }
+function scrCategoria() {
+  return `<div class="s-card" style="border:0;color:#fff;text-align:center;background:linear-gradient(120deg,#f97316,#c2410c)">
+      <small style="font-size:.6rem;letter-spacing:.14em;font-weight:800;opacity:.9">🔪 TU MES EN QUIRÓFANOS</small>
+      <div style="font-size:2rem;filter:brightness(.18)">🐇</div>
+      <small style="font-size:.58rem;letter-spacing:.16em;font-weight:900;background:#ffffff33;border-radius:99px;padding:1px 8px">TU CATEGORÍA</small>
+      <b style="display:block;font-size:1.2rem">Conejo negro</b><small>Ni los magos te hacen trabajar.</small></div>
+    <div class="s-card"><p style="margin:0 0 6px;font-weight:700">«No cuentes los días: hacé que los días cuenten.» — Muhammad Ali</p>
+      <div style="display:grid;grid-template-columns:70px 1fr 30px;gap:6px;align-items:center;font-size:.8rem;font-weight:700">
+        <span>Vos</span><i style="height:9px;border-radius:9px;background:linear-gradient(90deg,#f59e0b 23%,#e2e8f0 23%)"></i><span>4</span>
+        <span>Promedio</span><i style="height:9px;border-radius:9px;background:#10b981"></i><span>17,5</span></div>
+      <p class="nota" style="margin:6px 0 0">🐕 Perro de iglesia (5 o más por debajo) · 🐇 Conejo negro (10 o más) · 🗿 Estatua de plaza (15 o más). Solo la ve el propio médico, una vez por semana como mucho.</p></div>
+    ${btn('categoria', 'Gracias, ¡a trabajar! 💪', '', '#c2410c')}`;
+}
 function scrEstad() {
   const B = [['Cirugía General', 42], ['Traumatología', 31], ['Ginecología y Obst.', 24], ['Urología', 14], ['Otorrino', 9], ['Oftalmología', 8]];
   const sem = [[5, 1], [7, 0], [6, 2], [8, 1], [6, 0], [2, 1], [1, 2]];
@@ -1425,6 +1438,7 @@ UR({ id: 'urg-fin', e: 'Comparar', r: 'fin', q: 'jef', h: '—', tit: 'Las dos u
 /* Acto 5 · Estadísticas y cierre */
 P({ a: 'cie', e: 'Mi actividad', q: 'cir', h: 'Vie 17:30', tit: 'Mi actividad, de un vistazo', txt: 'Al entrar a Estadísticas, cada cirujano o endoscopista ve primero <b>lo suyo</b>: cuántos hizo, cuántos están cerrados y cuántos falta cerrar, a cargo y como ayudante, sus <b>módulos A, B y C</b>, mes a mes y lo que más hizo. Debajo, una tarjeta por cada uno de sus servicios con su parte. Cuenta todo lo hecho, aunque falte cerrarlo.', t: 'estad', go: 'Toque «Ver las estadísticas del bloque»', ver: scrMiAct, ok: 'Y la Jefatura ve el bloque entero.' });
 P({ a: 'cie', e: 'Mi actividad', q: 'cir', h: 'Vie 17:35', tit: 'El informe estadístico en PDF', txt: 'Arriba a la derecha, <b>📄 Bajar informe PDF</b> arma una foto completa de lo que estás viendo, con la misma selección (período, vista, profesional, área). Portada de colores, las cifras principales en fichas, un índice con un número de color por sección y cada gráfico con su franja. La vista se cambia en la barra desplegable <b>Ver ▾</b>.', t: 'infpdf', go: 'Toque «Bajar informe PDF»', ver: scrInfPDF, ok: 'En el cuadro de impresión, «Guardar como PDF»: listo para mandar o imprimir.' });
+P({ a: 'cie', e: 'Mi actividad', q: 'cir', h: 'Lun 08:00', tit: 'Tu categoría (solo para vos)', txt: 'Si en las últimas 4 semanas quedaste por debajo del promedio de tu área, al entrar te sale una ventana con humor: <b>🐕 Perro de iglesia</b> (5 o más por debajo), <b>🐇 Conejo negro</b> (10 o más) o <b>🗿 Estatua de plaza</b> (15 o más), una frase y tus barras contra el promedio. La ves solo vos, como mucho una vez por semana; no sale si estuviste de licencia. Se cierra con «Gracias, ¡a trabajar!», con «Ver turnos libres», con Esc o tocando el fondo.', t: 'categoria', go: 'Toque «Gracias, ¡a trabajar!»', ver: scrCategoria, ok: 'Cerrada. La categoría no aparece en ningún otro lado.' });
 P({ a: 'cie', e: 'Estadísticas', q: 'jef', h: 'Vie 18:00', tit: 'Un pantallazo de las estadísticas', txt: 'Todo lo que se firmó en la semana arma los números sin cargar nada a mano: cirugías, puntualidad, suspensiones, LVQ completas, por especialidad. También se bajan en Excel.', t: 'copa', go: 'Toque «Ver la copa de oro de la semana»', ver: scrEstad, ok: 'Y quien más operó se lleva la copa.' });
 P({ a: 'cie', e: 'Copa de oro', q: 'cir', h: 'Dom 21:00', tit: 'Las copas de oro', txt: 'Cada semana hay tres copas: 🔪 <b>Cirugías</b>, 🔭 <b>Endoscopías</b> y 👶 <b>Cesáreas y partos</b>. Cada una la gana quien más hizo en esa área. Al entrar la ve con papelitos y queda en su medallero, en la tarjeta de su área.', t: 'festejar', fiesta: true, go: 'Toque «Entregar la copa»', ver: scrCopa, ok: '¡Copa de oro para el Dr. Sosa: 9 cirugías esta semana!' });
 P({ a: 'cie', e: 'Incidencias', q: 'enf', h: 'Jue 09:45', tit: 'Una incidencia, de punta a punta', txt: 'Lo que sale de lo previsto queda registrado con su seguimiento: Pendiente → En Revisión → Resuelta. Ejemplo: en un recuento faltaba una gasa.', t: 'resolver', go: 'Toque «Marcar como Resuelta»', ver: scrIncidencia, ok: 'Incidencia resuelta y asentada. Cuenta en los indicadores de calidad.' });
