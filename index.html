@@ -10673,7 +10673,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.54.0';
+const APP_VERSION = '3.54.1';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -11083,6 +11083,7 @@ function tableroAplicar() {
   DB.consentimientos = [];
 }
 function tableroSinSesion() {
+  crudoCol = {};   // 3.54.1 · sin sesión no queda en memoria nada con datos de pacientes
   ['cirugias', 'consentimientos'].forEach((col) => { try { localStorage.removeItem(LOCAL_KEYS[col]); } catch (e) {} });
   tableroAplicar();
 }
@@ -11393,6 +11394,39 @@ async function initStore(onReady) {
   });
 }
 
+/* 3.54.1 · Pedido de Claudio (27-11): pasó una cirugía del 3/12 al 4/12, salió y volvió a entrar
+   SIN cerrar la app, y veía la fecha vieja; tampoco podía reenviar el pase. Causa: al entrar se
+   volvía a escuchar la base ANTES de marcar la sesión, y si la respuesta llegaba en ese instante se
+   descartaba («sin sesión no se usa») y quedaba la copia del tablero público (fecha vieja y sin datos
+   del paciente, donde ningún botón guarda). Ahora la sesión se marca primero y, además, lo que llega
+   se guarda en `crudoCol`: si al entrar todavía está la copia pública, se usa lo real de inmediato. */
+let crudoCol = {};
+function sesionAlDia() {
+  if (!cloudOn || !conSesionApp() || !(DB.cirugias || []).some((c) => c._pub)) return false;
+  let hubo = false;
+  TAB_COLS.forEach((col) => {
+    if (!(col in crudoCol)) return;
+    const val = crudoCol[col];
+    DB[col] = val ? Object.values(val).filter(Boolean) : [];
+    tabListas.add(col);
+    saveLocal(col);
+    hubo = true;
+  });
+  // Si todavía no llegó nada, se pide una vez lo real (la escucha en vivo sigue igual).
+  if (!(DB.cirugias || []).some((c) => !c._pub) && (DB.cirugias || []).some((c) => c._pub) && !('cirugias' in crudoCol)) {
+    try {
+      const v = ventanaSync();
+      firebase.database().ref('cirugias').orderByChild('fecha').startAt(v.desde).endAt(v.hasta).once('value').then((sn) => {
+        if (!conSesionApp()) return;
+        crudoCol.cirugias = sn.val();
+        DB.cirugias = sn.val() ? Object.values(sn.val()).filter(Boolean) : [];
+        tabListas.add('cirugias'); saveLocal('cirugias'); refreshView();
+      }).catch(() => {});
+    } catch (e) {}
+  }
+  if (hubo) { refreshView(); tableroPedir(); }
+  return hubo;
+}
 /* Deja de escuchar una colección. */
 function soltarCol(col) {
   tabListas.delete(col);
@@ -11418,6 +11452,8 @@ function suscribirCol(col, alPrimero) {
   escuchas[col] = escucha;
   let first = true;
   escucha.on('value', (snap) => {
+    // 3.54.1 · Se guarda lo que llegó aunque todavía no haya sesión: al entrar se usa (ver sesionAlDia).
+    if (TAB_COLS.includes(col)) crudoCol[col] = snap.val();
     // 3.36 · Un pase guardado de otra apertura puede leer esto, pero sin sesión en la app no se usa.
     if (TAB_COLS.includes(col) && !conSesionApp()) {
       tableroAplicar();
@@ -11513,7 +11549,11 @@ function agendaNegada() {
     + 'Cierre la sesión de Jefatura, vuelva a entrar con el correo y la contraseña de la Jefatura y repita el cambio.'), 0);
 }
 function upsert(col, obj) {
-  if (obj && obj._pub) return Promise.resolve(false);   // 3.36 · la copia del tablero jamás pisa la cirugía real
+  if (obj && obj._pub) {   // 3.36 · la copia del tablero jamás pisa la cirugía real
+    // 3.54.1 · Con la sesión abierta no se calla: se traen los datos reales y se pide repetir.
+    if (conSesionApp()) { sesionAlDia(); if (typeof toastTurno === 'function') toastTurno('Se estaban mostrando datos viejos: ya se actualizaron. Repita lo que estaba haciendo.', '#b45309'); }
+    return Promise.resolve(false);
+  }
   // El pase del paciente acompaña cada cambio de su cirugía (ver PORTAL).
   // 3.42.4 · Si cambió el día o la hora del turno, el consentimiento toma la fecha nueva (y se vuelve a aceptar).
   if (col === 'cirugias' && obj) ciFechaAlDia(obj);
@@ -13227,6 +13267,7 @@ function calcRecordatorios() {
    una vez, igual que a quien abre la app desde cero. */
 function cambioDeIdentidad(entra) {
   if (entra && pulseraPend) setTimeout(pulseraAlAbrir, 700);
+  if (entra) sesionAlDia();   // 3.54.1 · nunca la copia pública con la sesión abierta
   // El desplegable de la campana puede haber quedado abierto con los avisos del
   // anterior: se cierra antes de recalcular, no vaya a quedar a la vista.
   closeRecordatorios();
@@ -27421,8 +27462,8 @@ async function doLogin() {
   }
   // Con identidad nueva cambian los permisos: hay que volver a escuchar la base
   // para que aparezca lo que antes estaba negado.
+  sessionStorage.setItem('hru_user', u.email);   // 3.54.1 · primero la sesión, después la escucha
   resuscribir();
-  sessionStorage.setItem('hru_user', u.email);
   cambioDeIdentidad(true);   // los avisos pasan a ser los de sus turnos
   if (!await mostrarCompromiso(u)) return;
   if (!cuentaAprobada(u)) {
@@ -27506,8 +27547,8 @@ async function doAlta() {
   // la lista vive en `config`, que un anónimo no puede escribir.
   pick.nuevos.filter((n) => servs.includes(n)).forEach((n) => registrarServicioNuevo(n, mail));
   delete servPick.alta;
+  sessionStorage.setItem('hru_user', u.email);   // 3.54.1 · primero la sesión, después la escucha
   resuscribir();
-  sessionStorage.setItem('hru_user', u.email);
   cambioDeIdentidad(true);
   await mostrarBienvenida(u);
   if (!await mostrarCompromiso(u)) return;
@@ -30736,7 +30777,7 @@ async function turnoMoverA(d, sid, fid) {
   // propio médico, la versión nueva sale firmada en el acto y llega al paciente y a Admisión.
   if (refirmar && c.orden && !c.orden.firma) { oaFirmaAuto(c, 'al pasar el turno a otro día'); upsert('cirugias', c); }
   solMover = null;
-  toastTurno(`Turno pasado al ${fmtFecha(c.fecha)} · ${c.horaProg} h${refirmar ? ' · orden nueva firmada y enviada' : ''}`, '#059669');
+  toastTurno(`Turno pasado al ${fmtFecha(c.fecha)} · ${c.horaProg} h${refirmar ? ' · orden nueva firmada y enviada' : ''}${c.pase && c.pase.token && !c.pase.caducado ? ' · el pase ya muestra la fecha nueva y al paciente le llega un correo (no hace falta reenviarlo)' : ''}`, '#059669');
   go('mis');
   return true;
 }
@@ -34865,6 +34906,7 @@ function ciEstadoDe(r) {
   if (!c) return r.turnoId ? { k: 'nc', c: null, t: 'Turno eliminado: no se concretó' } : { k: 'otro', c: null, t: 'Sin turno vinculado' };
   // 3.42.4 · No concretados: el turno no se hizo (suspendido, caducado, resuelto antes) o el paciente revocó.
   if (CI_NO_CONCRETADO[c.estado]) return { k: 'nc', c, rev: !c.ciPaciente && !!c.ciRevocado, t: CI_NO_CONCRETADO[c.estado] + (c.ciPaciente ? ' · el paciente lo había aceptado' : c.ciRevocado ? ' · revocado' : '') };
+  if (c.ciPaciente && ciFirmaVieja(c)) return { k: 'falta', c, t: 'Cambió la fecha del turno: lo que aceptó era de la fecha anterior, falta que acepte la versión nueva' };
   if (c.ciPaciente) return { k: 'ok', c, t: c.ciMedico ? 'Firmado por el paciente y por el médico' : 'Firmado por el paciente · falta la firma del médico' };
   if (c.ciRevocado) return { k: 'nc', c, rev: true, t: `Revocado por el paciente · ${fmtDT(c.ciRevocado.t)}` };
   if (CI_TURNO_CERRADO.includes(c.estado)) return { k: 'otro', c, t: 'Turno realizado sin firma electrónica (pudo firmarse en papel)' };
@@ -36080,13 +36122,30 @@ function ciFechaAlDia(c) {
   c.ciMotivo = { m: 'fecha', de, txt, t: nowDT() };
   pushHist(c, `Cambió la fecha del turno (${txt}): el consentimiento se actualizó con la fecha nueva`
     + (c.ciPaciente ? '; la aceptación anterior del paciente queda guardada en «No concretados» y se le pide aceptarlo de nuevo' : ''));
-  // Con pase: el texto nuevo viaja al pase y, si ya lo había aceptado, se le pide aceptarlo otra vez.
+  // 3.54.1 · Pedido de Claudio (27-11, POZO NICOLAS): la aceptación vieja se da de baja EN EL MISMO
+  // guardado que cambia la fecha. Antes, con pase, se esperaba a rearmar el pase (huella, correo):
+  // si eso no terminaba —sesión cerrada enseguida, red, un error—, el consentimiento quedaba con la
+  // fecha nueva y la firma del día anterior, y figuraba «Firmado» en vez de «Falta firmar».
+  ciFirmaDeBaja(c, c.ciMotivo);
+  // Con pase: el texto nuevo viaja al pase y se le pide aceptarlo otra vez (correo automático).
   if (c.pase && c.pase.token && !c.pase.caducado) portalEscribirPrivado(c).then(() => upsert('cirugias', c)).catch(() => {});
-  else if (c.ciPaciente) {   // sin pase vigente: igual la aceptación vieja no vale para la fecha nueva
-    c.ciFirmasAnt = (c.ciFirmasAnt || []).concat({ ...c.ciPaciente, medico: c.ciMedico || null, reemplazada: nowDT(), motivo: c.ciMotivo }).slice(-5);
-    delete c.ciPaciente; delete c.ciMedico; c.ciCambio = { t: nowDT(), m: 'fecha' }; delete c.ciMotivo;
-  }
+  else delete c.ciMotivo;
   return true;
+}
+function ciFirmaDeBaja(c, motivo) {
+  c.ciCambio = { t: nowDT(), m: 'fecha' };
+  if (!c.ciPaciente) return false;
+  c.ciFirmasAnt = (c.ciFirmasAnt || []).concat({ ...c.ciPaciente, medico: c.ciMedico || null, reemplazada: nowDT(), motivo: motivo || { m: 'fecha' } }).slice(-5);
+  delete c.ciPaciente; delete c.ciMedico;
+  return true;
+}
+/* 3.54.1 · ¿La aceptación del paciente es anterior al último cambio de fecha? Entonces no vale
+   (es la del caso de POZO NICOLAS: se arregla sola al abrir la app el médico o la Jefatura). */
+function ciFirmaVieja(c) {
+  if (!c || !c.ciPaciente || !c.ciPaciente.t) return false;
+  const ci = consentimientoDeTurno(c);
+  const ult = ci && String(ci.turnoId) === String(c.id) && (ci.cambiosFecha || []).slice(-1)[0];
+  return !!(ult && ult.t && String(c.ciPaciente.t) <= String(ult.t));
 }
 /* 3.42.5 · Red de seguridad: un turno movido con la versión anterior abierta, o justo al abrir
    la app (antes de que llegaran los consentimientos de la base), quedaba con el consentimiento
@@ -36106,7 +36165,24 @@ function ciFechasRevisar() {
   (DB.cirugias || []).forEach((c) => {
     if (c._pub || !c.fecha || c.fecha < hoy || !CI_ESTADOS_VIVOS.includes(c.estado) || rcActivo(c)) return;
     const mio = (u && c.cirujanoEmail === u.email) || (jefe && !esEndo(c)) || (esEndo(c) && u && esJefeEndo(u));
-    if (!mio || ciFechasRevisados.has(String(c.id)) || !ciFechaDesfasada(c)) return;
+    if (!mio || ciFechasRevisados.has(String(c.id))) return;
+    if (!ciFechaDesfasada(c)) {
+      if (!ciFirmaVieja(c)) return;
+      // 3.54.1 · Fecha ya al día pero con la firma del día anterior: se da de baja y se le pide de nuevo.
+      ciFechasRevisados.add(String(c.id));
+      ciFirmaDeBaja(c, { m: 'fecha', txt: 'la aceptación era anterior al cambio de fecha', t: nowDT() });
+      pushHist(c, 'La aceptación del consentimiento era anterior al cambio de fecha del turno: queda en «No concretados» y se le pide al paciente aceptar la versión con la fecha nueva');
+      if (c.pase && c.pase.token && !c.pase.caducado) {
+        c.ciMotivo = { m: 'fecha' };
+        const antes = c.ciPase && c.ciPase.hash;
+        // Si el pase ya tenía el texto nuevo, igual se le avisa al paciente que lo acepte de nuevo.
+        portalEscribirPrivado(c).then(() => { upsert('cirugias', c); if (c.ciPase && c.ciPase.hash === antes) portalAvisarCambio(c, 'ci'); })
+          .catch(() => upsert('cirugias', c));
+      }
+      else upsert('cirugias', c);
+      L.push(c);
+      return;
+    }
     ciFechasRevisados.add(String(c.id));
     upsert('cirugias', c);   // el gancho de upsert (ciFechaAlDia) actualiza el consentimiento y avisa al paciente
     L.push(c);

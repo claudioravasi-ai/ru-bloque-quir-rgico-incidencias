@@ -15,7 +15,7 @@ Formato de los bloques:
 En los textos, **así** va en negrita.
 """
 
-VERSION = '3.53.0'
+VERSION = '3.54.1'
 FECHA = 'Noviembre de 2026'
 
 PORTADA = {
@@ -125,7 +125,7 @@ BLOQUES = [
 ('h3', 'Paso 3 bis — El pase del paciente'),
 ('p', '**También para endoscopías y cesáreas programadas.** El pase vale igual para los turnos programados de la Sala de Endoscopía y del Quirófano de Obstetricia, con las mismas condiciones. Cambian las palabras: el paciente de endoscopía ve «Mi estudio» («Tu estudio está confirmado», médico/a, destino ENDO) y la de cesárea, «Mi cesárea» (obstetra, destino OBST). Antes de ingresar con el código, el portal dice «Mi turno». Las urgencias, también las de endoscopía y las cesáreas de urgencia, no llevan pase.'),
 ('p', 'Si la cirugía es programada (no urgencia ni emergencia), tiene los tres requisitos marcados y el consentimiento quedó guardado, la aplicación ofrece el **pase del paciente**: una tarjeta tipo pase de embarque, de colores vivos, con un **código QR**, el nombre de pila del paciente, la cirugía, el día, la hora, el quirófano, el cirujano y el estado del turno. **Apenas se genera, el pase le llega solo al correo del paciente**: lo manda el servicio del hospital, sin abrir el correo de nadie, y desde la 3.21 la ventana solo muestra un recuadro si el envío **falló**, con el motivo. Debajo, un mosaico de botones de colores: **Reenviar el pase por correo**, **Dar vuelta** (instrucciones), **Imprimir** (frente y dorso lado a lado, en **una sola hoja A4**), **WhatsApp**, **Ver como paciente** y, en los estudios de Endoscopía con preparación (VEDA o colonoscopía), **Preparación**: abre, en la misma ventana, la preparación y los cuidados que recibe el paciente con el pase, tal como los ve él, con el día en que salió el correo, **Imprimir** y **Volver al pase**. Así el médico la lee sin pedirle al paciente su código; no muestra datos del paciente. Si el cirujano armó su **tarjeta de presentación** en Mi Perfil, el correo del pase la lleva al pie, con su foto.'),
-('p', '**Si el turno cambia de día o de hora** (por ejemplo, con «Eliminar o pasar a otro día»), el consentimiento toma solo la fecha nueva. Si el paciente ya lo había aceptado, esa aceptación (y la firma del médico, si estaba) queda guardada en **Consentimientos › No concretados** y deja de valer: el paciente recibe dos correos (novedades del turno y «aceptá de nuevo tu consentimiento»), su pase le muestra «Cambió la fecha de tu turno: aceptá de nuevo tu consentimiento», y la ficha del médico dice «Cambió la fecha del turno: falta que el paciente acepte la versión nueva». Cuando lo acepta, vuelve el botón verde para firmarlo y bajarlo.'),
+('p', '**Si el turno cambia de día o de hora** (por ejemplo, con «Eliminar o pasar a otro día»), el consentimiento toma solo la fecha nueva. Si el paciente ya lo había aceptado, esa aceptación (y la firma del médico, si estaba) queda guardada en **Consentimientos › No concretados** y deja de valer: el paciente recibe dos correos (novedades del turno y «aceptá de nuevo tu consentimiento»), su pase le muestra «Cambió la fecha de tu turno: aceptá de nuevo tu consentimiento», y la ficha del médico dice «Cambió la fecha del turno: falta que el paciente acepte la versión nueva». Cuando lo acepta, vuelve el botón verde para firmarlo y bajarlo. **No hace falta reenviar el pase:** se actualiza solo (mismo QR) y los correos salen solos; «Reenviar el pase» es solo para cuando el paciente perdió el primer correo.'),
 ('ul', [
     'Para emitirlo se confirman el **correo** y el **DNI** del paciente y se tilda que el paciente fue informado y aceptó recibir los códigos en ese correo.',
     'El paciente escanea el QR, escribe su DNI y recibe en su correo un **código de 8 letras y números**, que vence a los 10 minutos y sirve para **un solo ingreso**. Cada vez que entra recibe uno nuevo.',
@@ -418,6 +418,7 @@ BLOQUES = [
     'El **nombre del agente** que dictamina es obligatorio. Un dictamen sin responsable identificado no es defendible en una auditoría.',
     'El dictamen se puede **rectificar** los días siguientes; la aplicación avisa que ya había uno y asienta el cambio.',
     'En urgencias, emergencias y P1–P2 el trámite es **diferido**: se **regulariza** después, aunque la cirugía ya esté hecha.',
+    '**Procedimientos autorizados** (3.54, en el menú de Admisión): todo lo que Admisión ya autorizó —cirugías, endoscopías, cesáreas y partos— para volver a verlo. A la vista, la **semana en curso** y, aparte, **lo autorizado para los próximos días**. Las semanas anteriores se eligen en la **cinta de semanas** o en el **almanaque** («📅 Otra fecha»): no se copian a ningún lado ni ocupan lugar extra, se leen de la base solo cuando se piden y no quedan guardadas en el equipo.',
 ]),
 
 # ─────────────────────────────────────────────────────────────── 8
@@ -591,6 +592,23 @@ BLOQUES = [
 
 # ─────────────────────────────────────────────────────────────── 14
 ('h1', '14. Novedades de las versiones 3.12 a 3.42'),
+('h2', 'Versión 3.54.1 — Cambio de fecha: se ve al volver a entrar y el consentimiento pasa a «Falta firmar»'),
+('ul', [
+    '**Salir y volver a entrar muestra lo último.** Antes, si se salía de la cuenta y se volvía a entrar sin cerrar la app, a veces quedaba a la vista la copia del tablero público (por ejemplo, con la fecha vieja de un turno recién pasado a otro día) y ningún botón guardaba —tampoco «Reenviar el pase»— hasta cerrar y abrir la app. Ahora la sesión se marca antes de volver a escuchar la base y, si quedó la copia pública, se reemplaza en el acto por los datos reales. Si igual se toca algo sobre datos viejos, la app avisa «ya se actualizaron, repita lo que estaba haciendo».',
+    '**Cambio de fecha: la firma vieja se da de baja en el mismo momento.** Al pasar el turno a otro día, la aceptación del paciente (y la firma del médico) pasa a **No concretados** en ese mismo guardado, y en **Consentimientos** el turno queda en **Falta firmar** («Cambió la fecha del turno»). Antes eso se hacía después de rearmar el pase y, si no terminaba, el consentimiento quedaba con la fecha nueva y la firma del día anterior, como «Firmado».',
+    '**Se arregla solo lo que ya quedó mal.** Si un turno tiene la fecha nueva pero la aceptación es anterior al cambio, al abrir la app el médico del turno o la Jefatura, la firma vieja pasa a No concretados, el paciente recibe el correo para aceptar de nuevo y queda anotado en el historial.',
+    '**El pase no hace falta reenviarlo.** Al pasar a otro día el pase se actualiza solo (mismo QR) y al paciente le llegan, solos, el correo de novedades y el de «aceptá de nuevo tu consentimiento». El aviso verde lo dice. «Reenviar el pase» queda para cuando el paciente perdió el primer correo.',
+]),
+
+('h2', 'Versión 3.54.0 — Admisión: Procedimientos autorizados'),
+('ul', [
+    '**Lo autorizado ya no se pierde de vista.** Al autorizar, el turno salía de «Para autorizar» y Admisión no tenía dónde volver a verlo. Ahora el menú de Admisión trae **«✅ Procedimientos autorizados»** (abajo, en el celular, «Autorizados»).',
+    '**Esta semana y los próximos días.** Arriba, lo de la **semana en curso** (lunes a domingo), separado en Cirugías, Endoscopías y Obstetricia; debajo, **«Para los próximos días»**: todo lo ya autorizado de ahí en adelante, se haya autorizado cuando sea.',
+    '**Cada autorización es un talón.** Se ve el día, la hora, el paciente, el procedimiento, el médico y el sello «Autorizada» con su N.º. Al tocarlo se despliega todo el trámite: DNI, obra social, quién autorizó y cuándo, el número y en qué estado está hoy el turno, con el botón para abrir la ficha completa.',
+    '**Filtros y búsqueda.** Las pastillas 🔪 Cirugías, 🔭 Endoscopías y 👶 Obstetricia filtran con un toque; el buscador encuentra por paciente, DNI, médico o N.º de autorización dentro de la semana elegida.',
+    '**Las semanas anteriores, a pedido.** Una **cinta de semanas** que se desliza, cada una con la cantidad de autorizados, y un **almanaque** que se despliega con «📅 Otra fecha»: al pasar por un día se marca su semana entera y al tocarlo se abre. Lo viejo no se duplica en la base (cero espacio extra: queda guardado en el turno mismo); las semanas muy antiguas se traen de la base en el momento en que se piden y no quedan guardadas en el equipo.',
+]),
+
 ('h2', 'Versión 3.53.0 — Urgencias: consentimiento a pie de cama, pase y METRIA'),
 ('ul', [
     '**El paciente de urgencia no pasa por Admisión.** Por eso el consentimiento se firma **a pie de cama**: en Mis turnos (y en la ficha) el turno de urgencia o P1–P2 trae el botón **«✍️ Firma a pie de cama»**. El médico del turno le pide el DNI y el paciente firma con el dedo en el teléfono o la tablet, o en papel. Queda guardado igual que la firma de Admisión (imagen, trazos, DNI verificado, quién verificó y sello SHA-256), con la marca «a pie de cama». Admisión también puede tomarla desde Ingresos si va a la cama.',
