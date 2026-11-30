@@ -8059,6 +8059,156 @@
   @media (prefers-reduced-motion: reduce) {
     body .overlay > .modal, body[data-tema] .dlg.mon, .dlg.mon .mon-ecg, .dlg.mon .mon-dot { animation: none !important; }
   }
+  /* ===== 3.56 · Secretaría (solo ver y descargar) ===== */
+  .sec-elegir { max-width: 520px; }
+  .sec-el-ops { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 14px; }
+  .sec-el-op { display: grid; justify-items: start; gap: 4px; text-align: left; padding: 16px; border-radius: 16px; border: 2px solid color-mix(in srgb, var(--c) 35%, transparent);
+    background: linear-gradient(140deg, var(--s), color-mix(in srgb, var(--s) 40%, var(--card, #fff))); color: var(--c); cursor: pointer; font: inherit; transition: transform .18s, box-shadow .18s, border-color .18s; }
+  .sec-el-op:hover, .sec-el-op:focus-visible { transform: translateY(-3px); border-color: var(--c); box-shadow: 0 10px 24px color-mix(in srgb, var(--c) 25%, transparent); outline: none; }
+  .sec-el-op b { font-size: 1.02rem; color: #0f172a; } .sec-el-op small { color: #475569; font-size: .82rem; }
+  .sec-el-i { font-size: 1.9rem; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,.08); }
+  .sec-cal { padding: 12px; border-radius: 20px; margin-bottom: 12px; background: var(--card, #fff); border: 1px solid var(--line, #e2e8f0); box-shadow: 0 6px 22px color-mix(in srgb, var(--c) 12%, transparent); }
+  .sec-cal-cab, .sec-mes-cab { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .sec-cal-tit { display: grid; text-align: center; } .sec-cal-tit small { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted, #64748b); font-weight: 700; }
+  .sec-cal-tit b { font-size: 1rem; color: var(--ink, #0f172a); }
+  .sec-cal-fl { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--s); color: var(--c); font-size: 1.5rem; line-height: 1; cursor: pointer; transition: transform .15s, background .15s; }
+  .sec-cal-fl:hover { transform: scale(1.08); background: color-mix(in srgb, var(--c) 22%, var(--s)); }
+  .sec-sem { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .sec-dd { position: relative; display: grid; justify-items: center; gap: 2px; padding: 8px 0 6px; min-height: 72px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--s) 45%, transparent);
+    color: var(--ink, #0f172a); font: inherit; cursor: pointer; transition: transform .18s, background .18s, box-shadow .18s; }
+  .sec-dd small { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; opacity: .7; }
+  .sec-dd b { font-size: 1.35rem; line-height: 1.1; }
+  .sec-dd i { font-style: normal; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 99px; font-size: .7rem; font-weight: 800; line-height: 18px; background: var(--c); color: #fff; }
+  .sec-dd i.v { background: transparent; }
+  .sec-dd.finde:not(.on) { background: transparent; opacity: .75; }
+  .sec-dd.hoy:not(.on) { box-shadow: inset 0 0 0 2px var(--c); }
+  .sec-dd.on { background: linear-gradient(160deg, var(--c), color-mix(in srgb, var(--c) 70%, #000)); color: #fff; transform: translateY(-3px); box-shadow: 0 10px 20px color-mix(in srgb, var(--c) 35%, transparent); }
+  .sec-dd.on small { opacity: .9; } .sec-dd.on i { background: #fff; color: var(--c); }
+  .sec-dd:hover:not(.on) { transform: translateY(-2px); background: var(--s); }
+  .sec-cal-pie { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+  .sec-cal-btn { min-height: 40px; padding: 6px 14px; border-radius: 99px; border: 1.5px solid color-mix(in srgb, var(--c) 35%, transparent); background: transparent; color: var(--c); font: inherit; font-weight: 700; font-size: .86rem; cursor: pointer; }
+  .sec-cal-btn.on, .sec-cal-btn:hover { background: var(--s); border-color: var(--c); }
+  .sec-cal-hoy { font-size: .82rem; font-weight: 700; color: var(--muted, #64748b); padding: 0 6px; }
+  .sec-mes { margin-top: 12px; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--s) 40%, transparent); animation: secEntra .25s ease both; }
+  .sec-mes-cab b { text-align: center; text-transform: capitalize; font-size: 1rem; }
+  .sec-mes-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+  .sec-mes-g > small { font-size: .7rem; font-weight: 800; color: var(--muted, #64748b); padding-bottom: 2px; }
+  .sec-md { display: grid; justify-items: center; align-content: center; min-height: 44px; border: 0; border-radius: 12px; background: var(--card, #fff); color: var(--ink, #0f172a); font: inherit; cursor: pointer; padding: 2px 0; }
+  .sec-md b { font-size: .92rem; } .sec-md i { font-style: normal; font-size: .62rem; font-weight: 800; color: var(--c); }
+  .sec-md.con { box-shadow: inset 0 -3px 0 var(--c); }
+  .sec-md.hoy { box-shadow: inset 0 0 0 2px var(--c); }
+  .sec-md.on { background: var(--c); color: #fff; } .sec-md.on i { color: #fff; }
+  .sec-mes-nota { margin: 8px 0 0; font-size: .76rem; color: var(--muted, #64748b); text-align: center; }
+  .sec-volver { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; min-height: 46px; margin: 0 0 10px; padding: 5px 16px 5px 5px; border-radius: 99px; border: 1.5px solid color-mix(in srgb, var(--c) 35%, transparent);
+    background: var(--card, #fff); color: var(--ink, #0f172a); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 4px 14px rgba(15,23,42,.08); animation: secEntra .3s ease both; transition: transform .15s, border-color .15s; }
+  .sec-volver:hover { transform: translateX(-3px); border-color: var(--c); }
+  .sec-volver-f { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 50%; background: var(--c); color: #fff; font-size: 1.1rem; font-weight: 800; }
+  .sec-volver span:last-child { display: grid; min-width: 0; line-height: 1.15; } .sec-volver small { font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #64748b); }
+  .sec-volver b { font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sec-hero { position: relative; overflow: hidden; border-radius: 26px; padding: 20px 20px 18px; margin-bottom: 14px; color: #fff;
+    background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 55%, #0f172a)); box-shadow: 0 16px 40px color-mix(in srgb, var(--c) 35%, transparent); }
+  .sec-hero-fondo i { position: absolute; border-radius: 50%; background: rgba(255,255,255,.12); animation: secFlota 9s ease-in-out infinite; }
+  .sec-hero-fondo i:nth-child(1) { width: 220px; height: 220px; right: -60px; top: -90px; }
+  .sec-hero-fondo i:nth-child(2) { width: 130px; height: 130px; right: 120px; bottom: -70px; animation-delay: -3s; background: rgba(255,255,255,.08); }
+  .sec-hero-fondo i:nth-child(3) { width: 70px; height: 70px; left: 40%; top: -30px; animation-delay: -6s; }
+  @keyframes secFlota { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-14px, 10px) scale(1.06); } }
+  .sec-hero-cab { position: relative; display: flex; gap: 14px; align-items: center; }
+  .sec-ico-chip { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: #fff; font-size: 19px; line-height: 1; vertical-align: middle; }
+  .sec-hero-i { font-size: 2.3rem; width: 58px; height: 58px; flex: 0 0 58px; display: grid; place-items: center; border-radius: 18px; background: rgba(255,255,255,.92); box-shadow: 0 6px 16px rgba(15,23,42,.2); backdrop-filter: blur(4px); animation: secLatido 3.2s ease-in-out infinite; }
+  @keyframes secLatido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  .sec-hero-cab small { font-size: .78rem; opacity: .85; font-weight: 600; } .sec-hero-cab h1 { margin: 0; font-size: 1.45rem; line-height: 1.15; color: #fff; } .sec-hero-cab p { margin: 2px 0 0; font-size: .85rem; opacity: .9; }
+  .sec-kpis { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  .sec-kpi { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 10px; padding: 10px; border-radius: 18px; border: 1px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.12); color: #fff; font: inherit; text-align: left; cursor: pointer; backdrop-filter: blur(6px); transition: transform .2s, background .2s; animation: secEntra .45s ease both; animation-delay: calc(var(--i) * 90ms); }
+  .sec-kpi:hover { transform: translateY(-3px); background: rgba(255,255,255,.2); } .sec-kpi.on { background: rgba(255,255,255,.26); border-color: rgba(255,255,255,.6); }
+  .sec-kpi svg { grid-row: 1 / 3; width: 64px; height: 64px; transform: rotate(-90deg); }
+  .sec-kpi-f { fill: none; stroke: rgba(255,255,255,.22); stroke-width: 7; }
+  .sec-kpi-a { fill: none; stroke: var(--k); stroke-width: 7; stroke-linecap: round; stroke-dasharray: var(--L); stroke-dashoffset: var(--o); animation: secAnillo 1s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 90ms + .15s); }
+  @keyframes secAnillo { from { stroke-dashoffset: var(--L); } }
+  .sec-kpi-n b { font-size: 1.6rem; line-height: 1; } .sec-kpi-n small { font-size: .85rem; opacity: .8; margin-left: 2px; }
+  .sec-kpi-t { font-size: .76rem; font-weight: 600; opacity: .92; line-height: 1.2; }
+  .sec-tabs { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 5px; border-radius: 18px; background: color-mix(in srgb, var(--s) 55%, transparent); margin-bottom: 10px; isolation: isolate; }
+  .sec-tabs::before { content: ""; position: absolute; z-index: -1; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 3); border-radius: 14px; background: var(--card, #fff);
+    box-shadow: 0 6px 16px rgba(15,23,42,.12); transform: translateX(calc(var(--t) * 100%)); animation: secSlide .4s cubic-bezier(.3,1.3,.5,1) both; }
+  @keyframes secSlide { from { transform: translateX(calc(var(--p) * 100%)); } }
+  .sec-tab { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px 8px; border: 0; border-radius: 14px; background: transparent; color: var(--ink, #0f172a);
+    font: inherit; font-weight: 700; font-size: .9rem; cursor: pointer; text-align: center; line-height: 1.15; }
+  .sec-tab b { min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(--card, #fff); color: var(--c); font-size: .78rem; transition: background .2s, color .2s; }
+  .sec-tab.on { color: var(--c); } .sec-tab.on b { background: var(--c); color: #fff; }
+  .sec-areas { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .sec-ar, .sec-chip { min-height: 38px; padding: 4px 14px; border-radius: 99px; border: 1.5px solid var(--line, #e2e8f0); background: var(--card, #fff); color: var(--ink, #0f172a); font: inherit; font-size: .84rem; cursor: pointer; transition: all .18s; }
+  .sec-ar.on, .sec-chip.on { border-color: var(--c); background: var(--s); color: var(--c); font-weight: 700; }
+  .sec-chip { border-color: #f59e0b; color: #b45309; font-weight: 700; animation: secPulso 2.4s ease-in-out infinite; }
+  .sec-chip.on { animation: none; }
+  @keyframes secPulso { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,.35); } 50% { box-shadow: 0 0 0 6px rgba(245,158,11,0); } }
+  .sec-busca { position: relative; display: flex; gap: 6px; align-items: center; margin-bottom: 14px; padding: 5px; border-radius: 16px; background: var(--card, #fff); border: 1.5px solid var(--line, #e2e8f0); transition: border-color .2s, box-shadow .2s; }
+  .sec-busca:focus-within { border-color: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 16%, transparent); }
+  .sec-lupa { padding-left: 8px; }
+  .sec-busca input { flex: 1 1 auto; min-width: 0; font-size: 16px; padding: 8px 4px; border: 0; background: transparent; color: var(--ink, #0f172a); outline: none; }
+  .sec-btn { min-height: 40px; padding: 6px 16px; border-radius: 12px; border: 0; background: var(--c); color: #fff; font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; transition: transform .15s, filter .15s; white-space: nowrap; }
+  .sec-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .sec-limpiar { width: 40px; height: 40px; border-radius: 12px; border: 0; background: var(--s); color: var(--c); font-size: 1rem; cursor: pointer; }
+  .sec-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; }
+  .sec-cab h2 { margin: 0; font-size: 1.05rem; text-transform: capitalize; } .sec-cab h2 small { margin-left: 8px; font-size: .8rem; color: var(--muted, #64748b); text-transform: none; font-weight: 600; }
+  .sec-cab-acc { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sec-l { list-style: none; margin: 0 0 14px; padding: 0 0 0 22px; display: grid; gap: 10px; position: relative; }
+  .sec-l::before { content: ""; position: absolute; left: 7px; top: 14px; bottom: 14px; width: 2px; border-radius: 2px; background: linear-gradient(var(--c), color-mix(in srgb, var(--c) 15%, transparent)); }
+  .sec-f { position: relative; border-radius: 18px; background: var(--card, #fff); border: 1px solid var(--line, #e2e8f0); box-shadow: 0 2px 10px rgba(15,23,42,.05);
+    animation: secEntra .4s ease both; animation-delay: calc(var(--i) * 45ms); transition: box-shadow .2s, transform .2s; }
+  .sec-f:hover { box-shadow: 0 8px 24px rgba(15,23,42,.1); }
+  .sec-f.ab { box-shadow: 0 10px 28px color-mix(in srgb, var(--c) 18%, transparent); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
+  @keyframes secEntra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .sec-nodo { position: absolute; left: -21px; top: 22px; width: 14px; height: 14px; border-radius: 50%; background: var(--card, #fff); border: 3px solid var(--ec); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ec) 18%, transparent); }
+  .sec-tk { width: 100%; display: grid; grid-template-columns: 70px minmax(0, 1fr) auto 18px; gap: 12px; align-items: center; padding: 12px 12px 12px 10px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 18px; }
+  .sec-hora { display: grid; justify-items: center; padding: 8px 2px; border-radius: 14px; background: var(--s); color: var(--c); text-align: center; }
+  .sec-hora b { font-size: 1.05rem; } .sec-hora small { font-size: .66rem; font-weight: 700; line-height: 1.2; word-break: keep-all; }
+  .sec-pac { display: grid; gap: 1px; min-width: 0; }
+  .sec-pac b { font-size: .98rem; overflow-wrap: anywhere; } .sec-pac small { color: var(--muted, #64748b); font-size: .8rem; overflow-wrap: anywhere; } .sec-pac .sec-pr { color: var(--ink, #0f172a); font-weight: 600; }
+  .sec-lado { display: grid; justify-items: end; gap: 6px; }
+  .sec-est { font-size: .7rem; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+  .sec-pills { display: flex; gap: 5px; }
+  .sec-pill { position: relative; display: grid; place-items: center; width: 34px; height: 30px; border-radius: 10px; font-size: .95rem; background: color-mix(in srgb, var(--dc) 13%, transparent); border: 1px solid color-mix(in srgb, var(--dc) 40%, transparent); }
+  .sec-pill i { position: absolute; right: -3px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--dc); border: 2px solid var(--card, #fff); }
+  .sec-pill.bj i { background: #16a34a; } .sec-pill.bj::after { content: "✓"; position: absolute; right: -4px; top: -6px; font-size: .55rem; font-weight: 900; color: #fff; width: 12px; text-align: center; line-height: 14px; }
+  .sec-chev { width: 10px; height: 10px; border-right: 2.5px solid var(--muted, #94a3b8); border-bottom: 2.5px solid var(--muted, #94a3b8); transform: rotate(45deg); transition: transform .3s; justify-self: center; }
+  .sec-f.ab .sec-chev { transform: rotate(225deg); border-color: var(--c); }
+  .sec-det { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+  .sec-f.ab .sec-det { grid-template-rows: 1fr; }
+  .sec-det-in { overflow: hidden; min-height: 0; }
+  .sec-f.ab .sec-det-in { padding: 0 12px 12px; }
+  .sec-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 2px 0 10px; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--s) 45%, transparent); }
+  .sec-dl dt { font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted, #64748b); font-weight: 700; } .sec-dl dd { margin: 0; font-size: .86rem; font-weight: 600; overflow-wrap: anywhere; }
+  .sec-docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; }
+  .sec-doc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--dc) 35%, transparent); background: color-mix(in srgb, var(--dc) 8%, transparent); }
+  .sec-doc-i { font-size: 1.3rem; } .sec-doc-t { display: grid; min-width: 0; } .sec-doc-t b { font-size: .86rem; } .sec-doc-t small { font-size: .76rem; color: var(--muted, #64748b); overflow-wrap: anywhere; }
+  .sec-doc-t em { font-style: normal; font-size: .72rem; font-weight: 700; color: #16a34a; }
+  .sec-bajar { position: relative; overflow: hidden; min-height: 40px; min-width: 116px; padding: 6px 14px; border-radius: 12px; border: 0; background: var(--c); color: #fff; font: inherit; font-weight: 700; font-size: .84rem; cursor: pointer; white-space: nowrap; transition: transform .15s, background .25s; }
+  .sec-bajar:hover { transform: translateY(-1px); }
+  .sec-bajar.hecho { background: transparent; color: #15803d; box-shadow: inset 0 0 0 1.5px #16a34a; }
+  .sec-bajar.bajando { pointer-events: none; }
+  .sec-bajar.bajando::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); animation: secBarre 1s linear infinite; }
+  @keyframes secBarre { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  .sec-bajar.listo { background: #16a34a; color: #fff; animation: secPop .4s ease; }
+  @keyframes secPop { 50% { transform: scale(1.08); } }
+  .sec-bj-t { position: relative; }
+  .sec-nada { color: var(--muted, #94a3b8); font-size: .8rem; padding: 0 6px; }
+  .sec-vacio { display: grid; justify-items: center; gap: 4px; padding: 34px 16px; border-radius: 20px; border: 2px dashed color-mix(in srgb, var(--c) 30%, transparent); text-align: center; margin-bottom: 14px; }
+  .sec-vacio span { font-size: 2.2rem; animation: secFlota 4s ease-in-out infinite; } .sec-vacio small { color: var(--muted, #64748b); }
+  @media (prefers-reduced-motion: reduce) { .sec *, .sec *::before { animation: none !important; transition: none !important; } }
+  @media (max-width: 640px) {
+    .sec-hero { padding: 16px 14px 14px; border-radius: 22px; }
+    .sec-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .sec-kpi { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 8px 4px; row-gap: 2px; }
+    .sec-kpi svg { grid-row: auto; width: 52px; height: 52px; }
+    .sec-kpi-n { margin-top: -38px; margin-bottom: 14px; } .sec-kpi-n b { font-size: 1.15rem; } .sec-kpi-n small { font-size: .7rem; }
+    .sec-kpi-t { font-size: .66rem; }
+    .sec-tab { flex-direction: column; gap: 2px; font-size: .78rem; }
+    .sec-tk { grid-template-columns: 62px minmax(0, 1fr) 14px; grid-template-areas: "h p c" "l l l"; gap: 8px 10px; }
+    .sec-hora { grid-area: h; } .sec-pac { grid-area: p; } .sec-chev { grid-area: c; }
+    .sec-lado { grid-area: l; grid-auto-flow: column; justify-content: space-between; align-items: center; justify-items: start; }
+    .sec-docs { grid-template-columns: minmax(0, 1fr); }
+    .sec-cal { padding: 10px 8px; } .sec-sem { gap: 4px; } .sec-dd { min-height: 66px; border-radius: 13px; } .sec-dd b { font-size: 1.15rem; }
+  }
 </style>
 </head>
 <body data-tema="sobrio">
@@ -10758,7 +10908,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.55.2';
+const APP_VERSION = '3.58.0';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -11003,7 +11153,13 @@ const escuchas = {};  // lo que se ESCUCHA, que en `cirugias` es una consulta ac
    `consentimientos` NO se acota: su campo `fecha` no es ISO sino texto local
    («10/8/2026, 6:08:10 p. m.»), así que compararlo por rango los haría
    desaparecer a todos. Si algún día se acota, hay que usar `fechaISO`. */
-const SYNC_DIAS_ATRAS = 450;
+/* 3.57 · Pedido de Claudio (30-11): en noviembre la base se bajó 10,15 GB (límite gratis 10 GB)
+   guardando apenas 7,8 MB: cada apertura bajaba casi todo. En vivo quedan solo las dos últimas
+   semanas y todo lo que viene (lo que viene se sigue escuchando entero: es poco y evita tomar una
+   franja ya ocupada). Lo anterior se trae a pedido con `histAsegurar` (Estadísticas, Indicadores,
+   Módulos, el archivo de Consentimientos, la Jefatura de Endoscopía y los días viejos de la grilla,
+   el parte y la Secretaría). Los consentimientos también se acotan, por `fechaCx` (ISO). */
+const SYNC_DIAS_ATRAS = 14;
 const SYNC_DIAS_ADELANTE = 365;
 function ventanaSync() {
   const hoy = hoyISO();
@@ -11035,7 +11191,7 @@ function loadLocal(col) {
 }
 function saveLocal(col) {
   if (cloudOn && TAB_COLS.includes(col) && !conSesionApp()) return;   // 3.36 · sin sesión no hay espejo con datos
-  try { localStorage.setItem(LOCAL_KEYS[col], JSON.stringify(DB[col])); }
+  try { localStorage.setItem(LOCAL_KEYS[col], JSON.stringify((DB[col] || []).filter((x) => !(x && x._h)))); }   // 3.57 · lo traído a pedido no se guarda en el equipo
   // 3.42 · Si no entra, no se deja la copia vieja (con la nube, los datos vuelven solos al abrir).
   catch (e) { if (cloudOn) { try { localStorage.removeItem(LOCAL_KEYS[col]); } catch (e2) {} } }
 }
@@ -11079,7 +11235,7 @@ let tablero = {};             // lo último que dijo la nube
 let tabLeido = false;         // ya llegó de la nube
 let tabT = null;
 const tabListas = new Set();  // colecciones ya recibidas con esta identidad
-function conSesionApp() { return !!(sessionStorage.getItem('hru_user') || jefe || director || admis || jefenf); }
+function conSesionApp() { return !!(sessionStorage.getItem('hru_user') || jefe || director || admis || jefenf || secre); }
 /* Firebase no guarda null, '' ni objetos vacíos: se limpian para poder comparar. */
 function tabPlano(v) {
   if (Array.isArray(v)) { const a = v.map(tabPlano).filter((x) => x !== undefined); return a.length ? a : undefined; }
@@ -11129,6 +11285,7 @@ function tableroDeseado() {
 function tableroSincronizar() {
   tabT = null;
   if (!cloudOn || !conectado || !tabLeido || !conSesionApp()) return;
+  if (soloSecretaria()) return;   // 3.56 · la Secretaría solo mira: tampoco escribe el tablero
   if (!TAB_COLS.every((c) => tabListas.has(c)) || DB.cirugias.some((c) => c._pub)) return;
   try {
     const cu = firebase.auth().currentUser;
@@ -11294,7 +11451,7 @@ async function seedLocal(col) {
 
    Los cirujanos quedan fuera de este cambio: siguen entrando con su propia
    contraseña, que ellos eligen y que nunca estuvo en el código. */
-const ROLES = ['jefatura', 'direccion', 'admision', 'enfermeria'];   // 3.26 · enfermeria = Jefatura de Enfermería (mapa de camas)
+const ROLES = ['jefatura', 'direccion', 'admision', 'enfermeria', 'secretariaEndo', 'secretariaQx'];   // 3.56 · secretarías: solo ver y descargar   // 3.26 · enfermeria = Jefatura de Enfermería (mapa de camas)
 
 /* Preguntarle a la base si este correo es el de tal rol.
    Con las reglas cerradas, `roles/<rol>` solo se deja leer a quien ya es ese
@@ -11534,6 +11691,8 @@ function suscribirCol(col, alPrimero) {
     const v = ventanaSync();
     escucha = ref.orderByChild('fecha').startAt(v.desde).endAt(v.hasta);
   }
+  // 3.57 · Los consentimientos, solo los de turnos desde hace dos semanas (lo viejo, a pedido).
+  if (col === 'consentimientos') escucha = ref.orderByChild('fechaCx').startAt(ventanaSync().desde);
   escuchas[col] = escucha;
   let first = true;
   escucha.on('value', (snap) => {
@@ -11555,6 +11714,8 @@ function suscribirCol(col, alPrimero) {
       DB[col] = Object.values(val).filter(Boolean);
       if (col === 'incidencias') ordenarInc(DB[col]);
     }
+    histReponer(col);   // 3.57 · lo traído a pedido sigue a la vista
+    if (col === 'usuarios' && jefe && !legajosAligerados) setTimeout(legajosAligerarTodos, 0);   // 3.58 · una vez
     saveLocal(col); // espejo local de cada snapshot
     if (TAB_COLS.includes(col)) { tabListas.add(col); tableroPedir(); }
     if (first) {
@@ -11582,13 +11743,89 @@ function suscribirCol(col, alPrimero) {
   });
 }
 
+/* ================= 3.57 · HISTORIAL A PEDIDO =================
+   Lo anterior a la ventana en vivo (turnos y consentimientos) se trae UNA vez por sesión y solo
+   cuando una pantalla lo necesita. Queda en memoria marcado `_h` (no se guarda en el equipo ni
+   viaja al guardar) y se borra al cerrar la sesión. */
+const HIST = { desde: null, cargando: null, falla: false };   // desde: fecha más vieja ya traída ('' = todo)
+const HIST_DOCS = { cirugias: new Map(), consentimientos: new Map() };
+function histTiene(d) { return !cloudOn || HIST.desde === '' || (HIST.desde !== null && !!d && d >= HIST.desde) || (!!d && d >= ventanaSync().desde); }
+function histMezclar(col, val) {
+  const M = HIST_DOCS[col]; if (!M || !val) return 0;
+  const ya = new Set((DB[col] || []).map((x) => String(x.id)));
+  let n = 0;
+  Object.values(val).forEach((x) => {
+    if (!x || x.id == null || ya.has(String(x.id))) return;
+    try { Object.defineProperty(x, '_h', { value: true, enumerable: false, configurable: true }); } catch (e) {}
+    M.set(String(x.id), x); DB[col].push(x); n++;
+  });
+  return n;
+}
+function histReponer(col) {
+  const M = HIST_DOCS[col]; if (!M || !M.size) return;
+  const ya = new Set((DB[col] || []).map((x) => String(x.id)));
+  M.forEach((x, id) => { if (!ya.has(id)) DB[col].push(x); });
+}
+function histOlvidar() {
+  Object.keys(HIST_DOCS).forEach((col) => { HIST_DOCS[col].clear(); DB[col] = (DB[col] || []).filter((x) => !(x && x._h)); });
+  HIST.desde = null; HIST.falla = false;
+}
+/* Asegura lo que hay desde `d` (vacío = todo) hasta el comienzo de la ventana en vivo. */
+async function histAsegurar(d) {
+  d = d || '';
+  if (!cloudOn || typeof firebase === 'undefined' || !conSesionApp() || histTiene(d)) return true;
+  if (HIST.cargando) { await HIST.cargando; return histTiene(d); }
+  const tope = sumarDias(HIST.desde ? HIST.desde : ventanaSync().desde, -1);
+  const pedir = (col, campo) => { let q = firebase.database().ref(col).orderByChild(campo); if (d) q = q.startAt(d); return q.endAt(tope).once('value'); };
+  let aviso = setTimeout(() => { if (typeof toastTurno === 'function') toastTurno('Trayendo el historial de la base…', '#0e7490'); }, 600);
+  HIST.cargando = (async () => {
+    try {
+      const [sc, sci] = await Promise.all([pedir('cirugias', 'fecha'), pedir('consentimientos', 'fechaCx')]);
+      histMezclar('cirugias', sc.val()); histMezclar('consentimientos', sci.val());
+      HIST.desde = d; HIST.falla = false;
+    } catch (e) { HIST.falla = true; console.warn('Historial:', e); }
+  })();
+  await HIST.cargando; HIST.cargando = null; clearTimeout(aviso);
+  if (HIST.falla) { if (typeof toastTurno === 'function') toastTurno('No se pudo traer el historial. Revise la conexión y vuelva a entrar a la pantalla.', '#b91c1c'); return false; }
+  // Se vuelve a dibujar lo que se está mirando (el registro de consentimientos no es un formulario).
+  if (view === 'consentimientos' && ciTab !== 'generar') renderConsentimientos(); else refreshView();
+  return true;
+}
+/* Qué pantalla necesita qué. Se llama al empezar a dibujar cada una (no hace nada si ya está). */
+const HIST_TODO = ['estadisticas', 'kpis', 'modulos', 'consentimientos', 'endojefe', 'programacion'];
+function histPorVista(v) {
+  if (!cloudOn || !conSesionApp()) return;
+  const des = ventanaSync().desde;
+  let d = null;
+  if (HIST_TODO.includes(v)) d = '';
+  else if (v === 'grilla' && diaSel && diaSel < des) d = diaSel;
+  else if (v === 'mis' && misSemana && misSemana < des) d = misSemana;
+  else if (v === 'parte' && parteFecha && parteFecha < des) d = parteFecha;
+  else if (v === 'secretaria') d = secBusca ? '' : (secDia < des ? secDia : null);
+  if (d !== null && !histTiene(d)) histAsegurar(d);
+}
+/* El consentimiento de un turno viejo que todavía no está en memoria (para descargarlo). */
+async function ciDocAsegurar(c) {
+  if (!c || !cloudOn || consentimientoDeTurno(c)) return;
+  try {
+    const ref = firebase.database().ref('consentimientos').orderByChild('turnoId');
+    let v = (await ref.equalTo(c.id).once('value')).val();
+    if (!v && typeof c.id === 'number') v = (await ref.equalTo(String(c.id)).once('value')).val();
+    histMezclar('consentimientos', v);
+  } catch (e) { console.warn('Consentimiento:', e); }
+}
+
 /* Vuelve a escuchar todo. Se usa al entrar o salir de un rol: las reglas
    dependen de quién está identificado, así que lo que antes se negaba puede
    ahora permitirse, y al revés. */
 function resuscribir() {
   if (!cloudOn || typeof firebase === 'undefined' || !firebase.apps.length) return;
-  if (!conSesionApp()) tableroSinSesion();   // 3.36 · al salir no queda la copia con datos de pacientes
-  COLS.forEach((col) => suscribirCol(col, null));
+  if (!conSesionApp()) { tableroSinSesion(); histOlvidar(); }   // 3.36 · al salir no queda la copia con datos de pacientes
+  /* 3.57 · Antes se soltaba y se volvía a pedir TODO en cada entrada o salida de una cuenta
+     (cada vez, la base entera de nuevo). Ahora solo se piden las colecciones que no se están
+     escuchando: las que la cuenta anterior no podía leer. Las que la cuenta nueva ya no puede
+     leer las corta la propia base (y la escucha queda en null). */
+  COLS.forEach((col) => { if (!escuchas[col]) suscribirCol(col, null); });
   suscribirFirmas();
   // Con la identidad nueva puede haber permiso para lo que antes esperaba en
   // la cola —el legajo de un alta recién hecha, por ejemplo—: se descarga ya.
@@ -11634,6 +11871,8 @@ function agendaNegada() {
     + 'Cierre la sesión de Jefatura, vuelva a entrar con el correo y la contraseña de la Jefatura y repita el cambio.'), 0);
 }
 function upsert(col, obj) {
+  // 3.56 · Candado de la app: con la sesión de Secretaría no se escribe NADA (ni los cierres automáticos).
+  if (soloSecretaria()) return Promise.resolve(false);
   if (obj && obj._pub) {   // 3.36 · la copia del tablero jamás pisa la cirugía real
     // 3.54.1 · Con la sesión abierta no se calla: se traen los datos reales y se pide repetir.
     if (conSesionApp()) { sesionAlDia(); if (typeof toastTurno === 'function') toastTurno('Se estaban mostrando datos viejos: ya se actualizaron. Repita lo que estaba haciendo.', '#b45309'); }
@@ -11648,6 +11887,8 @@ function upsert(col, obj) {
   // 1) memoria + localStorage (siempre, haya o no red)
   const i = DB[col].findIndex((x) => String(x.id) === String(obj.id));
   if (i >= 0) DB[col][i] = obj; else DB[col].push(obj);
+  // 3.57 · Si era del historial traído a pedido, la copia guardada pasa a ser esta.
+  if (HIST_DOCS[col] && HIST_DOCS[col].has(String(obj.id))) { try { Object.defineProperty(obj, '_h', { value: true, enumerable: false, configurable: true }); } catch (e) {} HIST_DOCS[col].set(String(obj.id), obj); }
   if (col === 'incidencias') ordenarInc(DB[col]);
   saveLocal(col);
   // 2) nube, o cola si no hay enlace
@@ -11667,11 +11908,13 @@ function upsert(col, obj) {
   return envio;
 }
 function removeDoc(col, id) {
+  if (soloSecretaria()) return Promise.resolve(false);   // 3.56 · Secretaría: solo ver
   if (col === 'cirugias' && DB.cirugias.some((x) => x._pub)) return Promise.resolve(false);
   // Una cirugía borrada con pase: el QR caduca en el acto.
   if (col === 'cirugias') portalAlGuardar(DB.cirugias.find((x) => String(x.id) === String(id)), true);
   if (col === 'cirugias') tableroQuitar(id);
   DB[col] = DB[col].filter((x) => String(x.id) !== String(id));
+  if (HIST_DOCS[col]) HIST_DOCS[col].delete(String(id));   // 3.57
   saveLocal(col);
   let envio = Promise.resolve(!cloudOn);
   if (cloudOn) {
@@ -14313,6 +14556,16 @@ function renderSidebar() {
       <div class="confidential-note"><div style="opacity:0.75">Versión ${APP_VERSION} · ${cloudOn ? 'base compartida en Firebase' : 'modo local'}</div></div>`;
     return;
   }
+  // 3.56 · Secretaría de Endoscopía / de Quirófanos: una sola pantalla, solo ver y descargar.
+  if (soloSecretaria()) {
+    const S = SECRE[secre];
+    $('nav').innerHTML = `<div class="nav-sep">${esc(S.n)}</div>${Object.keys(SEC_TABS).map((t) => `<button class="nav-btn ${view === 'secretaria' && secTab === t ? 'active' : ''}" onclick="closeDrawer();secTabIr('${t}')"><span class="nv-ico" style="--h:${S.c}">${SEC_TABS[t][0]}</span><span class="nv-lbl">${SEC_TABS[t][1]}</span></button>`).join('')}`;
+    navLuzIniciar(); renderBottomNav();
+    $('sidebar-bottom').innerHTML = `<div class="jefe-session"><div class="jefe-session-name"><span class="sec-ico-chip" aria-hidden="true">${S.i}</span> ${esc(S.n)}</div><div class="jefe-session-sub">Solo ver y descargar</div>
+      <button class="jefe-logout" onclick="secreLogout()">${ICONS.logout} Cerrar sesión</button></div>
+      <div class="confidential-note"><div style="opacity:0.75">Versión ${APP_VERSION} · ${cloudOn ? 'base compartida en Firebase' : 'modo local'}</div></div>`;
+    return;
+  }
   // 3.26 · La Jefatura de Enfermería entra solo al Mapa de camas.
   if (soloEnfermeria()) {
     $('nav').innerHTML = `<div class="nav-sep">Jefatura de Enfermería</div><button class="nav-btn ${view === 'camas' ? 'active' : ''}" onclick="go('camas')"><span class="nv-ico" style="--h:#16a34a">🛏️</span><span class="nv-lbl">Mapa de camas</span>${nRem ? `<span class="nav-badge">${nRem}</span>` : ''}</button>`;
@@ -14446,6 +14699,7 @@ function renderSidebar() {
   bottom += admis
     ? `<div class="jefe-session"><div class="jefe-session-name">${ICONS.clipboard} Admisión y Egresos</div><button class="jefe-logout" onclick="admisLogout()">${ICONS.logout} Cerrar sesión de Admisión</button></div>`
     : `<button class="jefe-access" onclick="openAdmisModal()">${ICONS.clipboard} Acceso Admisión y Egresos</button>`;
+  bottom += `<button class="jefe-access" onclick="openSecreModal()">${ICONS.fileText} Acceso Secretaría</button>`;   // 3.56
   bottom += `<div class="confidential-note">Canal único y válido para la gestión quirúrgica del HRU. Las incidencias son confidenciales: solo la Jefatura accede a su contenido.
     <div style="margin-top:8px;opacity:0.75">Versión ${APP_VERSION} · ${cloudOn ? 'base compartida en Firebase' : 'modo local'}</div></div>`;
   $('sidebar-bottom').innerHTML = bottom;
@@ -14527,7 +14781,7 @@ try { if (/Mac|iPhone|iPad/.test(navigator.platform)) document.addEventListener(
 /* ================= NAVEGACIÓN ================= */
 const VIEWS = {};
 const TITULOS = {
-  panel: 'Panel', grilla: 'Programación Diaria', parte: 'Parte Quirúrgico', recordatorios: 'Recordatorios', camas: 'Mapa de camas', ingresos: 'Ingresos del día', autorizados: 'Procedimientos autorizados',
+  panel: 'Panel', grilla: 'Programación Diaria', parte: 'Parte Quirúrgico', recordatorios: 'Recordatorios', camas: 'Mapa de camas', ingresos: 'Ingresos del día', autorizados: 'Procedimientos autorizados', secretaria: 'Secretaría',
   nueva: 'Nueva Incidencia', confidenciales: 'Incidencias Confidenciales',
   solicitud: 'Nueva solicitud quirúrgica', mis: 'Mis Solicitudes', reclamos: 'Reclamos',
   perfil: 'Mi Perfil', programacion: 'Programación', confidenciales: 'Incidencias Confidenciales',
@@ -14579,6 +14833,12 @@ function volverApilar(desde, hacia) {
 }
 function pintarVolver() {
   const b = $('volver-btn'); if (!b) return;
+  // 3.56 · La Secretaría tiene una sola pantalla: su «Volver» recorre lo que fue mirando adentro.
+  if (soloSecretaria()) {
+    volverPila = [];
+    b.hidden = true;   // su «← Volver a…» va arriba de la página, con el texto entero (el círculo flotante tapaba los días)
+    return;
+  }
   while (volverPila.length && volverPila[volverPila.length - 1].v === view) volverPila.pop();
   const ult = volverPila[volverPila.length - 1];
   b.hidden = !ult;
@@ -14594,6 +14854,7 @@ function pintarVolver() {
    ya no está, arranca en el Panel en vez de pedirla. */
 function vistaSinClave(v) {
   if (['ingresos', 'autorizados'].includes(v) && !admis && !jefe) return false;
+  if (v === 'secretaria' && !soloSecretaria()) return false;
   if (v === 'camas' && !jefe && !jefenf && !admis && !usuarioActual()) return false;
   if (['confidenciales', 'programacion', 'kpis', 'usuarios', 'comunicados', 'excepcion'].includes(v) && !jefe) return false;
   if (v === 'portales' && !jefe && !director) return false;
@@ -14608,6 +14869,7 @@ function salirAlInicio() {
   window.scrollTo(0, 0);
 }
 function volverAtras() {
+  if (soloSecretaria()) { secAtras(); return; }
   const ult = volverPila.pop(); if (!ult) return;
   volviendo = true;
   try { go(ult.v); } finally { volviendo = false; }
@@ -14650,6 +14912,9 @@ function go(v, silencioso) {
   // 3.27 · Admisión y Egresos: Ingresos del día, Mapa de camas y Avisos.
   if (soloAdmision() && !['ingresos', 'autorizados', 'camas', 'recordatorios'].includes(v)) v = 'ingresos';
   if (['ingresos', 'autorizados'].includes(v) && !admis && !jefe) { closeDrawer(); openAdmisModal(); return; }
+  // 3.56 · Secretaría: una sola pantalla; y esa pantalla es solo suya.
+  if (soloSecretaria() && v !== 'secretaria') v = 'secretaria';
+  if (v === 'secretaria' && !soloSecretaria()) { closeDrawer(); openSecreModal(); return; }
   if (v === 'camas' && !jefe && !jefenf && !admis && !usuarioActual()) { closeDrawer(); openJefEnfModal(); return; }
   if (v === 'confidenciales' && !jefe) { closeDrawer(); openJefeModal(); return; }
   if (['programacion', 'kpis', 'usuarios', 'comunicados', 'excepcion'].includes(v) && !jefe) { closeDrawer(); openJefeModal(); return; }
@@ -14728,7 +14993,8 @@ function renderBottomNav() {
   const nav = $('bottomnav');
   if (!nav) return;
   const n = remSinLeer().length;
-  const items = soloAdmision() ? [
+  const items = soloSecretaria() ? Object.keys(SEC_TABS).map((t) => ({ id: 'secretaria', tab: t, icon: SEC_TABS[t][0], label: SEC_TABS[t][1].replace('Programación', 'Programa').replace('Consentimientos', 'Consent.').replace('Órdenes médicas', 'Órdenes') }))
+  : soloAdmision() ? [
     { id: 'ingresos', icon: '🗂️', label: 'Ingresos' },
     { id: 'autorizados', icon: '✅', label: 'Autorizados' },
     { id: 'camas', icon: '🛏️', label: 'Camas' },
@@ -14744,7 +15010,7 @@ function renderBottomNav() {
     { id: '__menu', icon: ICONS.menu, label: 'Menú' },
   ];
   nav.innerHTML = items.map((it) => `
-    <button class="bn-btn ${view === it.id ? 'active' : ''}" onclick="${it.id === '__menu' ? 'toggleDrawer()' : `go('${it.id}')`}">
+    <button class="bn-btn ${view === it.id && (!it.tab || it.tab === secTab) ? 'active' : ''}" onclick="${it.id === '__menu' ? 'toggleDrawer()' : it.tab ? `secTabIr('${it.tab}')` : `go('${it.id}')`}">
       ${it.icon}<span>${it.label}</span>
       ${it.badge ? `<span class="bn-badge" id="bn-badge-rec">${it.badge > 99 ? '99+' : it.badge}</span>` : ''}
     </button>`).join('');
@@ -19204,7 +19470,7 @@ function recDestello(el) {
   }
 }
 function recAvatar(x, tam) {
-  const foto = x && x.tarjeta && x.tarjeta.foto;
+  const foto = fotoDe(x);
   const col = x && serviciosDe(x).length ? estColorServicio(serviciosDe(x)[0]) : '#64748b';
   return `<span class="rc2-av" style="--c:${col};--t:${tam || 44}px">${foto ? `<img src="${foto}" alt="">` : esc(perfilIniciales(x ? x.nombre : ''))}</span>`;
 }
@@ -19586,6 +19852,7 @@ function alientoDatos(u, desde, hasta) {
   });
   return out.sort((x, y) => y.falta - x.falta);
 }
+let alientoPidio = false;
 function alientoRevisar(forzar) {
   if (alientoRevisado && !forzar) return;
   const u = usuarioActual();
@@ -19595,6 +19862,8 @@ function alientoRevisar(forzar) {
   const clave = `hruq_aliento_${desde}_${claveMail(u.email)}`;
   let visto = null; try { visto = localStorage.getItem(clave); } catch (e) {}
   if (visto && !forzar) return;
+  // 3.57 · Las 4 semanas anteriores ya no están en vivo: se traen solo esta vez (una por semana).
+  if (!histTiene(desde)) { if (!alientoPidio) { alientoPidio = true; alientoRevisado = false; histAsegurar(desde).then((ok) => { if (ok) alientoRevisar(forzar); }); } return; }
   if ($('oro-overlay') && $('oro-overlay').classList.contains('open')) { alientoRevisado = false; setTimeout(alientoRevisar, 4000); return; }
   const d = alientoDatos(u, desde, hasta)[0];
   if (!d) return;
@@ -20371,6 +20640,7 @@ function setEstado(id, estado) {
 const ESTADOS_PARTE = ['confirmada', 'en_curso', 'realizada', 'finalizada', 'suspendida'];
 function renderParte() {
   if (!parteFecha) parteFecha = hoyISO();
+  histPorVista('parte');   // 3.57
   const f = parteFecha;
   const publicado = partePublicado(f) || jefe;
   const lista = DB.cirugias
@@ -20712,6 +20982,7 @@ function renderMis() {
   if (!u) { go('acceso'); return; }
   const lunHoy = lunesDe(hoyISO());
   if (!misSemana) misSemana = lunHoy;
+  histPorVista('mis');   // 3.57 · semanas de hace más de 14 días, a pedido
   const dom = sumarDias(misSemana, 6);
   const todas = DB.cirugias.filter((c) => c.cirujanoEmail === u.email);
   const pend = todas.filter(sinResolver);
@@ -22541,6 +22812,274 @@ async function admisLogout() {
   cambioDeIdentidad(false); salirAlInicio();
 }
 let ingDia = '';
+/* ================= 3.56 · SECRETARÍA DE ENDOSCOPÍA / DE QUIRÓFANOS =================
+   Pedido de Claudio (30-11-2026): un ingreso para las secretarías, con la opción
+   «Secretaría de Endoscopía» o «Secretaría de Quirófanos». SOLO VER Y DESCARGAR:
+     · la programación de cada día de su área,
+     · los consentimientos firmados, para pasarlos a la historia clínica,
+     · las órdenes médicas que el médico firma y van a Admisión.
+   No hay un solo botón que cambie algo. Y no lo dice solo la pantalla:
+     1) `upsert` y `removeDoc` no escriben nada con esta sesión (candado de la app);
+     2) las reglas de la base le niegan escribir cirugías, consentimientos, legajos,
+        reclamos y órdenes (candado de la base);
+     3) cada descarga queda anotada en `secretariaBajadas` (quién, qué, cuándo), que
+        solo la Jefatura puede leer: datos de salud = datos sensibles (Ley 25.326).
+   Cuentas: una por secretaría, cargadas por Claudio en `roles/secretariaEndo` y
+   `roles/secretariaQx` (como Admisión). Quirófanos = quirófanos centrales y obstetricia. */
+const SECRE = {
+  endo: { n: 'Secretaría de Endoscopía', corto: 'Endoscopía', rol: 'secretariaEndo', i: '<svg class="ico-endo" viewBox="0 0 64 64" width="1em" height="1em" role="img" aria-label="Endoscopio"><path d="M21 41C9 41 6 58 18 58H40" fill="none" stroke="#3f7a6e" stroke-width="5.5" stroke-linecap="round"/><path d="M21 41C10 41.5 7.5 56.5 18 56.6H39" fill="none" stroke="#6fb3a3" stroke-width="1.3" stroke-linecap="round" opacity=".8"/><path d="M21.5 13C13 16 12 31 18.5 37" fill="none" stroke="#1f2937" stroke-width="1.6" stroke-linecap="round"/><path d="M25.5 40V56" stroke="#374151" stroke-width="3.2"/><rect x="21.5" y="8" width="8" height="5" rx="1.2" fill="#374151"/><rect x="20" y="12" width="11" height="29" rx="3.2" fill="#4b5563" stroke="#1f2937" stroke-width="1.2"/><rect x="22.4" y="16.5" width="6.2" height="17" rx="2.2" fill="#bfe3d6"/><circle cx="25.5" cy="21.6" r="2.1" fill="#e8806f" stroke="#9f3f33" stroke-width=".6"/><circle cx="25.5" cy="28.2" r="1.7" fill="#5fae86" stroke="#2f6e4f" stroke-width=".6"/><rect x="30.5" y="21.5" width="4.5" height="8" rx="2.2" fill="#374151"/><path d="M44.5 57.5H51C55.5 57.5 57 52 55 46L52.5 39" fill="none" stroke="#374151" stroke-width="3.2" stroke-linecap="round"/><rect x="37.5" y="53.5" width="7.5" height="8" rx="1.6" fill="#4b5563" stroke="#1f2937" stroke-width=".9"/><path d="M41 28L50.5 42L56 38.5L48 24Z" fill="#4b5563" stroke="#1f2937" stroke-width="1"/><circle cx="40.5" cy="9.5" r="4.6" fill="#374151"/><circle cx="40.5" cy="9.5" r="2" fill="#111827"/><circle cx="45" cy="21" r="11.5" fill="#374151"/><circle cx="45" cy="21" r="8.4" fill="#4b5563" stroke="#1f2937" stroke-width="1.1"/><circle cx="45" cy="21" r="5.2" fill="#6fc1b2"/><circle cx="45" cy="21" r="2.5" fill="#1f2937"/><circle cx="43.2" cy="19" r="1.1" fill="#fff" opacity=".85"/></svg>', c: '#7c3aed', s: '#ede9fe', areas: ['endo'], que: 'endoscopías' },
+  qx: { n: 'Secretaría de Quirófanos', corto: 'Quirófanos', rol: 'secretariaQx', i: '🏥', c: '#0e7490', s: '#cffafe', areas: ['qx', 'obs'], que: 'cirugías, cesáreas y partos' },
+};
+let secre = SECRE[sessionStorage.getItem('hru_secre')] ? sessionStorage.getItem('hru_secre') : '';
+const soloSecretaria = () => !!secre && !jefe && !director && !usuarioActual() && !jefenf && !admis;
+function secreDeArea(c) { return !!(c && secre && SECRE[secre].areas.includes(areaDe(c))); }
+function openSecreModal() {
+  let ov = $('sec-ov');
+  if (!ov) { ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'sec-ov'; document.body.appendChild(ov); ov.addEventListener('click', (e) => { if (e.target === ov) secCerrarElegir(); }); }
+  ov.innerHTML = `<div class="modal sec-elegir" role="dialog" aria-labelledby="sec-el-t">
+    <button class="modal-close" onclick="secCerrarElegir()" aria-label="Cerrar">✕</button>
+    <h2 id="sec-el-t">Acceso Secretaría</h2>
+    <p class="modal-sub">Elija su secretaría. Va a poder ver la programación y descargar los consentimientos firmados y las órdenes médicas. No se puede cambiar nada.</p>
+    <div class="sec-el-ops">${Object.keys(SECRE).map((k) => `<button type="button" class="sec-el-op" style="--c:${SECRE[k].c};--s:${SECRE[k].s}" onclick="secElegir('${k}')">
+      <span class="sec-el-i" aria-hidden="true">${SECRE[k].i}</span><b>${esc(SECRE[k].n)}</b><small>${esc(SECRE[k].que)}</small></button>`).join('')}</div>
+  </div>`;
+  ov.classList.add('open');
+}
+function secCerrarElegir() { const ov = $('sec-ov'); if (ov) ov.classList.remove('open'); }
+function secElegir(k) {
+  secCerrarElegir(); closeDrawer();
+  const S = SECRE[k];
+  pedirCredencial({ titulo: S.n, desc: `Ingrese el correo y la contraseña de la cuenta de la ${S.n}. Solo para ver y descargar: la programación, los consentimientos firmados y las órdenes médicas.`,
+    rol: S.rol, nombreRol: 'la ' + S.n, sesion: true,
+    onOk: async () => { secre = k; sessionStorage.setItem('hru_secre', k); secDia = hoyISO(); secTab = 'prog'; secBusca = ''; secPila = []; resuscribir(); cambioDeIdentidad(true); go('secretaria'); } });
+}
+async function secreLogout() {
+  secre = ''; sessionStorage.removeItem('hru_secre'); secPila = [];
+  salirAlInicio();
+  if (cloudOn && !jefe && !jefenf && !admis) await volverAlPaseAnonimo();
+  cambioDeIdentidad(false); salirAlInicio();
+}
+/* ---- Lo que mira ---- */
+let secDia = hoyISO(), secTab = 'prog', secBusca = '', secAreaF = '', secMes = '';   // secMes: mes del almanaque abierto ('' = cerrado)
+const SEC_TABS = { prog: ['🗓️', 'Programación'], ci: ['📝', 'Consentimientos'], ord: ['🧾', 'Órdenes médicas'] };
+function secCi(c) {
+  // Estado del consentimiento, dicho como lo necesita la secretaría para la historia clínica.
+  if (c.ciRevocado && !c.ciPaciente) return { k: 'rev', t: 'Revocado por el paciente', tono: 'ro', baja: true };
+  if (c.ciPaciente || c.ciPresencial) {
+    if (ciFirmasCompletas(c)) return { k: 'ok', t: 'Firmado completo · listo para la historia clínica', tono: 'ok', baja: true };
+    const f = [];
+    if (!c.ciMedico) f.push('la firma del médico');
+    if (!c.ciPresencial && !authExenta(c)) f.push('la firma en Admisión');
+    return { k: 'parc', t: 'Firmado por el paciente · falta ' + (f.join(' y ') || 'completar'), tono: 'am', baja: true };
+  }
+  if (consentimientoDeTurno(c)) return { k: 'gen', t: 'Generado · el paciente todavía no lo firmó', tono: 'gr', baja: false };
+  return { k: 'sin', t: 'Sin consentimiento todavía', tono: 'gr', baja: false };
+}
+function secOrd(c) {
+  if (!c.orden) return { k: 'sin', t: 'Sin orden médica', tono: 'gr', baja: false };
+  const e = oaEstado(c);
+  return { k: e.k, t: e.t, tono: e.tono === 'ok' ? 'ok' : e.tono === 'ro' ? 'ro' : e.tono === 'az' ? 'az' : e.tono === 'am' ? 'am' : 'gr', baja: !!(c.orden && c.orden.firma) };
+}
+function secLista() {
+  const q = sinTildesAut(secBusca.trim());
+  return DB.cirugias.filter((c) => secreDeArea(c) && !c._pub && c.estado !== 'borrador' && (!secAreaF || areaDe(c) === secAreaF)
+    && (q ? sinTildesAut([c.paciente?.nombre, c.paciente?.dni, c.cirujano, c.procedimiento, c.obraSocial, c.fecha && fmtFecha(c.fecha)].join(' ')).includes(q) : c.fecha === secDia))
+    .filter((c) => secTab === 'prog' || (secTab === 'ci' ? secCi(c).k !== 'sin' : !!c.orden))
+    .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || String(a.horaProg || '').localeCompare(String(b.horaProg || '')) || String(a.quirofano || '').localeCompare(String(b.quirofano || '')));
+}
+/* 30-11 · Pedido de Claudio: la página de Secretaría «más innovadora, interactiva y animada».
+   Arriba, tres anillos que se llenan (turnos del día, consentimientos listos para la historia
+   clínica, órdenes firmadas) y que llevan a su solapa; las solapas con una pastilla que se desliza;
+   los turnos en una línea de tiempo con tarjetas que se despliegan; y al descargar, el botón muestra
+   el avance y deja la marca «✓ Bajado» (solo en este equipo, para saber qué ya pasó a la historia
+   clínica: no se manda a ningún lado). */
+let secAbiertos = new Set(), secTabPrev = 'prog', secSinBajar = false;
+const SEC_BAJ_LS = 'hruq_sec_bajado_v1';
+function secBajados() { try { return JSON.parse(localStorage.getItem(SEC_BAJ_LS) || '{}'); } catch (e) { return {}; } }
+function secBajado(id, que) { return secBajados()[que + ':' + id] || ''; }
+function secMarcarBajado(id, que) {
+  const m = secBajados(), lim = Date.now() - 400 * 864e5;
+  Object.keys(m).forEach((k) => { if (Date.parse(m[k]) < lim) delete m[k]; });   // no crece para siempre
+  m[que + ':' + id] = nowDT();
+  try { localStorage.setItem(SEC_BAJ_LS, JSON.stringify(m)); } catch (e) {}
+}
+function secTono(x) { return { ok: '#16a34a', am: '#d97706', ro: '#dc2626', az: '#2563eb', gr: '#94a3b8' }[x.tono] || '#94a3b8'; }
+function secDocHTML(c, que) {
+  const x = que === 'ci' ? secCi(c) : secOrd(c), idj = esc(JSON.stringify(String(c.id)));
+  const tit = que === 'ci' ? 'Consentimiento' : 'Orden médica', ico = que === 'ci' ? '📝' : '🧾';
+  const baj = x.baja ? secBajado(c.id, que) : '';
+  return `<div class="sec-doc" style="--dc:${secTono(x)}"><span class="sec-doc-i" aria-hidden="true">${ico}</span>
+    <span class="sec-doc-t"><b>${tit}</b><small>${esc(x.t)}</small>${baj ? `<em>✓ Bajado el ${esc(fmtDT(baj))}</em>` : ''}</span>
+    ${x.baja ? `<button type="button" class="sec-bajar${baj ? ' hecho' : ''}" onclick="event.stopPropagation();secBajar(this,'${que}',${idj})"><span class="sec-bj-t">${baj ? '↻ Otra vez' : '⬇ Descargar'}</span></button>` : '<span class="sec-nada">Todavía no</span>'}</div>`;
+}
+function secFila(c, k) {
+  const e = ESTC[estadoVisible(c)] || { color: '#64748b', soft: '#e2e8f0', text: '#334155' };
+  const ci = secCi(c), or = secOrd(c), id = String(c.id), idj = esc(JSON.stringify(id)), p = c.paciente || {}, ab = secAbiertos.has(id);
+  const lugar = esEndo(c) ? 'Endoscopía' : areaDe(c) === 'obs' ? 'Obstetricia' : String(c.quirofano || c.sala || '').replace(/^Quir[oó]fano\s*/i, 'Q');
+  const pill = (x, ico, que) => `<span class="sec-pill${x.baja && secBajado(c.id, que) ? ' bj' : ''}" style="--dc:${secTono(x)}" title="${esc(x.t)}">${ico}<i></i></span>`;
+  const dato = (r, v) => `<div><dt>${r}</dt><dd>${v}</dd></div>`;
+  return `<li class="sec-f${ab ? ' ab' : ''}" style="--i:${Math.min(k, 14)};--ec:${e.color}">
+    <span class="sec-nodo" aria-hidden="true"></span>
+    <button type="button" class="sec-tk" onclick="secAbrir(${idj})" aria-expanded="${ab}">
+      <span class="sec-hora"><b>${esc(c.horaProg || '—')}</b><small>${esc(secBusca ? fmtFecha(c.fecha).replace(/ \d{4}$/, '') : lugar)}</small></span>
+      <span class="sec-pac"><b>${esc(p.nombre || 's/d')}</b><small class="sec-pr">${esc(c.procedimiento || 'Sin nombre')}</small><small>${esc(c.cirujano || '—')}</small></span>
+      <span class="sec-lado"><span class="sec-est" style="--c:${e.color}">${esc(estLabel(c))}</span><span class="sec-pills">${secTab !== 'ord' ? pill(ci, '📝', 'ci') : ''}${secTab !== 'ci' ? pill(or, '🧾', 'ord') : ''}</span></span>
+      <span class="sec-chev" aria-hidden="true"></span>
+    </button>
+    <div class="sec-det"><div class="sec-det-in">
+      <dl class="sec-dl">${dato('DNI', esc(p.dni || '—'))}${dato('Edad', p.edad != null ? esc(p.edad) + ' años' : '—')}${dato('Obra social', esc(c.obraSocial || 'sin obra social'))}${dato('Lugar', esc(c.quirofano || lugar))}${dato('Fecha', esc(fmtFecha(c.fecha)))}${dato('Servicio', esc(c.servicio || '—'))}</dl>
+      <div class="sec-docs">${secTab !== 'ord' ? secDocHTML(c, 'ci') : ''}${secTab !== 'ci' ? secDocHTML(c, 'ord') : ''}</div>
+    </div></div>
+  </li>`;
+}
+function secAbrir(id) { secAbiertos.has(id) ? secAbiertos.delete(id) : secAbiertos.add(id); const li = [...document.querySelectorAll('.sec-f')].find((x) => x.querySelector('.sec-tk') && x.querySelector('.sec-tk').getAttribute('onclick').includes(JSON.stringify(id))); if (li) { li.classList.toggle('ab', secAbiertos.has(id)); li.querySelector('.sec-tk').setAttribute('aria-expanded', secAbiertos.has(id)); } else renderSecretaria(); }
+async function secBajar(btn, que, id) {
+  if (btn.classList.contains('bajando')) return;
+  btn.classList.add('bajando'); const t = btn.querySelector('.sec-bj-t'); if (t) t.textContent = 'Preparando…';
+  try { await (que === 'ci' ? secBajarCi(id) : secBajarOrden(id)); secMarcarBajado(id, que); }
+  catch (e) { console.warn('Descarga:', e); }
+  btn.classList.remove('bajando'); btn.classList.add('listo'); if (t) t.textContent = '✓ Listo';
+  setTimeout(renderSecretaria, 900);
+}
+function secAnillo(n, de, col, ico, tit, tab, k) {
+  const pct = de == null ? (n ? 1 : 0) : de ? Math.min(1, n / de) : 0, L = 2 * Math.PI * 26;
+  return `<button type="button" class="sec-kpi${secTab === tab ? ' on' : ''}" style="--k:${col};--i:${k}" onclick="secTabIr('${tab}')" aria-label="${tit}: ${n}${de != null ? ' de ' + de : ''}">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="sec-kpi-f"/><circle cx="32" cy="32" r="26" class="sec-kpi-a" style="--L:${L.toFixed(1)};--o:${(L * (1 - pct)).toFixed(1)}"/></svg>
+    <span class="sec-kpi-n"><b data-cuenta="${n}">0</b>${de != null ? `<small>/${de}</small>` : ''}</span>
+    <span class="sec-kpi-t"><span aria-hidden="true">${ico}</span> ${tit}</span></button>`;
+}
+function renderSecretaria() {
+  if (!soloSecretaria()) { openSecreModal(); return; }
+  histPorVista('secretaria');   // 3.57
+  const S = SECRE[secre], hoy = hoyISO();
+  const delDia = DB.cirugias.filter((c) => secreDeArea(c) && !c._pub && c.estado !== 'borrador' && c.fecha === secDia && (!secAreaF || areaDe(c) === secAreaF));
+  const conCi = delDia.filter((c) => secCi(c).k !== 'sin'), listos = delDia.filter((c) => secCi(c).k === 'ok');
+  const conOrd = delDia.filter((c) => !!c.orden), firmadas = delDia.filter((c) => c.orden && c.orden.firma);
+  const n = { prog: delDia.length, ci: delDia.filter((c) => secCi(c).baja).length, ord: firmadas.length };
+  let L = secLista();
+  const faltan = secTab === 'ci' ? L.filter((c) => secCi(c).baja && !secBajado(c.id, 'ci')).length : secTab === 'ord' ? L.filter((c) => secOrd(c).baja && !secBajado(c.id, 'ord')).length : 0;
+  if (secSinBajar && secTab !== 'prog') L = L.filter((c) => (secTab === 'ci' ? secCi(c) : secOrd(c)).baja && !secBajado(c.id, secTab));
+  const ti = Object.keys(SEC_TABS).indexOf(secTab), tp = Object.keys(SEC_TABS).indexOf(secTabPrev);
+  secTabPrev = secTab;
+  const hora = new Date().getHours();
+  const vu = secPila[secPila.length - 1];
+  $('main').innerHTML = `<div class="sec" style="--c:${S.c};--s:${S.s}">
+    ${vu ? `<button type="button" class="sec-volver" onclick="secAtras()" aria-label="Volver a ${esc(secFotoTxt(vu))}"><span class="sec-volver-f" aria-hidden="true">←</span><span><small>Volver a</small><b>${esc(secFotoTxt(vu))}</b></span></button>` : ''}
+    <header class="sec-hero">
+      <div class="sec-hero-fondo" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="sec-hero-cab"><span class="sec-hero-i" aria-hidden="true">${S.i}</span>
+        <div><small>${hora < 12 ? 'Buen día' : hora < 20 ? 'Buenas tardes' : 'Buenas noches'}</small><h1>${esc(S.n)}</h1><p>🔒 Solo ver y descargar · ${esc(S.que)}</p></div></div>
+      <div class="sec-kpis">
+        ${secAnillo(delDia.length, null, '#ffffff', '🗓️', 'Turnos del día', 'prog', 0)}
+        ${secAnillo(listos.length, conCi.length, '#86efac', '📝', 'Listos para la historia clínica', 'ci', 1)}
+        ${secAnillo(firmadas.length, conOrd.length, '#fde68a', '🧾', 'Órdenes firmadas', 'ord', 2)}
+      </div>
+    </header>
+    ${secCalHTML(hoy)}
+    <div class="sec-tabs" role="tablist" style="--t:${ti};--p:${tp}">${Object.keys(SEC_TABS).map((t) => `<button type="button" role="tab" aria-selected="${secTab === t}" class="sec-tab${secTab === t ? ' on' : ''}" onclick="secTabIr('${t}')"><span aria-hidden="true">${SEC_TABS[t][0]}</span> ${SEC_TABS[t][1]} <b>${n[t]}</b></button>`).join('')}</div>
+    ${S.areas.length > 1 ? `<div class="sec-areas">${[['', 'Todo'], ['qx', '🔪 Quirófanos centrales'], ['obs', '👶 Obstetricia']].map(([a, t]) => `<button type="button" class="sec-ar${secAreaF === a ? ' on' : ''}" aria-pressed="${secAreaF === a}" onclick="secAreaIr('${a}')">${t}</button>`).join('')}</div>` : ''}
+    <div class="sec-busca"><span class="sec-lupa" aria-hidden="true">🔎</span><input id="sec-q" type="search" value="${esc(secBusca)}" placeholder="Paciente, DNI, médico o estudio" aria-label="Buscar en todos los días por paciente, DNI, médico o estudio" onkeydown="if(event.key==='Enter')secBuscar()"><button type="button" class="sec-btn" onclick="secBuscar()">Buscar</button>${secBusca ? '<button type="button" class="sec-limpiar" onclick="secLimpiar()" aria-label="Limpiar la búsqueda">✕</button>' : ''}</div>
+    <div class="sec-cab"><h2>${secBusca ? `Resultados de «${esc(secBusca)}»` : `${esc(diaSemAut(secDia))} ${esc(fmtFecha(secDia))}`}<small>${L.length} ${L.length === 1 ? 'turno' : 'turnos'}</small></h2>
+      <div class="sec-cab-acc">${secTab !== 'prog' && (faltan || secSinBajar) ? `<button type="button" class="sec-chip${secSinBajar ? ' on' : ''}" aria-pressed="${secSinBajar}" onclick="secSinBajarIr()">${secSinBajar ? '✕ Ver todos' : `⏳ Sin bajar · ${faltan}`}</button>` : ''}
+      ${secTab === 'prog' && !secBusca && delDia.length ? `<button type="button" class="sec-btn" onclick="secImprimirParte()">🖨️ Imprimir la programación</button>` : ''}</div></div>
+    ${L.length ? `<ol class="sec-l">${L.map(secFila).join('')}</ol>`
+      : `<div class="sec-vacio"><span aria-hidden="true">${secSinBajar ? '🎉' : '☕'}</span><b>${secSinBajar ? 'Ya bajó todo lo de este día.' : secBusca ? 'Nada coincide con la búsqueda.' : secTab === 'prog' ? `No hay ${esc(S.que)} programadas ese día.` : secTab === 'ci' ? 'Ese día no hay consentimientos generados.' : 'Ese día no hay órdenes médicas.'}</b><small>Elija otro día en la semana de arriba o busque por paciente.</small></div>`}
+    <p class="form-note">Toque un turno para ver todos sus datos. Los consentimientos se descargan en PDF con el código de verificación (SHA-256) y sus firmas: «Firmado completo» es el que va a la historia clínica. Las órdenes médicas son las que el médico firmó y van a Admisión y Egresos. «✓ Bajado» queda anotado solo en este equipo. La búsqueda recorre toda la base.</p>
+  </div>`;
+  pintarVolver(); renderSidebar();   // el menú y la barra de abajo marcan la solapa que se ve
+  // Los números de los anillos cuentan hasta su valor.
+  document.querySelectorAll('.sec-kpi-n b[data-cuenta]').forEach((b) => {
+    const fin = +b.dataset.cuenta; if (!fin || matchMedia('(prefers-reduced-motion: reduce)').matches) { b.textContent = fin; return; }
+    const t0 = performance.now(); const paso = (t) => { const f = Math.min(1, (t - t0) / 700); b.textContent = Math.round(fin * (1 - Math.pow(1 - f, 3))); if (f < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso);
+  });
+}
+/* 30-11 · Pedido de Claudio: «los botones de VOLVER en las páginas de Secretaría». Cada cambio de
+   solapa, día, búsqueda o filtro deja anotado dónde estaba, y el botón «← Volver a…» de la app
+   (abajo a la izquierda, el mismo de todas las pantallas) vuelve paso a paso, al mismo lugar. */
+let secPila = [];
+function secFoto() { return { tab: secTab, dia: secDia, busca: secBusca, areaF: secAreaF, sinBajar: secSinBajar, y: window.scrollY }; }
+function secApilar() {
+  const f = secFoto(), u = secPila[secPila.length - 1];
+  if (u && u.tab === f.tab && u.dia === f.dia && u.busca === f.busca && u.areaF === f.areaF && u.sinBajar === f.sinBajar) return;
+  secPila.push(f); if (secPila.length > 30) secPila.shift();
+}
+function secFotoTxt(f) {
+  if (f.busca) return `la búsqueda «${f.busca}»`;
+  return `${SEC_TABS[f.tab][1]} · ${diaSemAut(f.dia).slice(0, 3)} ${+f.dia.slice(8)} ${AUT_MESES[+f.dia.slice(5, 7) - 1].slice(0, 3)}`;
+}
+function secAtras() {
+  const f = secPila.pop(); if (!f) return;
+  secTab = f.tab; secDia = f.dia; secBusca = f.busca; secAreaF = f.areaF; secSinBajar = f.sinBajar; secMes = ''; secTabPrev = secTab;
+  renderSecretaria();
+  window.scrollTo(0, f.y); requestAnimationFrame(() => window.scrollTo(0, f.y));
+}
+function secAreaIr(a) { secApilar(); secAreaF = a; renderSecretaria(); }
+function secLimpiar() { secApilar(); secBusca = ''; renderSecretaria(); }
+function secSinBajarIr() { secApilar(); secSinBajar = !secSinBajar; renderSecretaria(); }
+function secDiaIr(d) { if (d !== secDia || secBusca) secApilar(); secDia = d; secBusca = ''; secMes = ''; renderSecretaria(); }
+function secIrDia(n) { secDiaIr(sumarDias(secDia, n)); }
+/* 30-11 · Pedido de Claudio («no me gusta el diseño del calendario»): la semana entera de lunes a
+   domingo, que entra en cualquier pantalla sin cortarse, con flechas de semana y un almanaque del
+   mes que se despliega con «📅 Otra fecha» (sin el casillero de fecha del navegador). */
+function secCuenta(d) { return DB.cirugias.filter((c) => secreDeArea(c) && !c._pub && c.estado !== 'borrador' && c.fecha === d && (!secAreaF || areaDe(c) === secAreaF)).length; }
+function secCalHTML(hoy) {
+  const lun = lunesDe(secDia), dias = Array.from({ length: 7 }, (_, i) => sumarDias(lun, i));
+  const mesTxt = (d) => AUT_MESES[+d.slice(5, 7) - 1];
+  const rango = lun.slice(5, 7) === dias[6].slice(5, 7) ? `${+lun.slice(8)} al ${+dias[6].slice(8)} de ${mesTxt(lun)}` : `${+lun.slice(8)} de ${mesTxt(lun).slice(0, 3)} al ${+dias[6].slice(8)} de ${mesTxt(dias[6]).slice(0, 3)}`;
+  return `<section class="sec-cal" aria-label="Elegir el día">
+    <div class="sec-cal-cab">
+      <button type="button" class="sec-cal-fl" onclick="secIrDia(-7)" aria-label="Semana anterior">‹</button>
+      <div class="sec-cal-tit"><small>Semana</small><b>${esc(rango)}</b></div>
+      <button type="button" class="sec-cal-fl" onclick="secIrDia(7)" aria-label="Semana siguiente">›</button>
+    </div>
+    <div class="sec-sem">${dias.map((d, i) => { const m = secCuenta(d); return `<button type="button" class="sec-dd${d === secDia ? ' on' : ''}${d === hoy ? ' hoy' : ''}${i > 4 ? ' finde' : ''}" onclick="secDiaIr('${d}')" aria-pressed="${d === secDia}" aria-label="${esc(diaSemAut(d))} ${+d.slice(8)}: ${m} turno${m === 1 ? '' : 's'}">
+      <small>${esc(diaSemAut(d).slice(0, 3))}</small><b>${+d.slice(8)}</b><i class="${m ? '' : 'v'}">${m || ''}</i></button>`; }).join('')}</div>
+    <div class="sec-cal-pie">
+      ${secDia !== hoy ? `<button type="button" class="sec-cal-btn" onclick="secDiaIr('${hoy}')">● Hoy</button>` : '<span class="sec-cal-hoy">● Hoy</span>'}
+      <button type="button" class="sec-cal-btn${secMes ? ' on' : ''}" onclick="secMesAbrir()" aria-expanded="${!!secMes}">📅 Otra fecha</button>
+    </div>
+    ${secMes ? secMesHTML(hoy) : ''}
+  </section>`;
+}
+function secMesAbrir() { secMes = secMes ? '' : secDia.slice(0, 7); renderSecretaria(); }
+function secMesMover(n) { const [y, m] = secMes.split('-').map(Number), f = new Date(y, m - 1 + n, 1); secMes = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}`; renderSecretaria(); }
+function secMesHTML(hoy) {
+  const [y, m] = secMes.split('-').map(Number), pri = `${secMes}-01`, nDias = new Date(y, m, 0).getDate();
+  const blancos = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+  const celdas = Array.from({ length: blancos }, () => '<span></span>').concat(Array.from({ length: nDias }, (_, i) => {
+    const d = `${secMes}-${String(i + 1).padStart(2, '0')}`, n = secCuenta(d);
+    return `<button type="button" class="sec-md${d === secDia ? ' on' : ''}${d === hoy ? ' hoy' : ''}${n ? ' con' : ''}" onclick="secDiaIr('${d}')" aria-label="${i + 1}: ${n} turno${n === 1 ? '' : 's'}"><b>${i + 1}</b>${n ? `<i>${n}</i>` : ''}</button>`;
+  }));
+  return `<div class="sec-mes" role="dialog" aria-label="Almanaque">
+    <div class="sec-mes-cab"><button type="button" class="sec-cal-fl" onclick="secMesMover(-1)" aria-label="Mes anterior">‹</button><b>${esc(AUT_MESES[m - 1])} ${y}</b><button type="button" class="sec-cal-fl" onclick="secMesMover(1)" aria-label="Mes siguiente">›</button></div>
+    <div class="sec-mes-g">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x) => `<small>${x}</small>`).join('')}${celdas.join('')}</div>
+    <p class="sec-mes-nota">El número chico es la cantidad de turnos de ese día.${pri < ventanaSync().desde ? ' Los días viejos se traen de la base al tocarlos.' : ''}</p>
+  </div>`;
+}
+function secTabIr(t) { if (t !== secTab) secApilar(); secTab = t; secSinBajar = false; if (view !== 'secretaria') { go('secretaria'); return; } renderSecretaria(); }
+function secBuscar() { const i = $('sec-q'), q = i ? i.value.trim() : ''; if (q !== secBusca) secApilar(); secBusca = q; renderSecretaria(); }
+function secImprimirParte() { SECRE[secre].areas.filter((a) => !secAreaF || a === secAreaF).filter((a) => delParteArea(secDia, a).length).forEach((a) => imprimirParte(secDia, a)); }
+/* Cada descarga se anota aparte (la cirugía no se toca). Solo la Jefatura lo lee. */
+function secAnotar(c, que) {
+  if (!cloudOn || typeof firebase === 'undefined') return;
+  try {
+    const cu = firebase.auth().currentUser;
+    firebase.database().ref('secretariaBajadas').push({ t: nowDT(), sec: secre, por: (cu && cu.email) || '', id: String(c.id), fecha: c.fecha || '', que }).catch(() => {});
+  } catch (e) {}
+}
+function secBajarCi(id) {
+  const c = DB.cirugias.find((x) => String(x.id) === String(id));
+  if (!c || !secreDeArea(c) || !secCi(c).baja) return;
+  secAnotar(c, 'consentimiento');
+  return ciFirmadoDescargar(c.id);
+}
+function secBajarOrden(id) {
+  const c = DB.cirugias.find((x) => String(x.id) === String(id));
+  if (!c || !secreDeArea(c) || !c.orden || !c.orden.firma) return;
+  secAnotar(c, 'orden');
+  return oaPDF(c.id);
+}
+
 /* ================= 3.30 · INGRESOS DEL DÍA PARA LA JEFATURA DE QUIRÓFANOS =================
    Pedido de Claudio (20-10-2026): la Jefatura de Quirófanos MIRA, no toca.
    En «Mapa de camas» ve lo que la Jefatura de Enfermería envió a Admisión y el
@@ -24415,6 +24954,7 @@ function renderFlujoJefatura() {
 }
 
 function renderProgramacion() {
+  histPorVista('programacion');   // 3.57
   const tabs = [
     { id: 'flujo', label: 'Flujo de trabajo' },
     { id: 'todas', label: 'Todas' },
@@ -24944,6 +25484,7 @@ function kpiCard(label, icon, valor, texto, ok, meta, pct, goalPct) {
 }
 
 function renderKPIs() {
+  histPorVista('kpis');   // 3.57 · lo anterior a dos semanas, a pedido
   if (!kpiMes) kpiMes = mesActual();
   const k = calcKPIs(kpiMes);
   const [y, m] = kpiMes.split('-').map(Number);
@@ -26425,6 +26966,7 @@ function emaContar() {
 }
 
 function renderEstadisticas() {
+  histPorVista('estadisticas');   // 3.57 · lo anterior a dos semanas, a pedido
   const u = usuarioActual();
   const [desde, hasta] = estRango();
   const clave = estTab;
@@ -28150,7 +28692,7 @@ function tarjetaHTML(u, op, foto) {
 }
 function perfilTarjetaSeccion(u) {
   const op = perfilOpciones(u);
-  const foto = perfilFotoNueva !== null ? perfilFotoNueva : ((u.tarjeta && u.tarjeta.foto) || '');
+  const foto = perfilFotoNueva !== null ? perfilFotoNueva : fotoDe(u);
   return `<div class="pf-sec">
     <div class="pf-izq">
       <div class="pf-tit"><b>Mi tarjeta de presentación</b><span>Es la que reciben sus pacientes en el correo del pase. Pruebe estilos, colores y adornos: se ve al instante.</span></div>
@@ -28183,7 +28725,7 @@ function perfilTarjetaSeccion(u) {
 function perfilOp(k, v, soloVista) {
   perfilBorrador = Object.assign({}, perfilBorrador || {}, { [k]: v });
   const u = usuarioActual(); if (!u) return;
-  if (soloVista) { const vista = $('pf-vista'); if (vista) vista.innerHTML = tarjetaHTML(u, perfilOpciones(u), perfilFotoNueva !== null ? perfilFotoNueva : ((u.tarjeta && u.tarjeta.foto) || '')); return; }
+  if (soloVista) { const vista = $('pf-vista'); if (vista) vista.innerHTML = tarjetaHTML(u, perfilOpciones(u), perfilFotoNueva !== null ? perfilFotoNueva : fotoDe(u)); return; }
   perfilRepintar();
 }
 function perfilRepintar() {
@@ -28209,12 +28751,15 @@ function perfilFoto(inp) {
   img.onerror = () => { URL.revokeObjectURL(url); alert('Este equipo no puede abrir ese formato de imagen. Pruebe con JPG o PNG (en iPhone: Ajustes › Cámara › Formatos › Más compatible).'); };
   img.src = url;
 }
-function perfilGuardarTarjeta() {
+async function perfilGuardarTarjeta() {
   const u = usuarioActual(); if (!u) return;
   const op = perfilOpciones(u);
   const t = { estilo: op.estilo, acento: op.acento, adornos: !!op.adornos, cifras: !!op.cifras, frase: String(op.frase || '').slice(0, 90), t: nowDT() };
-  const foto = perfilFotoNueva !== null ? perfilFotoNueva : ((u.tarjeta && u.tarjeta.foto) || '');
-  if (foto) t.foto = foto;
+  const foto = perfilFotoNueva !== null ? perfilFotoNueva : fotoDe(u);
+  // 3.58 · La foto va a su lugar propio (fotos/<correo>), no al legajo que bajan todos. Si la base
+  // todavía no tiene ese lugar (reglas sin publicar), queda en el legajo como antes, para no perderla.
+  if (foto) { if (await guardarFoto(u, foto)) t.conFoto = true; else t.foto = foto; }
+  else if (fotoDe(u)) guardarFoto(u, '');
   u.tarjeta = t;
   perfilFotoNueva = null; perfilBorrador = null;
   upsert('usuarios', u);
@@ -28227,7 +28772,7 @@ function tarjetaParaCorreo(c) {
   if (!u || !u.tarjeta) return null;
   return { nombre: u.nombre || '', esp: (u.servicios && u.servicios.length ? u.servicios : [u.servicio]).filter(Boolean).join(' · '),
     mat: (u.matricula && u.matricula.numero) || '', estilo: ({ holograma: 'aurora', latido: 'neon' })[u.tarjeta.estilo] || u.tarjeta.estilo || 'pergamino', acento: u.tarjeta.acento || '#7c3aed',
-    frase: String(u.tarjeta.frase || '').slice(0, 90), foto: u.tarjeta.foto || '' };
+    frase: String(u.tarjeta.frase || '').slice(0, 90), foto: fotoDe(u) };
 }
 
 /* ================= 3.22 · DOCUMENTACIÓN COMO BILLETERA DE CREDENCIALES =================
@@ -28494,7 +29039,7 @@ function profTarjeta(x) {
   ];
   return `<article class="prof-card ${e}" style="--pc:${color}" data-filtros="${filtros}" data-busca="${esc(busca)}">
     <header>
-      <span class="prof-av">${u.tarjeta && u.tarjeta.foto ? `<img src="${u.tarjeta.foto}" alt="">` : esc(estIniciales(u.nombre))}</span>
+      <span class="prof-av">${fotoDe(u) ? `<img src="${fotoDe(u)}" alt="">` : esc(estIniciales(u.nombre))}</span>
       <div class="prof-id">
         <b>${esc(u.nombre)}</b>${u.prueba ? ' <span class="badge-pend">PRUEBA</span>' : ''}
         <small>${esc(u.email)}${u.dni ? ' · DNI ' + esc(u.dni) : ''}</small>
@@ -28574,7 +29119,7 @@ function renderUsuarios() {
         </div>
       </div>
       <div class="pr-constel" aria-hidden="true">${constel.map((x, i) => {
-        const foto = x.u.tarjeta && x.u.tarjeta.foto;
+        const foto = fotoDe(x.u);
         const col = serviciosDe(x.u).length ? estColorServicio(serviciosDe(x.u)[0]) : '#64748b';
         const ang = (i / Math.max(1, constel.length)) * Math.PI * 2, r = 34 + (i % 3) * 14;
         return `<span style="--c:${col};left:calc(50% + ${(Math.cos(ang) * r * 1.6).toFixed(0)}px);top:calc(50% + ${(Math.sin(ang) * r).toFixed(0)}px);--i:${i}">${foto ? `<img src="${foto}" alt="">` : esc(estIniciales(x.u.nombre))}</span>`; }).join('')}
@@ -29729,6 +30274,7 @@ function tickGrilla() {
 
 function renderProgDiaria() {
   if (!diaSel) diaSel = hoyISO();
+  histPorVista('grilla');   // 3.57
   const d = diaSel;
   const laborable = esLaborable(d);
   const dOn = diaHabilitado(d);
@@ -35638,6 +36184,7 @@ document.addEventListener('input', (e) => { if (view === 'consentimientos' && e.
 document.addEventListener('change', (e) => { if (view === 'consentimientos' && e.target && e.target.closest && e.target.closest('.ci-split')) setTimeout(ciAvance, 0); });
 
 function renderConsentimientos() {
+  histPorVista('consentimientos');   // 3.57 · lo anterior a dos semanas, a pedido
   const u = usuarioActual();
   if (!u && !jefe) { go('acceso'); return; }
   if (!ciForm.m_nombre && u) { ciForm.m_nombre = u.nombre; ciForm.m_mat = u.matricula?.numero || ''; ciForm.m_esp = u.servicio || ciForm.m_esp; }
@@ -36293,6 +36840,7 @@ async function portalEscribirPrivado(c) {
   priv.cirujano = c.cirujanoEmail || '';
   priv.sala = c.sala || '';
   // 3.21: la tarjeta de presentación del cirujano, para el correo del pase.
+  await fotosAsegurar([c.cirujanoEmail]);   // 3.58 · la foto de la tarjeta se trae recién ahora
   const tj = tarjetaParaCorreo(c);
   if (tj) priv.tarjeta = tj;
   // 3.34 · Preparación (protocolo del HRU), consejos y el consentimiento para leer y aceptar en el pase.
@@ -36509,6 +37057,8 @@ function puedeBajarCiFirmado(c) {
   const u = usuarioActual();
   // 3.52.2 · Admisión y Egresos también lo baja (una vez firmado en el pase o de puño y letra en Admisión).
   if (c && admis && !jefe && (c.ciPaciente || c.ciPresencial)) return true;
+  // 3.56 · La Secretaría de su área lo baja para la historia clínica (también el revocado).
+  if (c && soloSecretaria() && secreDeArea(c) && (c.ciPaciente || c.ciPresencial || c.ciRevocado)) return true;
   return !!(c && (c.ciPaciente || c.ciRevocado || c.ciPresencial) && (jefe || (u && c.cirujanoEmail === u.email)));
 }
 /* 3.37.1 · Quién firma: el/la paciente o, si no puede hacerlo, su representante legal. */
@@ -36685,6 +37235,10 @@ async function ciFirmadoDescargar(id, antI) {
   if (!(ant ? puedeBajarCiFirmado({ ...c, ciPaciente: ant }) : puedeBajarCiFirmado(c))) return;
   const w = window.open('', '_blank');   // en el mismo toque, para que el navegador no la bloquee
   if (!w) { alert('El navegador bloqueó la ventana. Habilite las ventanas emergentes para descargar el PDF.'); return; }
+  // 3.57 · El documento y la firma del médico se bajan recién ahora, si este equipo no los tiene.
+  try { w.document.write('<p style="font:16px system-ui;padding:24px">Armando el consentimiento…</p>'); } catch (e) {}
+  await ciDocAsegurar(c);
+  await firmasAsegurar([c.cirujanoEmail, c.ciMedico && c.ciMedico.email]);
   const rev = !ant && !c.ciPaciente ? c.ciRevocado : null;
   let firmo = false;
   // 3.37 · El botón decía «Firmar y bajar»: tocarlo es la firma del médico, con su cuenta.
@@ -36753,8 +37307,11 @@ async function ciFirmadoDescargar(id, antI) {
     .replace('<div class="cd">', () => '<div class="cd">' + cinta).replace(/<\/div>\s*<\/body>/, () => constancia + '</div></body>');
   w.document.open(); w.document.write(doc); w.document.close();
   ciPaginar(w.document);
-  pushHist(c, `Se descargó el consentimiento ${ant ? 'aceptado antes (versión sin efecto)' : rev ? 'revocado' : 'firmado electrónicamente por el paciente'} (${coincide ? 'texto verificado por SHA-256' : 'copia regenerada'}) — ${(usuarioActual() || {}).nombre || (admis && !jefe ? 'Admisión y Egresos' : JEFATURA)}`);
-  upsert('cirugias', c);
+  // 3.56 · La Secretaría no toca la cirugía: su descarga se anota aparte (secretariaBajadas).
+  if (!soloSecretaria()) {
+    pushHist(c, `Se descargó el consentimiento ${ant ? 'aceptado antes (versión sin efecto)' : rev ? 'revocado' : 'firmado electrónicamente por el paciente'} (${coincide ? 'texto verificado por SHA-256' : 'copia regenerada'}) — ${(usuarioActual() || {}).nombre || (admis && !jefe ? 'Admisión y Egresos' : JEFATURA)}`);
+    upsert('cirugias', c);
+  }
   // 3.40.2 · Firmó: la ficha abierta no puede seguir ofreciendo «Firmar y bajar».
   if (firmo) ciCompletar(c);
   if (firmo) { toastTurno('Consentimiento firmado ✓', '#059669'); if ($('cir-overlay') && $('cir-overlay').classList.contains('open')) openCirugia(c.id); }
@@ -36808,33 +37365,127 @@ function firmaDe(email) {
 }
 function firmasCargarLocal() { try { Object.assign(FIRMAS, JSON.parse(localStorage.getItem(FIRMAS_LS) || '{}')); } catch (e) {} }
 function firmasGuardarLocal() { try { localStorage.setItem(FIRMAS_LS, JSON.stringify(FIRMAS)); } catch (e) {} }
-let firmasRef = null;
+/* 3.57 · Antes cada apertura bajaba TODAS las firmas (imágenes). Ahora se escucha solo la
+   propia; la de otro médico se trae una vez, cuando hace falta para armar un documento. */
+let firmasRef = null, firmasK = '';
+const FIRMAS_PEDIDAS = new Set();
 function suscribirFirmas() {
   if (!cloudOn || typeof firebase === 'undefined' || !firebase.apps.length) return;
+  const u = usuarioActual(), k = u ? claveFirma(u.email) : '';
+  if (firmasRef && k === firmasK) return;
   try { if (firmasRef) firmasRef.off(); } catch (e) {}
-  firmasRef = firebase.database().ref('firmas');
+  firmasRef = null; firmasK = k;
+  suscribirFoto(k);   // 3.58
+  if (!k) return;
+  firmasRef = firebase.database().ref('firmas/' + k);
   firmasRef.on('value', (snap) => {
-    const v = snap.val() || {};
-    Object.keys(FIRMAS).forEach((k) => { if (!v[k]) delete FIRMAS[k]; });
-    Object.assign(FIRMAS, v); firmasGuardarLocal(); firmaMigrar();
+    const v = snap.val();
+    if (v) FIRMAS[k] = v; else delete FIRMAS[k];
+    firmasGuardarLocal(); firmaMigrar();
   }, () => {});
+}
+async function firmasAsegurar(mails) {
+  if (!cloudOn || typeof firebase === 'undefined' || !conSesionApp()) return;
+  const ks = [...new Set((mails || []).map(claveFirma).filter(Boolean))].filter((k) => k !== firmasK && !FIRMAS_PEDIDAS.has(k));
+  await Promise.all(ks.map(async (k) => {
+    FIRMAS_PEDIDAS.add(k);
+    try { const v = (await firebase.database().ref('firmas/' + k).once('value')).val(); if (v) FIRMAS[k] = v; } catch (e) {}
+  }));
+  if (ks.length) firmasGuardarLocal();
 }
 /* Guarda la firma del médico que está usando la app (solo la suya). */
 async function guardarFirmaMedico(u, img) {
   if (!u || !img) return false;
   const k = claveFirma(u.email), reg = { img, t: nowDT() };
   FIRMAS[k] = reg; firmasGuardarLocal();
-  u.firmaImg = img; upsert('usuarios', u);   // respaldo en el legajo (versiones anteriores de la app)
-  if (!cloudOn) return true;
-  try { await firebase.database().ref('firmas/' + k).set(reg); return true; } catch (e) { console.error('Firma:', e); return false; }
+  // 3.58 · Ya no se copia al legajo (lo bajan todos en cada apertura); se guarda solo si la base no la aceptó.
+  if (!cloudOn) { u.firmaImg = img; upsert('usuarios', u); return true; }
+  try { await firebase.database().ref('firmas/' + k).set(reg); if (u.firmaImg) { delete u.firmaImg; upsert('usuarios', u); } return true; }
+  catch (e) { console.error('Firma:', e); u.firmaImg = img; upsert('usuarios', u); return false; }
 }
 /* La firma que quedó solo en el legajo pasa a su lugar propio la primera vez que entra su dueño. */
 function firmaMigrar() {
-  const u = usuarioActual(); if (!u || !u.firmaImg) return;
+  const u = usuarioActual(); if (!u) return;
+  legajoAligerar(u);   // 3.58
+  if (!u.firmaImg) return;
   const k = claveFirma(u.email); if (FIRMAS[k] && FIRMAS[k].img) return;
   guardarFirmaMedico(u, u.firmaImg);
 }
 firmasCargarLocal();
+/* ================= 3.58 · LA FOTO DE LA TARJETA, FUERA DEL LEGAJO =================
+   Pedido de Claudio (30-11): achicar lo que baja la app. El legajo de cada profesional (`usuarios`)
+   lo baja entero toda cuenta al abrir la app, y llevaba adentro dos imágenes: la foto de la tarjeta
+   y una copia vieja de la firma. La foto vive ahora en `fotos/<correo>` = { img, t } (la escribe su
+   dueño o la Jefatura) y el legajo solo dice `tarjeta.conFoto`; se trae recién cuando se muestra.
+   La firma ya vivía en `firmas/<correo>`: la copia del legajo se borra. Los legajos viejos se
+   aligeran solos la primera vez que entra su dueño, o todos juntos la primera vez que entra la Jefatura. */
+const FOTOS = {};
+const FOTOS_PEDIDAS = new Set();
+let fotoRef = null, fotoK = '', fotoRepT = null;
+function fotoDe(x) {
+  if (!x) return '';
+  if (x.tarjeta && x.tarjeta.foto) return x.tarjeta.foto;   // legajo todavía sin aligerar
+  const k = claveFirma(x.email);
+  if (FOTOS[k]) return FOTOS[k];
+  if (x.tarjeta && x.tarjeta.conFoto) fotoPedir(k);
+  return '';
+}
+function fotoPedir(k) {
+  if (!k || FOTOS_PEDIDAS.has(k) || !cloudOn || typeof firebase === 'undefined' || !conSesionApp()) return null;
+  FOTOS_PEDIDAS.add(k);
+  return firebase.database().ref('fotos/' + k).once('value').then((sn) => {
+    const v = sn.val(); if (!v || !v.img) return;
+    FOTOS[k] = v.img;
+    clearTimeout(fotoRepT); fotoRepT = setTimeout(() => { if (view !== 'perfil') refreshView(); }, 200);   // un solo repintado para varias fotos
+  }).catch(() => {});
+}
+async function fotosAsegurar(mails) {
+  const ps = (mails || []).map((m) => (DB.usuarios || []).find((x) => String(x.email || '').toLowerCase() === String(m || '').toLowerCase()))
+    .filter((x) => x && x.tarjeta && x.tarjeta.conFoto && !x.tarjeta.foto && !FOTOS[claveFirma(x.email)]).map((x) => fotoPedir(claveFirma(x.email))).filter(Boolean);
+  await Promise.all(ps);
+}
+function suscribirFoto(k) {
+  if (!cloudOn || typeof firebase === 'undefined' || !firebase.apps.length) return;
+  if (fotoRef && k === fotoK) return;
+  try { if (fotoRef) fotoRef.off(); } catch (e) {}
+  fotoRef = null; fotoK = k || '';
+  if (!fotoK) return;
+  fotoRef = firebase.database().ref('fotos/' + fotoK);
+  fotoRef.on('value', (sn) => { const v = sn.val(); if (v && v.img) FOTOS[fotoK] = v.img; else delete FOTOS[fotoK]; }, () => {});
+}
+/* Guarda (o borra, con img vacía) la foto de un profesional. Devuelve si la base la aceptó. */
+async function guardarFoto(u, img) {
+  if (!u || !cloudOn || typeof firebase === 'undefined') return false;
+  const k = claveFirma(u.email); if (!k) return false;
+  try {
+    if (img) await firebase.database().ref('fotos/' + k).set({ img, t: nowDT() });
+    else await firebase.database().ref('fotos/' + k).remove();
+    if (img) FOTOS[k] = img; else delete FOTOS[k];
+    return true;
+  } catch (e) { console.warn('Foto:', e); return false; }
+}
+/* Saca del legajo la foto y la copia vieja de la firma, si ya están (o quedan) en su lugar propio. */
+async function legajoAligerar(u) {
+  if (!u || !cloudOn || typeof firebase === 'undefined') return false;
+  let cambio = false; const k = claveFirma(u.email);
+  if (u.tarjeta && u.tarjeta.foto) {
+    if (await guardarFoto(u, u.tarjeta.foto)) { delete u.tarjeta.foto; u.tarjeta.conFoto = true; cambio = true; }
+  }
+  if (u.firmaImg) {
+    let hay = !!(FIRMAS[k] && FIRMAS[k].img);
+    if (!hay) { try { const v = (await firebase.database().ref('firmas/' + k).once('value')).val(); hay = !!(v && v.img); if (hay) FIRMAS[k] = v; } catch (e) {} }
+    if (hay) { delete u.firmaImg; cambio = true; }
+  }
+  if (cambio) upsert('usuarios', u);
+  return cambio;
+}
+/* La Jefatura aligera todos los legajos una vez por sesión, cuando llegan (lo dispara su ingreso). */
+let legajosAligerados = false;
+async function legajosAligerarTodos() {
+  if (legajosAligerados || !jefe || !cloudOn || !(DB.usuarios || []).length) return;
+  legajosAligerados = true;
+  for (const u of DB.usuarios.filter((x) => x && ((x.tarjeta && x.tarjeta.foto) || x.firmaImg))) { try { await legajoAligerar(u); } catch (e) {} }
+}
 /* 3.52.1 · La firma del médico: la que quedó al firmar o, si no tenía, la guardada en su perfil. */
 function ciImgMedico(med) {
   if (!med) return '';
@@ -37504,6 +38155,7 @@ function ejCalendarioHTML() {
   </section>`;
 }
 function renderEndoJefe() {
+  histPorVista('endojefe');   // 3.57 · lo anterior a dos semanas, a pedido
   const u = usuarioActual();
   if (!esJefeEndo(u)) { go('panel'); return; }
   const h = hoyISO(); if (!ejParte) ejParte = h;
@@ -39674,6 +40326,7 @@ function modContarAnimado() {
 }
 
 function renderModulos() {
+  histPorVista('modulos');   // 3.57 · lo anterior a dos semanas, a pedido
   const u = usuarioActual();
   if (!u && !director) { go('acceso'); return; }
   const [desde, hasta] = modRango();
@@ -41188,6 +41841,7 @@ Object.assign(VIEWS, {
   camas: renderCamas,
   ingresos: renderIngresos,
   autorizados: renderAutorizados,
+  secretaria: renderSecretaria,   // 3.56
   reconocimiento: renderReconocimiento,
   sala: renderSala,
   relevo: renderRelevo,

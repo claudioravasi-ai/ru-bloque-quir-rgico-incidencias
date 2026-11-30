@@ -985,8 +985,10 @@ function oaPdfImprimir() {
   d.open(); d.write(`<!doctype html><meta charset="utf-8"><title>${esc(a.nombre)}</title><style>${css}@page{size:A4;margin:0}body{margin:0}.oa-hoja{box-shadow:none;border-radius:0;zoom:.92;width:863px}</style>${a.html}`); d.close();
   setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { oaAviso('No se pudo abrir la impresión.'); } setTimeout(() => f.remove(), 60000); }, 500);
 }
-function oaPDF(id) {
+async function oaPDF(id) {
   const c = oaCir(id); if (!c || !c.orden || !c.orden.firma) return;
+  // 3.57 · La firma del médico se baja recién ahora si la orden no la trae y este equipo no la tiene.
+  if (!c.orden.firma.img && typeof firmasAsegurar === 'function') await firmasAsegurar([c.cirujanoEmail]);
   // 3.49.7 · Si algo de la orden no se puede dibujar, se avisa en la ventana (antes no pasaba nada).
   let html = '', nombre = 'orden-de-autorizacion.pdf';
   try { html = oaHojaHTML(c); nombre = oaParaPase(c).nombre || nombre; }
