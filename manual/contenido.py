@@ -15,7 +15,7 @@ Formato de los bloques:
 En los textos, **así** va en negrita.
 """
 
-VERSION = '3.55.2'
+VERSION = '3.58.1'
 FECHA = 'Noviembre de 2026'
 
 PORTADA = {
@@ -71,6 +71,7 @@ BLOQUES = [
     ['Admisión y Egresos', 'Correo y contraseña de la cuenta del sector', 'El dictamen sobre cada turno: autoriza o no autoriza, con motivo y con el nombre del agente'],
     ['Jefatura de Quirófanos', 'Correo y contraseña de la cuenta de Jefatura', 'Todo el bloque: agenda, validaciones, urgencias, incidencias, reclamos, comunicados, archivo de consentimientos, indicadores y cuentas profesionales'],
     ['Dirección Médica', 'Correo y contraseña de la cuenta de Dirección', 'Los módulos quirúrgicos de todo el hospital, sus valores y la baja de un módulo'],
+    ['Secretaría de Endoscopía / de Quirófanos (3.56)', 'Acceso Secretaría: elige su secretaría y entra con el correo y la contraseña de la cuenta de esa secretaría', 'Solo ver y descargar: la programación de su área, los consentimientos firmados y las órdenes médicas. No cambia nada'],
 ]),
 ('p', 'Todas las cuentas son personales y las verifica el servidor: no hay claves compartidas ni escritas dentro de la aplicación. El nombre y la matrícula de la cuenta del profesional son los que quedan estampados en cada turno, en cada consentimiento y en cada módulo.'),
 ('h2', '2.1. Registro del profesional'),
@@ -111,7 +112,7 @@ BLOQUES = [
     'En el paciente se puede cargar su **correo electrónico** (optativo): es el que usa el pase del paciente (paso 3 bis).',
     'Elegir el **servicio** entre los propios. Si el profesional pertenece a más de un servicio, esta elección es la que reparte su producción: la cirugía se cuenta en el servicio elegido acá.',
     'Cargar los datos del paciente, la cobertura, el diagnóstico y el CIE-10.',
-    'Elegir la práctica en el buscador del **Nomenclador Modulado 2025**. El buscador trae las prácticas del servicio elegido. Al elegirla queda fijado el módulo A, B o C: no se escribe ni se negocia.',
+    'Elegir la práctica en el buscador del **Nomenclador Modulado 2025**. El buscador trae las prácticas del servicio elegido. Al elegirla queda fijado el módulo A, B o C: no se escribe ni se negocia. El servicio del turno no cambia por la práctica: si es de otro capítulo, la app lo avisa debajo del servicio.',
     'Indicar la prioridad (P1 emergencia, P2 urgencia diferible, P3 alta complejidad o pediatría, P4 recursos escasos, P6 electiva estándar), el tipo de anestesia, la duración estimada y el equipamiento (arco en C, laparoscopio, microscopio, neuronavegación, torre de endoscopía y otros), y si prevé implantes o hemoderivados.',
     'Tocar los tres **requisitos para Admisión** que ya estén cumplidos —**pre-anestésico**, **pre-quirúrgico** y **consentimiento firmado**—: cada casillero se pone verde al marcarlo.',
     'Confirmar. El turno queda **Pendiente** y toma la franja, pero de manera **provisional** (paso 3).',
@@ -422,6 +423,18 @@ BLOQUES = [
 ]),
 
 # ─────────────────────────────────────────────────────────────── 8
+('h2', '7.1. Secretaría de Endoscopía y Secretaría de Quirófanos (3.56)'),
+('p', 'Las secretarías tienen su propio ingreso, **solo para ver y descargar**. En el menú, **Acceso Secretaría** abre una ventana con dos opciones: **Secretaría de Endoscopía** (las endoscopías) o **Secretaría de Quirófanos** (cirugías de quirófanos centrales, cesáreas y partos). Después pide el correo y la contraseña de la cuenta de esa secretaría.'),
+('ul', [
+    'Arriba, una franja de color con **tres anillos** que se llenan: turnos del día, consentimientos **listos para la historia clínica** y órdenes firmadas; tocar un anillo lleva a su solapa. Debajo, **la semana de lunes a domingo** con la cantidad de turnos de cada día, flechas para cambiar de semana, «Hoy» y **«📅 Otra fecha»**, que despliega el almanaque del mes. Cada turno es una tarjeta en una línea de tiempo: se toca para ver todos sus datos. Al descargar, el botón muestra el avance y queda la marca **«✓ Bajado el…»** (solo en ese equipo), y el botón **«⏳ Sin bajar»** deja a la vista lo que falta pasar a la historia clínica. **«← Volver a …»**, arriba de la página, vuelve paso a paso a la solapa, el día o la búsqueda anterior.',
+    'Tienen **una sola pantalla**, con tres solapas: **Programación** (los turnos del día elegido, con hora, sala, paciente, DNI, obra social, procedimiento, médico y estado), **Consentimientos** y **Órdenes médicas**. Arriba, una cinta de días con la cantidad de turnos de cada uno, «Hoy» y un almanaque para ir a cualquier fecha.',
+    'Cada turno muestra el **consentimiento** con su estado —«Firmado completo · listo para la historia clínica», «Firmado por el paciente · falta …», «Revocado» o «todavía no lo firmó»— y la **orden médica** con el suyo (firmada, enviada a la obra social, autorizada con su N.º). Cuando hay documento firmado, el botón **⬇ Descargar** baja el PDF: el consentimiento con su código de verificación SHA-256 y sus firmas, y la orden en la misma ventana que usa Admisión.',
+    '**Buscar** recorre todos los días que la app tiene cargados (unos 15 meses atrás y un año adelante) por paciente, DNI, médico o estudio. **Imprimir la programación** saca el parte del día de su área.',
+    'La Secretaría de Quirófanos puede mirar todo junto o separar **Quirófanos centrales** y **Obstetricia**. Ninguna secretaría ve los turnos del área de la otra.',
+    '**No pueden cambiar nada**: no programan, no mueven, no suspenden, no firman ni autorizan. Lo impone la app (con esa sesión no se guarda ningún cambio y cualquier otra pantalla vuelve a la suya) y lo impone la base de datos, cuyas reglas no les dejan escribir. Cada descarga queda anotada aparte (hora, secretaría, cuenta y turno) y ese registro lo lee solo la Jefatura de Quirófanos.',
+]),
+
+# ─────────────────────────────────────────────────────────────── 8
 ('h1', '8. Consentimientos médicos informados'),
 ('p', 'El consentimiento informado no es un formulario para hacer firmar: es un proceso de información y decisión que la ley exige documentar. La plataforma acompaña ese proceso y deja constancia de él.'),
 ('h2', '8.1. Cómo se arma el documento'),
@@ -594,6 +607,32 @@ BLOQUES = [
 
 # ─────────────────────────────────────────────────────────────── 14
 ('h1', '14. Novedades de las versiones 3.12 a 3.42'),
+('h2', 'Versión 3.58.1 — Validar sin que quede girando; el servicio no cambia solo; las urgencias entran al parte; cirugía ambulatoria sin cama'),
+('ul', [
+    '**Cirugía sin internación: «🚶 Sin cama · ambulatoria».** En Ingresos del día, Admisión y Egresos puede marcar una cirugía programada que no se interna (por ejemplo, con **anestesia local**: ahí es el primer botón, resaltado). No lleva cama: deja de contar «sin cama» en Ingresos, en el aviso de Admisión y en la pantalla de la Jefatura, y lleva solo la pulsera, como las endoscopías. Queda en el historial quién la marcó. Si al final necesita internarse, **«↩ Necesita cama»** lo deshace (mientras no se operó). También desde la ficha.',
+    'Una **urgencia** (cirugía, endoscopía o cesárea) entra al **Parte del día** desde que se anota, con la etiqueta **«Urgencia anotada»**, aunque todavía no se haya iniciado la Lista de Verificación. Antes quedaba afuera del parte, el Panel decía «0 en el parte de hoy» y la contaba «en validación», aunque una urgencia no espera ninguna validación.',
+    'Cuando la Jefatura de Quirófanos valida un turno desde su ficha, el botón ya no queda en **«Validando…»** dando vueltas: la ficha se vuelve a dibujar en el acto con el turno **Confirmado** (antes se confirmaba igual, pero la ficha no se enteraba).',
+    'Al elegir la práctica del nomenclador, el **servicio del turno queda en el servicio del médico**. Antes se cambiaba solo al del capítulo de la práctica (una práctica del capítulo de Otorrinolaringología pasaba el turno a ORL sin avisar). Ahora, si la práctica es de otro capítulo, aparece debajo del servicio: «Esta práctica figura en el capítulo de … del nomenclador. El turno queda en …; cámbielo arriba solo si corresponde». Solo se cambia solo cuando el médico tiene ese otro servicio entre los suyos.',
+]),
+('h2', 'Versión 3.58.0 — La foto de la tarjeta, fuera del legajo'),
+('ul', [
+    'El legajo de cada profesional lo baja toda cuenta al abrir la app, y llevaba adentro la **foto de la tarjeta** y una **copia vieja de la firma**. La foto vive ahora en un lugar propio y se trae recién cuando se muestra (Profesionales, Reconocimiento, Mi Perfil, el correo del pase); mientras llega se ven las iniciales. La firma ya tenía su lugar propio: la copia del legajo se borra.',
+    'Los legajos viejos se aligeran solos: el de cada profesional la primera vez que entra, y todos juntos la primera vez que entra la Jefatura de Quirófanos. La firma vieja solo se borra del legajo si ya está guardada en su lugar.',
+    'Al guardar la tarjeta en Mi Perfil, la foto va a su lugar propio. Si la base todavía no lo tuviera, queda en el legajo como antes, para no perderla.',
+]),
+('h2', 'Versión 3.57.0 — La app baja mucho menos de la base; Secretaría renovada'),
+('ul', [
+    '**Menos datos (pedido del 30-11):** en noviembre la base se bajó 10,15 GB (el límite gratis de Firebase es 10 GB) aunque guarda menos de 8 MB, porque cada apertura bajaba casi todo. Ahora la app trae en vivo solo los turnos y consentimientos desde hace **dos semanas** y todo lo que viene; lo anterior se trae **una sola vez y solo cuando una pantalla lo necesita** (Estadísticas, Indicadores, Módulos, el archivo de Consentimientos, Programación de la Jefatura, la Jefatura de Endoscopía, semanas viejas de Mis solicitudes y días viejos de la grilla, el parte o la Secretaría). Mientras llega dice «Trayendo el historial de la base…».',
+    'Las **firmas dibujadas** de los médicos ya no se bajan todas: cada médico recibe la suya y la de otro se trae recién al armar un documento. El consentimiento de un turno viejo se trae recién al descargarlo.',
+    'Entrar o salir de una cuenta ya **no vuelve a bajar todo**: solo se pide lo que la cuenta anterior no podía leer. Al cerrar la sesión, lo traído a pedido se borra de la memoria.',
+    '**Secretaría:** franja con anillos animados, semana entera con almanaque del mes, tarjetas en línea de tiempo que se despliegan, marca «✓ Bajado», filtro «Sin bajar» y botón «← Volver a …».',
+]),
+('h2', 'Versión 3.56.0 — Ingreso de Secretaría (Endoscopía o Quirófanos): solo ver y descargar'),
+('ul', [
+    '**Acceso Secretaría** en el menú: se elige Secretaría de Endoscopía o de Quirófanos y se entra con la cuenta de esa secretaría.',
+    'Una pantalla con Programación, Consentimientos y Órdenes médicas del día (o de una búsqueda), con **⬇ Descargar** para el consentimiento firmado y la orden médica.',
+    'Sin ningún botón que cambie datos; las reglas de la base tampoco les dejan escribir. Cada descarga queda registrada para la Jefatura.',
+]),
 ('h2', 'Versión 3.55.2 — El informe PDF sin cortes entre hojas; ventana «Tu categoría» para quien queda debajo del promedio'),
 ('ul', [
     '**Informe PDF sin cortes.** Cada tarjeta, anillo, gráfico y número pasa entero a la hoja siguiente si no entra en la que queda; los títulos viajan pegados a lo que titulan y nunca quedan solos al pie. El informe se imprime al 80 % para que entre más en cada hoja. Probado en Safari (también iPhone) y Chrome.',
@@ -896,7 +935,7 @@ BLOQUES = [
     '**Hojas numeradas.** Cada hoja dice **Hoja 2 de 4** y lleva el nombre y DNI del paciente y el código del documento, para dar continuidad a todo el ejemplar y que una hoja suelta se reconozca. Si está firmado, el pie suma el comienzo del código SHA-256 de la firma, que aparece completo en la constancia final.',
     '**El texto firmado no se toca.** Los consentimientos ya aceptados conservan su texto y su huella SHA-256; al emitirlos toman el diseño nuevo. Cambiar el diseño no le pide al paciente que acepte de nuevo: esa nueva aceptación solo se pide si cambia lo que el documento dice.',
     '**Ingresó el paciente.** Cuando Admisión imprime la pulsera (con cama o ambulatorio), el equipo que tomó ese turno ve **🟡 Ingresó** en su tarjeta y recibe un aviso. El equipo puede tomar el turno antes o después del ingreso.',
-    '**Ingreso ambulatorio de cirugía.** En Ingresos del día, una cirugía sin cama confirmada tiene **Pulsera sin cama** (antes decía «Ambulatorio: pulsera sin cama»).',
+    '**Ingreso ambulatorio de cirugía.** Desde la 3.58.1, Admisión marca la cirugía con **«🚶 Sin cama · ambulatoria»** y después imprime la pulsera (antes había solo «Ambulatorio: pulsera sin cama», que no la sacaba de la cuenta de «sin cama»).',
     '**La pulsera abre la planilla común.** El primero del equipo que lee el QR (enfermería, anestesia, instrumentación o quien opera) ve la identidad verificada y toca **Abrir para todo el equipo**, cuando el paciente está entrando. La planilla se abre sola en los teléfonos del equipo que tengan la app abierta; a los demás se les abre al entrar. El punto de identidad queda tildado. Quien lee en voz alta tilda, el equipo lo ve en vivo y cada uno confirma con su botón, con las mismas firmas de siempre.',
     '**Casos especiales.** Si quien lee no tomó el paciente y hay lugar, toma su puesto y sigue sin volver a leer. Si falta anotarse alguien, la planilla empieza por el momento Equipo, con el botón Avisar. Sin pulsera (se rompió o es una urgencia), la pantalla de sala tiene **Abrir para todo el equipo (sin pulsera)**, con verificación de identidad a mano. Con el consentimiento revocado no se puede empezar. Si los datos cambiaron, el sello avisa y hay que reimprimir la pulsera.',
     '**Se cierra y sigue el próximo.** Al terminar, la pantalla dice quién sigue en esa sala y si ya ingresó. Su planilla se abre al leer su pulsera.',

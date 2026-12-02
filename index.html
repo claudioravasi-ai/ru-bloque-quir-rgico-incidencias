@@ -5389,6 +5389,7 @@
   .ing-e { display: grid; gap: 4px; justify-items: start; } .ing-aut { font-size: .72rem; font-weight: 800; } .ing-aut.ok { color: #15803d; } .ing-aut.no { color: #b45309; }
   .ing-cama { display: inline-grid; gap: 1px; border-radius: 10px; padding: 5px 9px; font-size: .78rem; font-weight: 800; color: #fff; background: var(--c); box-shadow: 0 6px 14px -8px var(--c); }
   .ing-cama small { font-weight: 600; opacity: .9; font-size: .66rem; } .ing-cama.no { color: #b91c1c; background: #fee2e2; box-shadow: none; }
+  .ing-cama.amb { --c: #0d9488; }   /* 02-12 · cirugía ambulatoria, sin cama */
   .ing-a { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
   .ie { display: grid; grid-auto-rows: 1fr; gap: 5px; margin: 0; width: 100%; max-width: 320px; }
   .ie-r { --c: #64748b; --s: color-mix(in srgb, var(--c) 12%, var(--card)); --t: var(--ink); display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: stretch; min-height: 42px; border-radius: 10px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--c) 35%, var(--line)); background: var(--s); }
@@ -10908,7 +10909,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.58.0';
+const APP_VERSION = '3.58.1';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -12132,6 +12133,8 @@ function estQueSeHizo(c) {
 function estLabel(c) {
   const k = estadoVisible(c), e = ESTC[k] || ESTC.borrador;
   if (k === 'realizada' && c && (esEndo(c) || esParto(c))) return `${estQueSeHizo(c)} — pendiente de cierre`;
+  // 02-12 · Una urgencia recién anotada no está «pendiente» de nadie: espera que la hagan.
+  if (c && c.urgencia && (k === 'pendiente' || k === 'validada')) return 'Urgencia anotada';
   return e.label;
 }
 function estChip(c) {
@@ -15038,9 +15041,9 @@ function renderPanel() {
   const total = DB.incidencias.length;
   const por = (e) => DB.incidencias.filter((i) => i.estado === e).length;
   const hoy = hoyISO();
-  const cirHoy = DB.cirugias.filter((c) => cxVer(c) && c.fecha === hoy && ['confirmada', 'en_curso', 'realizada', 'finalizada'].includes(c.estado)).length;
+  const cirHoy = DB.cirugias.filter((c) => cxVer(c) && c.fecha === hoy && (['confirmada', 'en_curso', 'realizada', 'finalizada'].includes(c.estado) || (c.urgencia && ['pendiente', 'validada'].includes(c.estado)))).length;
   const enCurso = DB.cirugias.filter((c) => cxVer(c) && c.estado === 'en_curso').length;
-  const pendVal = DB.cirugias.filter((c) => cxVer(c) && ['pendiente', 'validada'].includes(c.estado)).length;
+  const pendVal = DB.cirugias.filter((c) => cxVer(c) && ['pendiente', 'validada'].includes(c.estado) && !c.urgencia).length;   // 02-12 · la urgencia no espera validación
   const suspMes = DB.cirugias.filter((c) => cxVer(c) && c.estado === 'suspendida' && (c.fecha || '').startsWith(mesActual())).length;
 
   const statsCir = [
@@ -15253,7 +15256,7 @@ function paParte(f) {
   if (!esLaborable(d)) { tono = 'warn'; P.push(`El ${fmtDiaLargo(d)} es ${motivoNoLaborable(d)}: no hay programación habitual, así que normalmente no hay parte.`); }
   if (!partePublicado(d) && !jefe) { tono = 'warn'; P.push(`Todavía no se publicó: sale el ${fmtFecha(diaHabilPrevio(d))} a las ${BLOQUE.publicacionParte} h.`); }
   if (!ses) { tono = tono === 'ok' ? 'lock' : tono; P.push('El parte tiene datos de pacientes: para verlo y bajarlo hay que ingresar con su cuenta.'); }
-  else { const n = DB.cirugias.filter((c) => c.fecha === d && ESTADOS_PARTE.includes(c.estado) && cxVer(c)).length; if (!n) { if (tono === 'ok') tono = 'warn'; P.push('No hay procedimientos confirmados para ese día.'); } else P.push(`Tiene ${n} procedimiento${n === 1 ? '' : 's'} en el parte.`); }
+  else { const n = DB.cirugias.filter((c) => c.fecha === d && enParte(c) && cxVer(c)).length; if (!n) { if (tono === 'ok') tono = 'warn'; P.push('No hay procedimientos confirmados para ese día.'); } else P.push(`Tiene ${n} procedimiento${n === 1 ? '' : 's'} en el parte.`); }
   if (tono === 'ok') P.unshift('El parte está publicado y se puede bajar.');
   return { tono, titulo: `El parte del ${fmtDiaLargo(d)}`, puntos: P, acciones: [ses ? paBtn(`Abrir el parte del ${fmtFecha(d)}`, `parteFecha='${d}';go('parte')`) : paBtn('Ingresar', "go('acceso')")] };
 }
@@ -20638,13 +20641,19 @@ function setEstado(id, estado) {
 /* ================= PARTE QUIRÚRGICO (agenda pública) ================= */
 /* Lo que entra en el Parte, en pantalla y en papel (3.24: se imprime desde acá). */
 const ESTADOS_PARTE = ['confirmada', 'en_curso', 'realizada', 'finalizada', 'suspendida'];
+/* 02-12 · Pedido de Claudio: «no veo la VEDA de urgencia que anotó hoy el Dr. Eiriz» (con su cuenta de médico).
+   Una urgencia queda «Pendiente» desde que se anota hasta que se inicia la Lista de Verificación, y el parte
+   solo tomaba confirmadas/en curso/hechas: la urgencia ya anotada no figuraba en el parte, el Panel decía
+   «0 en el parte de hoy» y la contaba «en validación», aunque una urgencia no espera ninguna validación.
+   Ahora la urgencia entra al parte desde que se anota. */
+function enParte(c) { return !!c && (ESTADOS_PARTE.includes(c.estado) || (!!c.urgencia && ['pendiente', 'validada'].includes(c.estado))); }
 function renderParte() {
   if (!parteFecha) parteFecha = hoyISO();
   histPorVista('parte');   // 3.57
   const f = parteFecha;
   const publicado = partePublicado(f) || jefe;
   const lista = DB.cirugias
-    .filter((c) => c.fecha === f && ESTADOS_PARTE.includes(c.estado) && cxVer(c))
+    .filter((c) => c.fecha === f && enParte(c) && cxVer(c))
     .sort(ordenPrelacion);
 
   let contenido;
@@ -21358,7 +21367,19 @@ function validarCirugia(id, btn) {
   if (btn) { btn.classList.add('validando'); btn.innerHTML = `${ico(ICONS.refresh, 14)} Validando…`; }
   upsert('cirugias', c);
   selloValidada(c);
-  setTimeout(refreshView, 350);
+  /* 02-12 · Pedido de Claudio: validada desde la ficha, el botón quedaba en «Validando…» girando
+     para siempre — refreshView redibuja la pantalla de atrás, pero no la ficha abierta. Ahora se
+     redibuja también la ficha (ya con el turno confirmado) y, si el botón sigue a la vista por
+     cualquier motivo, deja de girar y dice que quedó hecho. */
+  setTimeout(() => {
+    refreshView();
+    if ($('cir-overlay') && $('cir-overlay').classList.contains('open')) openCirugia(id);
+    if (btn && btn.isConnected) {
+      btn.classList.remove('validando');
+      btn.disabled = true;
+      btn.innerHTML = `${ico(ICONS.check, 14)} Validada y confirmada`;
+    }
+  }, 350);
 }
 /* Señal inconfundible de que la validación quedó hecha: sello en pantalla + aviso. */
 function selloValidada(c) {
@@ -21710,7 +21731,39 @@ function sectorSugerido(c) {
 }
 /* Se anota desde la víspera hasta que el caso se cierra. */
 function camaPuedeCargarse(c) {
-  return !!c && !esEndo(c) && ['confirmada', 'en_curso', 'realizada'].includes(c.estado) && c.fecha <= sumarDias(hoyISO(), 1);
+  return !!c && !sinInternacion(c) && ['confirmada', 'en_curso', 'realizada'].includes(c.estado) && c.fecha <= sumarDias(hoyISO(), 1);
+}
+/* 02-12 · Pedido de Claudio: «las cirugías programadas ambulatorias con anestesia local NO REQUIEREN
+   INTERNACIÓN y Admisión y Egresos debe tener la opción "sin cama / ambulatoria"». Antes había solo
+   una pulsera «sin cama» que no cambiaba nada: el paciente seguía contando «sin cama» en Ingresos, en
+   el aviso de Admisión y en la pantalla de la Jefatura. Ahora Admisión marca el turno como ambulatorio
+   (`c.ambulatoria`) y la app lo trata como a una endoscopía: no lleva cama, lleva pulsera. Con anestesia
+   local el botón se ofrece resaltado. Se deshace con «Necesita cama» mientras no se operó. */
+function sinInternacion(c) { return !!c && (esEndo(c) || !!c.ambulatoria); }
+function ambLocal(c) { return !!c && /local/i.test(String(c.anestesia || '')); }
+function ambPuedeMarcar(c) {
+  return !!c && admis && !esEndo(c) && !camaDe(c) && ['pendiente', 'validada', 'confirmada', 'en_curso', 'realizada'].includes(c.estado);
+}
+async function ambMarcar(id, si) {
+  const c = DB.cirugias.find((x) => String(x.id) === String(id));
+  if (!c || !admis || esEndo(c)) return;
+  const quien = (usuarioActual() || {}).nombre || 'Admisión y Egresos';
+  if (si) {
+    if (camaDe(c)) { avisar('Este paciente ya tiene cama asignada.\n\nPara pasarlo a ambulatorio, primero quite la cama desde «Cambiar cama».'); return; }
+    if (!await preguntar(`${c.paciente?.nombre || 's/d'} · ${c.procedimiento || ''}${ambLocal(c) ? ' · anestesia local' : ''}\n\nNo se interna: no se le asigna cama. Admisión le imprime la pulsera cuando llega y, después del procedimiento, se va a su casa.`,
+      { titulo: '¿Sin cama · ambulatoria?', si: 'Sí, ambulatoria', no: 'No' })) return;
+    c.ambulatoria = { por: quien, t: nowDT() };
+    pushHist(c, `Admisión y Egresos (${quien}): ambulatoria, sin internación — no lleva cama${ambLocal(c) ? ' (anestesia local)' : ''}`);
+    toastTurno('Ambulatoria · sin cama ✓', '#0d9488');
+  } else {
+    if (operada(c)) { avisar('El procedimiento ya se hizo: queda como ambulatorio.'); return; }
+    c.ambulatoria = null;
+    pushHist(c, `Admisión y Egresos (${quien}): deja de ser ambulatoria — necesita cama`);
+    toastTurno('Vuelve a necesitar cama', '#b45309');
+  }
+  upsert('cirugias', c);
+  if (view === 'ingresos') renderIngresos();
+  if ($('cir-overlay') && $('cir-overlay').classList.contains('open')) openCirugia(c.id);
 }
 /* Cuántas veces se suspendió por falta de cama, contando la cadena de turnos. */
 // 3.32.4 · `sinCamaPrio`: el turno que el cirujano arma con «Reprogramar» desde una
@@ -22240,10 +22293,11 @@ function rcFichaHTML(c) {
   const k = camaDe(c);
   let h = '';
   // La cama (paso 4). 3.34.1 · La endoscopía es ambulatoria: pulsera, sin cama.
-  if (esEndo(c) && !k && ['confirmada', 'en_curso', 'realizada', 'finalizada'].includes(c.estado)) {
+  if (sinInternacion(c) && !k && (['confirmada', 'en_curso', 'realizada', 'finalizada'].includes(c.estado) || c.ambulatoria)) {
     h += `<section class="fx-card full rc-card${c.pulsera ? ' ok' : ''}"><h4>🚶 <span>Ambulatoria</span>${c.pulsera ? '<em class="fx-n ok">Pulsera ✓</em>' : '<em class="fx-n">Sin cama</em>'}</h4>
-      <p class="fx-txt">Endoscopía ambulatoria: no lleva cama. Admisión y Egresos imprime la pulsera con QR cuando llega el paciente${c.pulsera ? ` · impresa ${esc(fmtDT(c.pulsera.t))} por ${esc(c.pulsera.por || '')}` : ''}.</p>
+      <p class="fx-txt">${esEndo(c) ? 'Endoscopía ambulatoria' : `Cirugía ambulatoria, sin internación${ambLocal(c) ? ' (anestesia local)' : ''} — la marcó ${esc(c.ambulatoria.por || 'Admisión y Egresos')}`}: no lleva cama. Admisión y Egresos imprime la pulsera con QR cuando llega el paciente${c.pulsera ? ` · impresa ${esc(fmtDT(c.pulsera.t))} por ${esc(c.pulsera.por || '')}` : ''}.</p>
       ${pulseraAmbulatoriaPuede(c) && (admis || jefe) ? `<button class="btn btn-sm btn-outline fx-btn" onclick="pulseraAmbulatoria(${esc(JSON.stringify(c.id))})">🏷️ ${c.pulsera ? 'Reimprimir la pulsera' : 'Imprimir la pulsera'}</button>` : ''}
+      ${c.ambulatoria && admis && !operada(c) ? `<button class="btn btn-sm btn-outline fx-btn" onclick="ambMarcar(${esc(JSON.stringify(c.id))},false)">↩ Necesita cama</button>` : ''}
     </section>`;
   } else if (['confirmada', 'en_curso', 'realizada', 'finalizada'].includes(c.estado) || k) {
     const s = k && SECTORES_CAMA[k.s];
@@ -22253,6 +22307,7 @@ function rcFichaHTML(c) {
           <button class="btn btn-sm btn-outline" style="justify-self:start" onclick="reimprimirPulsera(${c.id})">🏷️ ${c.pulsera ? 'Reimprimir la pulsera' : 'Imprimir la pulsera'}</button></div>`
         : '<p class="fx-txt">Admisión y Egresos anota el sector, la habitación y la cama cuando el paciente ingresa (desde la víspera). Así se lo ubica para llamarlo a quirófano.</p>'}
       ${camaPuedeCargarse(c) && !(jefe && !admis) ? `<button class="btn btn-sm btn-outline fx-btn" onclick="pedirCama(${c.id})">🛏 ${k ? 'Cambiar la cama' : 'Anotar la cama'} · o «No hay cama»</button>` : ''}
+      ${ambPuedeMarcar(c) && !c.ambulatoria ? `<button class="btn btn-sm ${ambLocal(c) ? 'btn-teal' : 'btn-outline'} fx-btn" onclick="ambMarcar(${esc(JSON.stringify(c.id))},true)">🚶 Sin cama · ambulatoria${ambLocal(c) ? ' (anestesia local)' : ''}</button>` : ''}
     </section>`;
   }
   // La reprogramación
@@ -23146,8 +23201,8 @@ function renderIngresosJefe() {
   const d = ingDia, env = camasEnvio(hoy), R = camasResumen();
   const lista = DB.cirugias.filter((c) => cxVer(c) && c.fecha === d && ['pendiente', 'validada', 'confirmada', 'en_curso', 'realizada'].includes(c.estado));
   const conCama = lista.filter((c) => camaDe(c)).sort((a, b) => String(camaDe(a).t || '').localeCompare(String(camaDe(b).t || '')));
-  const sinCama = lista.filter((c) => !camaDe(c) && !esEndo(c)).sort((a, b) => String(a.horaProg || '').localeCompare(String(b.horaProg || '')));
-  const amb = lista.filter((c) => !camaDe(c) && esEndo(c)).sort((a, b) => String(a.horaProg || '').localeCompare(String(b.horaProg || '')));
+  const sinCama = lista.filter((c) => !camaDe(c) && !sinInternacion(c)).sort((a, b) => String(a.horaProg || '').localeCompare(String(b.horaProg || '')));
+  const amb = lista.filter((c) => !camaDe(c) && sinInternacion(c)).sort((a, b) => String(a.horaProg || '').localeCompare(String(b.horaProg || '')));
   const enCama = conCama.filter((c) => { const k = camaDe(c); return camaEst(k.s, k.hab, k.cama) === 'ocupada'; }).length;
   const cons = consultasDia(d), consPend = cons.filter((x) => !x.r).length;
   const conInt = lista.length - amb.length, pct = conInt ? conCama.length / conInt : 0;
@@ -23158,10 +23213,10 @@ function renderIngresosJefe() {
       <button type="button" class="ij-p-cab" onclick="ingJefAbierta=${ab ? 'null' : esc(JSON.stringify(c.id))};renderIngresos()" aria-expanded="${ab}">
         <span class="ij-n">${k ? i + 1 : '…'}</span>
         <span class="ij-t"><b>${esc((c.paciente && c.paciente.nombre) || 's/d')}</b><small>${esc(c.horaProg || '—')} h · ${esc(c.quirofano || '')} · ${esc(c.procedimiento || '')}</small></span>
-        ${!k && esEndo(c) ? '<span class="ij-cama"><i>🚶</i><b>Ambulatoria</b><small>endoscopía</small></span>' : k ? `<span class="ij-cama"><i>🛏</i><b>${esc(S.corto)} ${esc(k.hab)}-${esc(k.cama)}</b><small>${esc(String(k.t || '').slice(11, 16))} h${est === 'ocupada' ? ' · en cama' : ''}</small></span>` : '<span class="ij-cama no"><i>⏳</i><b>Sin cama</b><small>esperando</small></span>'}
+        ${!k && sinInternacion(c) ? `<span class="ij-cama"><i>🚶</i><b>Ambulatoria</b><small>${esEndo(c) ? 'endoscopía' : 'sin internación'}</small></span>` : k ? `<span class="ij-cama"><i>🛏</i><b>${esc(S.corto)} ${esc(k.hab)}-${esc(k.cama)}</b><small>${esc(String(k.t || '').slice(11, 16))} h${est === 'ocupada' ? ' · en cama' : ''}</small></span>` : '<span class="ij-cama no"><i>⏳</i><b>Sin cama</b><small>esperando</small></span>'}
       </button>
       ${ab ? `<div class="ij-det">
-        ${!k && esEndo(c) ? '<p>Endoscopía ambulatoria: no lleva cama. Admisión imprime la pulsera.</p>' : k ? `<p>Asignó <b>${esc(k.por || 'Admisión y Egresos')}</b> a las ${esc(String(k.t || '').slice(11, 16))} h · ${esc(S.n)} · Hab. ${esc(k.hab)} · Cama ${esc(k.cama)} · ☎ Int. ${esc(S.int)}${c.pulsera ? ' · 🏷️ pulsera impresa' : ''}</p>` : '<p>Admisión todavía no le asignó cama.</p>'}
+        ${!k && sinInternacion(c) ? `<p>${esEndo(c) ? 'Endoscopía ambulatoria' : 'Cirugía ambulatoria (la marcó Admisión)'}: no lleva cama. Admisión imprime la pulsera.</p>` : k ? `<p>Asignó <b>${esc(k.por || 'Admisión y Egresos')}</b> a las ${esc(String(k.t || '').slice(11, 16))} h · ${esc(S.n)} · Hab. ${esc(k.hab)} · Cama ${esc(k.cama)} · ☎ Int. ${esc(S.int)}${c.pulsera ? ' · 🏷️ pulsera impresa' : ''}</p>` : '<p>Admisión todavía no le asignó cama.</p>'}
         <div class="ij-preg"><span>¿Duda?</span><button type="button" style="--c:${ING_DEST.adm.c}" onclick="ingPreguntarAbrir('adm',${esc(JSON.stringify(c.id))})">${ING_DEST.adm.i} Preguntar a Admisión</button><button type="button" style="--c:${ING_DEST.enf.c}" onclick="ingPreguntarAbrir('enf',${esc(JSON.stringify(c.id))})">${ING_DEST.enf.i} Preguntar a Enfermería</button></div>
       </div>` : ''}
     </li>`;
@@ -23214,16 +23269,19 @@ function renderIngresos() {
       <div class="ing-p"><b>${esc(c.paciente?.nombre || 's/d')}</b>${rcSello(c, true)}<small>DNI ${esc(c.paciente?.dni || '—')} · ${c.paciente?.edad ?? '—'} años · ${esc(c.obraSocial || 'sin obra social')} · ☎ ${esc(c.paciente?.telefono || '—')}</small>
         <small class="ing-dx">${esc(c.diagnostico || '')} · ${esc(c.procedimiento || '')}</small></div>
       <div class="ing-e">${ingEstadoHTML(c, aut)}</div>
-      <div class="ing-c">${k ? `<span class="ing-cama" style="--c:${S.c}">🛏 ${esc(S.corto)} · Hab. ${esc(k.hab)} · Cama ${esc(k.cama)}<small>Int. ${S.int}</small></span>` : esEndo(c) ? enRutaHTML(c) : c.pulsera ? '<span class="ing-cama">🚶 Ambulatorio · pulsera ✓</span>' : '<span class="ing-cama no">🛏 Sin cama</span>'}</div>
+      <div class="ing-c">${k ? `<span class="ing-cama" style="--c:${S.c}">🛏 ${esc(S.corto)} · Hab. ${esc(k.hab)} · Cama ${esc(k.cama)}<small>Int. ${S.int}</small></span>` : esEndo(c) ? enRutaHTML(c) : c.ambulatoria ? `<span class="ing-cama amb">🚶 Ambulatoria · sin cama${c.pulsera ? ' · pulsera ✓' : ''}<small>${ambLocal(c) ? 'anestesia local · ' : ''}${esc(c.ambulatoria.por || '')}</small></span>` : c.pulsera ? '<span class="ing-cama">🚶 Ambulatorio · pulsera ✓</span>' : '<span class="ing-cama no">🛏 Sin cama</span>'}</div>
       <div class="ing-a">
         ${rc ? `<button class="btn btn-sm btn-red" onclick="openCirugia(${c.id})">Reprogramación: dar el OK</button>`
           : c.estado === 'pendiente' && !aut ? ((f) => f.length
             ? `<button class="btn btn-sm btn-blue ing-apagado" disabled title="${esc(f.join(' · '))}">🔒 Falta: ${esc(f.map(reqCorto).join(', '))}</button>`
             : `<button class="btn btn-sm btn-blue" onclick="pedirAutorizacion(${c.id})">🗂️ Autorizar práctica</button>`)(!authExenta(c) && !operada(c) ? requisitosAdmision(c) : [])
           : authPendienteDiferida(c) || (c.estado === 'realizada' && !c.auth) ? `<button class="btn btn-sm btn-blue" onclick="pedirAutorizacion(${c.id})">🗂️ ${esEndo(c) ? 'Acreditar' : 'Regularizar'}</button>` : ''}
-        ${camaPuedeCargarse(c) ? `<button class="btn btn-sm ${k ? 'btn-outline' : 'btn-green'}" onclick="pedirCama(${c.id})">🛏 ${k ? 'Cambiar cama' : 'Anotar cama'}</button>` : ''}
+        ${ambPuedeMarcar(c) && !c.ambulatoria && ambLocal(c) ? `<button class="btn btn-sm btn-green" onclick="ambMarcar(${esc(JSON.stringify(c.id))},true)" title="Anestesia local: no se interna — sin cama, con pulsera">🚶 Sin cama · ambulatoria (anestesia local)</button>` : ''}
+        ${camaPuedeCargarse(c) ? `<button class="btn btn-sm ${k || ambLocal(c) ? 'btn-outline' : 'btn-green'}" onclick="pedirCama(${c.id})">🛏 ${k ? 'Cambiar cama' : 'Anotar cama'}</button>` : ''}
+        ${ambPuedeMarcar(c) && !c.ambulatoria && !ambLocal(c) ? `<button class="btn btn-sm btn-outline" onclick="ambMarcar(${esc(JSON.stringify(c.id))},true)" title="No se interna: sin cama, con pulsera">🚶 Sin cama · ambulatoria</button>` : ''}
         ${k ? `<button class="btn btn-sm btn-outline" onclick="reimprimirPulsera(${c.id})">🏷️ Pulsera</button>` : ''}
-        ${!k && pulseraAmbulatoriaPuede(c) ? `<button class="btn btn-sm en-pul${c.pulsera ? ' hecha' : ''}" onclick="pulseraAmbulatoria(${c.id})">${EN_PULSERA} ${c.pulsera ? 'Reimprimir pulsera' : esEndo(c) ? 'Imprimir pulsera' : 'Ambulatorio: pulsera sin cama'}</button>` : ''}
+        ${!k && sinInternacion(c) && pulseraAmbulatoriaPuede(c) ? `<button class="btn btn-sm en-pul${c.pulsera ? ' hecha' : ''}" onclick="pulseraAmbulatoria(${c.id})">${EN_PULSERA} ${c.pulsera ? 'Reimprimir pulsera' : 'Imprimir pulsera'}</button>` : ''}
+        ${c.ambulatoria && admis && !operada(c) ? `<button class="btn btn-sm btn-outline" onclick="ambMarcar(${esc(JSON.stringify(c.id))},false)">↩ Necesita cama</button>` : ''}
         ${ciPresBotonHTML(c)}
         <button class="btn btn-sm btn-outline" onclick="openCirugia(${c.id})">Ficha</button>
       </div></div>`;
@@ -23253,7 +23311,7 @@ function renderIngresos() {
       const sinCamaN = L.filter((c) => !camaDe(c) && camaPuedeCargarse(c)).length;
       return `<section class="ing-sec${a === 'endo' ? ' endo-sec' : ''}"><header><b>${esc(PARTE_AREAS[a].b)}</b><span>${L.length} paciente${L.length === 1 ? '' : 's'}${sinCamaN ? ` · <em>${sinCamaN} sin cama</em>` : ''}${a === 'endo' ? ' · confirma Admisión · sin cama' : ''}</span></header>${a === 'endo' ? enChipsHTML(L) : ''}${L.map(fila).join('')}</section>`;
     }).join('') || `<div class="empty">No hay pacientes programados para el ${fmtFecha(d)}.</div>`}
-    <p class="form-note">La cama se anota desde la víspera. Al guardarla, en el mapa pasa a rojo y se imprime la pulsera. Las endoscopías son ambulatorias: no llevan cama, solo la pulsera, y quedan confirmadas con su autorización (no pasan por la Jefatura de Quirófanos).</p>`;
+    <p class="form-note">La cama se anota desde la víspera. Al guardarla, en el mapa pasa a rojo y se imprime la pulsera. Las endoscopías son ambulatorias: no llevan cama, solo la pulsera, y quedan confirmadas con su autorización (no pasan por la Jefatura de Quirófanos). Una cirugía que no se interna (por ejemplo, con anestesia local) se marca con «🚶 Sin cama · ambulatoria»: tampoco lleva cama, solo la pulsera.</p>`;
 }
 /* 3.33 · Lo que Admisión tiene para autorizar, de hoy en adelante (el número de la solapa). */
 /* 3.33 · La ruta de la endoscopía ambulatoria, para tocar: cada paso explica qué falta. */
@@ -23523,7 +23581,7 @@ function admisRecordatorios(add) {
     titulo: `${acr.length} ${acr.length === 1 ? 'procedimiento ya hecho' : 'procedimientos ya hechos'} para acreditar`,
     texto: acr.slice(0, 4).map((c) => `${fmtFecha(c.fecha)} ${c.paciente?.nombre || ''}${cierreTardio(c) ? ' (+48 h)' : ''}`).join(' · ') + `. Pasadas las ${CIERRE_PLAZO_H} h del procedimiento el módulo se liquida al 50 %.`, cuando: 'Ya realizados' });
   if (!env && h >= 7 * 60 + 15 && h < 12 * 60) add({ key: 'admis-sinmapa-' + hoy, nivel: 'warn', vista: 'camas', titulo: 'Todavía no llegó el mapa de camas', texto: 'Enfermería no lo envió. Igual podés ver el mapa en vivo.', cuando: 'Hoy' });
-  const sinCama = DB.cirugias.filter((c) => c.fecha === hoy && c.estado === 'confirmada' && !camaDe(c) && !esEndo(c));
+  const sinCama = DB.cirugias.filter((c) => c.fecha === hoy && c.estado === 'confirmada' && !camaDe(c) && !sinInternacion(c));
   if (sinCama.length && h >= 6 * 60) add({ key: 'admis-sincama-' + hoy + '-' + sinCama.length, nivel: 'info', vista: 'ingresos', titulo: `${sinCama.length} paciente${sinCama.length > 1 ? 's' : ''} de hoy sin cama`, texto: sinCama.slice(0, 4).map((c) => `${c.horaProg} ${c.paciente?.nombre || ''}`).join(' · '), cuando: 'Ingresos del día' });
   DB.cirugias.filter((c) => rcActivo(c) && c.reprogCama.estado === 'esperando_equipo' && !(c.reprogCama.oks || {}).adm).forEach((c) => add({
     key: 'admis-rc-' + c.id + '-' + c.reprogCama.pid, nivel: 'crit', notif: true, vista: 'ingresos', cirugia: c.id,
@@ -25236,7 +25294,7 @@ function fichaCamino(c) {
       : jefaturaPendienteDiferida(c) ? { t: 'Jefatura', tono: 'warn', d: 'diferida' }
       : { t: 'Jefatura', ok: confirmado, d: confirmado ? 'en el parte' : 'pendiente' },
     // 3.25 · Paso 4: la cama que anota Admisión el día del ingreso.
-    esEndo(c) ? { t: 'Pulsera', ok: !!c.pulsera, d: c.pulsera ? 'impresa' : 'ambulatoria' }
+    sinInternacion(c) && !camaDe(c) ? { t: 'Pulsera', ok: !!c.pulsera, d: c.pulsera ? 'impresa' : 'ambulatoria' }
       : camaDe(c) ? { t: 'Cama', ok: true, d: SECTORES_CAMA[c.cama.s].corto + ' · ' + c.cama.hab + '/' + c.cama.cama }
       : c.estado === 'suspendida' && c.suspension && c.suspension.causa === CAUSA_SIN_CAMA ? { t: 'Cama', tono: 'bad', d: 'no hubo cama' }
       : { t: 'Cama', ok: lvqCompleta(c, 'entrada') && !!c.lvq, d: lvqCompleta(c, 'entrada') ? 'sin registrar' : 'internación' },
@@ -30752,7 +30810,8 @@ function openSlot(d, sid, fid) {
       <div class="form-grid">
         ${campoCirujano(c, u, exc, ro)}
         <div class="field"><label>Servicio / especialidad *</label>
-          <select id="k-serv" ${ro}>${opcionesServicioTurno(c, u, exc, nuevo ? resv : null)}</select></div>
+          <select id="k-serv" ${ro} onchange="const n=$('k-serv-nota');if(n)n.textContent=''">${opcionesServicioTurno(c, u, exc, nuevo ? resv : null)}</select>
+          <small id="k-serv-nota" class="form-note" aria-live="polite"></small></div>
         ${campoAyudante('k-ayu', (ayudanteDe(m || {}) || {}).nombre || '', ro)}
         <div class="field"><label>Anestesista</label><input type="text" id="k-anest" value="${v(m && m.anestesista)}" ${ro}></div>
         <div class="field"><label>Tipo de anestesia</label>
@@ -32507,7 +32566,7 @@ const PARTE_AREAS = {
   obs:  { t: 'Parte de Obstetricia', sub: 'Cesáreas y cirugías gineco-obstétricas', b: 'Obstetricia y cesáreas', ...PARTE_QX },
 };
 function areaDe(c) { const s = SALAS.find((x) => x.id === c.sala); return s ? s.tipo : 'qx'; }
-function delParteArea(d, area) { return DB.cirugias.filter((c) => c.fecha === d && ESTADOS_PARTE.includes(c.estado) && areaDe(c) === area); }
+function delParteArea(d, area) { return DB.cirugias.filter((c) => c.fecha === d && enParte(c) && areaDe(c) === area); }
 function parteHTML(d, area, op) {
   op = op || {};
   area = PARTE_AREAS[area] ? area : 'qx';
@@ -41056,12 +41115,19 @@ function nomElegir(i) {
   nomPintarSel();
   // El nomenclador es la fuente del módulo; si además indica otro servicio, se
   // sugiere alinear el turno para que la imputación caiga donde corresponde.
+  // 02-12 · Pedido de Claudio («la cirugía que anoté me sale ORL»): antes el servicio del turno se
+  // cambiaba SOLO al del capítulo del nomenclador —una práctica del capítulo de Otorrinolaringología
+  // pasaba el turno de un cirujano general a ORL, sin avisar—. Ahora solo se cambia si ese servicio
+  // ya está entre las opciones del médico (por ejemplo, un médico con dos servicios); si no, el
+  // turno sigue en el servicio del médico y se lo dice debajo, por si quiere cambiarlo a mano.
   const sug = servicioDePractica(r);
   const sel = $('k-serv');
-  if (sel && sug && !sel.disabled && sel.value !== sug && SERVICIOS_HRU.includes(sug)) {
-    // 3.40.2 · Si el servicio no estaba en la lista, asignarlo a mano dejaba el campo vacío y el turno sin servicio.
-    if (![...sel.options].some((o) => (o.value || o.textContent) === sug)) sel.add(new Option(sug, sug));
-    sel.value = sug;
+  const nota = $('k-serv-nota');
+  if (nota) nota.textContent = '';
+  if (sel && sug && !sel.disabled && !mismoServicio(sel.value, sug) && SERVICIOS_HRU.includes(sug)) {
+    const op = [...sel.options].find((o) => mismoServicio(o.value || o.textContent, sug));
+    if (op && sel.options.length > 1 && !jefe) sel.value = op.value || op.textContent;
+    else if (nota) nota.textContent = `Esta práctica figura en el capítulo de ${sug} del nomenclador. El turno queda en ${sel.value || 'el servicio elegido'}; cámbielo arriba solo si corresponde.`;
   }
 }
 function nomLimpiar() { nomSel = null; nomLibre = false; nomPintarSel(); const q = $('k-nomq'); if (q) q.focus(); }
