@@ -23,7 +23,7 @@ const OA_JS = ['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2ca
 .oa-hoja{width:794px;background:#fff;position:relative;padding:0 0 16px;color:#0f2a3a;font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 10px 40px rgba(15,42,58,.15);border-radius:4px;overflow:hidden;text-align:left}
 .oa-hoja *{box-sizing:border-box}
 .oa-top{display:grid;grid-template-columns:1fr auto;gap:16px;padding:22px 34px 16px;background:linear-gradient(120deg,#0e7c66 0%,#0f2a3a 100%);color:#fff;position:relative}
-.oa-top::after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 18px,transparent 18px 26px)}
+.oa-top::after{content:"";position:absolute;top:auto; right:0; bottom:0; left:0;height:6px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 18px,transparent 18px 26px)}
 .oa-inst{display:flex;gap:14px;align-items:center}
 .oa-logo{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.15);display:grid;place-items:center;font:800 18px Georgia,serif;border:1.5px solid rgba(255,255,255,.4)}
 .oa-inst b{display:block;font:700 18px Georgia,serif}.oa-inst small{opacity:.85;font-size:12px}
@@ -83,7 +83,7 @@ html body.portal-pac>div:not(#oa-no-existe):not([id]):not([class]){display:block
 .oa-blq h5{margin:0 0 4px;font-size:.98rem}
 .oa-pad{position:relative;border:1.5px dashed #9fb6c2;border-radius:12px;background:#fbfdfe;overflow:hidden;margin-top:6px}
 .oa-pad canvas{width:100%;height:120px;display:block;touch-action:none;cursor:crosshair}
-.oa-pad span{position:absolute;inset:0;display:grid;place-items:center;color:#9fb0ba;font-size:.9rem;pointer-events:none}
+.oa-pad span{position:absolute;top:0; right:0; bottom:0; left:0;display:grid;place-items:center;color:#9fb0ba;font-size:.9rem;pointer-events:none}
 .oa-mif{display:flex;gap:10px;align-items:center;background:#f6f9fa;border-radius:12px;padding:8px 10px;margin-top:6px;font-size:.84rem;color:#475569}
 .oa-mif img{height:42px;max-width:170px;object-fit:contain;background:#fff;border-radius:6px}
 .oa-est{border-radius:12px;padding:10px 12px;font-weight:700;margin-top:10px;font-size:.9rem}
@@ -122,7 +122,7 @@ body[data-tema="noche"] #oa-modal .pp-paso b{color:#f1f5f9}body[data-tema="noche
 .oa-ayuda{background:color-mix(in srgb,var(--ink,#0f172a) 6%,var(--card,#fff));color:var(--ink,#475569)}
 .oa-pase-blq{background:color-mix(in srgb,#14b8a6 10%,var(--card,#fff))}.oa-pase-tit{color:var(--ink,#134e4a)}
 .oa-mif{background:color-mix(in srgb,var(--ink,#0f172a) 6%,var(--card,#fff));color:var(--ink,#475569)}
-#oa-pdf-ov{position:fixed;inset:0;z-index:600;background:rgba(15,23,42,.72);display:none;align-items:center;justify-content:center;padding:12px}
+#oa-pdf-ov{position:fixed;top:0; right:0; bottom:0; left:0;z-index:600;background:rgba(15,23,42,.72);display:none;align-items:center;justify-content:center;padding:12px}
 #oa-pdf-ov.on,body.portal-pac>#oa-pdf-ov.on{display:flex!important}
 .oa-pdf-marco{background:#fff;color:#0f172a;border-radius:18px;width:min(900px,100%);height:min(94vh,1100px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4)}
 .oa-pdf-cab{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 6px 16px}
@@ -258,7 +258,7 @@ body[data-tema="noche"] #oa-modal .pp-paso b{color:#f1f5f9}body[data-tema="noche
 .pp-oa-acc .pp-btn.sec{background:#fff!important;color:#7c3aed;border:2px solid #c4b5fd;box-shadow:none}
 .pp-oa-mini{width:100%;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;background:#fff;cursor:pointer}
 .pp-oa .pp-linea{margin-top:6px}
-#oa-pp-ov{position:fixed;inset:0;z-index:400;background:rgba(17,24,39,.75);overflow:auto;padding:14px 8px;display:none}
+#oa-pp-ov{position:fixed;top:0; right:0; bottom:0; left:0;z-index:400;background:rgba(17,24,39,.75);overflow:auto;padding:14px 8px;display:none}
 #oa-pp-ov.on,body.portal-pac>#oa-pp-ov.on{display:block!important}
 body.portal-pac>.oa-toast{display:block!important}
 #oa-pp-ov .marco{background:#fff;border-radius:18px;padding:10px;margin:0 auto;width:100%;max-width:100%}
