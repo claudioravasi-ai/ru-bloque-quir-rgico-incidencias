@@ -10909,7 +10909,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.58.2';
+const APP_VERSION = '3.58.3';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -11269,7 +11269,7 @@ function tableroDeseado() {
   const h = hoyISO(), desde = sumarDias(h, -TAB_DIAS_ATRAS), hasta = sumarDias(h, TAB_DIAS_ADELANTE);
   const q = { cir: {}, agenda: {}, endo: {} };
   DB.cirugias.forEach((c) => {
-    if (!c.sala || !c.franja || !c.fecha || ['anticipada', 'caducada'].includes(c.estado) || c.fecha < desde || c.fecha > hasta) return;
+    if (!c.sala || !c.franja || !c.fecha || ['anticipada', 'caducada'].includes(c.estado) || franjaLiberada(c) || c.fecha < desde || c.fecha > hasta) return;
     q.cir['t' + c.id] = tableroTurno(c);
   });
   DB.agenda.forEach((a) => {
@@ -30344,7 +30344,10 @@ function renderProgDiaria() {
   // para las provisionales que se liberaron por falta de consentimiento.
   const delDia = enGrilla.filter((c) => c.estado !== 'anticipada' && c.sala);
   const liberadas = enGrilla.filter((c) => c.estado === 'anticipada');
-  const ocupadas = delDia.length;
+  /* 3.58.3 · El número de arriba cuenta lo mismo que la grilla: la suspendida o dada de baja
+     antes de su hora ya no ocupa franja (franjaLiberada, 3.51.1). Pedido de Claudio, 07-12:
+     «pasé 5 endoscopías del 09/12 al 14/12, quedaron 3 y arriba sigue diciendo 8 de 10». */
+  const ocupadas = delDia.filter((c) => !franjaLiberada(c)).length;
   const capacidad = franjasAbiertas(d);
   const cerradas = salasProgramables().filter((s) => !salaHabilitada(d, s.id));
 
@@ -30457,7 +30460,7 @@ function dselHTML(d, ocupadas, capacidad) {
   // Ocupación de la cinta en una sola pasada por las cirugías.
   const porDia = {};
   for (const c of DB.cirugias) {
-    if (c.estado === 'anticipada' || !c.sala || !cxVer(c)) continue;
+    if (c.estado === 'anticipada' || !c.sala || !cxVer(c) || franjaLiberada(c)) continue;
     const k = diaDeGrilla(c); porDia[k] = (porDia[k] || 0) + 1;
   }
   const dias = [];
