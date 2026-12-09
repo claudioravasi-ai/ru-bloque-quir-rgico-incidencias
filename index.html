@@ -10909,7 +10909,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.58.3';
+const APP_VERSION = '3.58.4';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -11374,6 +11374,8 @@ function encolar(op) {
    sello (_m): ante la duda se los considera viejos y el cambio se aplica. */
 function resolverCola(actual, op) {
   if (actual && Number(actual._m || 0) > Number(op.m || 0)) return undefined;
+  // 3.58.4 · Un turno guardado sin señal sobre una copia que ya era vieja tampoco pisa lo nuevo.
+  if (op.col === 'cirugias' && op.base != null && cirEsVieja(actual, op.base, op.id)) return undefined;
   return op.tipo === 'set' ? op.obj : null;
 }
 
@@ -11411,6 +11413,7 @@ function vaciarCola() {
         // Descartado por viejo: este dispositivo se pone al día con la nube.
         const val = snap && snap.val();
         const i = DB[op.col].findIndex((x) => String(x.id) === String(op.id));
+        if (val && op.col === 'cirugias') { cirMarcarNube([val]); if (i >= 0) cirViejas.add(DB[op.col][i]); }   // 3.58.4
         if (val) { if (i >= 0) DB[op.col][i] = val; else DB[op.col].push(val); }
         else if (i >= 0) DB[op.col].splice(i, 1);
         saveLocal(op.col);
@@ -11604,6 +11607,7 @@ async function initStore(onReady) {
   // Arranque inmediato con la última copia local conocida: la app abre
   // aunque el dispositivo esté sin red y luego se sincroniza sola.
   COLS.forEach((col) => { DB[col] = loadLocal(col) || []; });
+  cirMarcarNube(DB.cirugias);   // 3.58.4 · la copia del equipo recuerda de qué versión es
   ordenarInc(DB.incidencias);
   try { tablero = JSON.parse(localStorage.getItem(TAB_KEY)) || {}; } catch (e) {}
   if (!conSesionApp()) tableroSinSesion();
@@ -11651,6 +11655,7 @@ function sesionAlDia() {
     if (!(col in crudoCol)) return;
     const val = crudoCol[col];
     DB[col] = val ? Object.values(val).filter(Boolean) : [];
+    if (col === 'cirugias') cirMarcarNube(DB[col]);   // 3.58.4
     tabListas.add(col);
     saveLocal(col);
     hubo = true;
@@ -11662,7 +11667,7 @@ function sesionAlDia() {
       firebase.database().ref('cirugias').orderByChild('fecha').startAt(v.desde).endAt(v.hasta).once('value').then((sn) => {
         if (!conSesionApp()) return;
         crudoCol.cirugias = sn.val();
-        DB.cirugias = sn.val() ? Object.values(sn.val()).filter(Boolean) : [];
+        DB.cirugias = cirMarcarNube(sn.val() ? Object.values(sn.val()).filter(Boolean) : []);
         tabListas.add('cirugias'); saveLocal('cirugias'); refreshView();
       }).catch(() => {});
     } catch (e) {}
@@ -11714,6 +11719,7 @@ function suscribirCol(col, alPrimero) {
     } else {
       DB[col] = Object.values(val).filter(Boolean);
       if (col === 'incidencias') ordenarInc(DB[col]);
+      if (col === 'cirugias') cirMarcarNube(DB[col]);   // 3.58.4
     }
     histReponer(col);   // 3.57 · lo traído a pedido sigue a la vista
     if (col === 'usuarios' && jefe && !legajosAligerados) setTimeout(legajosAligerarTodos, 0);   // 3.58 · una vez
@@ -11758,6 +11764,7 @@ function histMezclar(col, val) {
   Object.values(val).forEach((x) => {
     if (!x || x.id == null || ya.has(String(x.id))) return;
     try { Object.defineProperty(x, '_h', { value: true, enumerable: false, configurable: true }); } catch (e) {}
+    if (col === 'cirugias') cirMarcarNube([x]);   // 3.58.4
     M.set(String(x.id), x); DB[col].push(x); n++;
   });
   return n;
@@ -11871,6 +11878,66 @@ function agendaNegada() {
     + 'Abrir, cerrar y reservar turnos lo puede hacer solo la cuenta de Jefatura de Quirófanos, y la sesión de este equipo no es esa. '
     + 'Cierre la sesión de Jefatura, vuelva a entrar con el correo y la contraseña de la Jefatura y repita el cambio.'), 0);
 }
+/* ================= 3.58.4 · UNA COPIA VIEJA NUNCA PISA UN TURNO MÁS NUEVO =================
+   Pedido de Claudio (09-12): pasó la endoscopía de GARCIA VERONICA del 09/12 al 14/12 y el 09/12
+   apareció otra vez anotada para ese día «sin que nadie haga nada». Causa: cada guardado de un turno
+   escribe el turno ENTERO. Un equipo que todavía tenía la copia de antes del cambio —la que guarda en
+   el teléfono o la tablet, la que tenía abierta en pantalla, o la de una tarea automática que estaba
+   esperando la red (la aceptación del consentimiento desde el pase, la confirmación de la endoscopía,
+   el cierre de turnos…)— la volvía a subir y con ella la fecha vieja.
+   Ahora cada copia recuerda de qué versión de la nube salió (`_mNube`, que no viaja a la base). Al
+   guardar, la base compara: si el turno cambió después en otro equipo, el guardado viejo se descarta,
+   el equipo se pone al día con lo último y, si había una persona haciendo algo, se le pide repetirlo.
+   Lo que este mismo equipo acaba de escribir no cuenta como «cambio de otro» (cirSellos). */
+const cirViejas = new WeakSet();          // copias que ya se supo que eran viejas
+const cirSellos = new Map();              // id → horas (_m) que escribió este equipo
+let cirViejaUlt = 0;
+function cirSelloMio(id, m) {
+  const k = String(id), s = cirSellos.get(k) || [];
+  s.push(Number(m)); cirSellos.set(k, s.slice(-20));
+}
+function cirEsMio(id, m) { return (cirSellos.get(String(id)) || []).includes(Number(m)); }
+/* Marca de qué versión de la nube sale cada turno que entra a la memoria (no se guarda: no es enumerable). */
+function cirMarcarNube(lista) {
+  (lista || []).forEach((x) => { if (x && typeof x === 'object') { try { Object.defineProperty(x, '_mNube', { value: Number(x._m || 0), writable: true, enumerable: false, configurable: true }); } catch (e) {} } });
+  return lista;
+}
+/* ¿Hay que descartar este guardado? Sí, si la nube tiene una versión posterior a la que leyó
+   este equipo y esa versión no la escribió él mismo. */
+function cirEsVieja(actual, base, id) {
+  if (!actual || base == null) return false;
+  const m = Number(actual._m || 0);
+  return m > Number(base || 0) && !cirEsMio(id, m);
+}
+function cirViejaAviso() {
+  if (Date.now() - cirViejaUlt < 20000) return;
+  cirViejaUlt = Date.now();
+  if (typeof toastTurno === 'function') toastTurno('Ese turno lo cambiaron recién desde otro equipo: se trajo lo último y no se guardó la copia vieja. Si estaba haciendo un cambio, repítalo.', '#b45309');
+}
+/* El equipo se pone al día con lo que dice la nube. */
+function cirAdoptar(obj, val) {
+  cirViejas.add(obj);
+  const i = DB.cirugias.findIndex((x) => String(x.id) === String(obj.id));
+  if (val) { cirMarcarNube([val]); if (i >= 0) DB.cirugias[i] = val; else DB.cirugias.push(val); }
+  saveLocal('cirugias');
+  refreshView();
+  cirViejaAviso();
+}
+function cirGuardarSiNoEsVieja(r, obj, plano, base, op) {
+  return new Promise((listo) => {
+    r.child(obj.id).transaction((actual) => (cirEsVieja(actual, base, obj.id) ? undefined : plano), (err, hecho, snap) => {
+      if (err) {
+        // Sin permiso para leer ese turno (no debería pasar): se guarda como antes.
+        if (esNegado(err)) { r.child(obj.id).set(plano).then(() => listo(true)).catch(() => { encolar(op); listo(false); }); return; }
+        encolar(op); listo(false); return;
+      }
+      if (hecho) { try { obj._mNube = Number(plano._m); } catch (e) {} listo(true); return; }
+      console.warn('HRU Quirófanos: se descartó una copia vieja del turno', obj.id);
+      cirAdoptar(obj, snap && snap.val());
+      listo(false);
+    }, false);
+  });
+}
 function upsert(col, obj) {
   // 3.56 · Candado de la app: con la sesión de Secretaría no se escribe NADA (ni los cierres automáticos).
   if (soloSecretaria()) return Promise.resolve(false);
@@ -11881,8 +11948,12 @@ function upsert(col, obj) {
   }
   // El pase del paciente acompaña cada cambio de su cirugía (ver PORTAL).
   // 3.42.4 · Si cambió el día o la hora del turno, el consentimiento toma la fecha nueva (y se vuelve a aceptar).
+  // 3.58.4 · Una copia que ya se sabe vieja no se guarda (ver cirVieja).
+  if (col === 'cirugias' && obj && cirViejas.has(obj)) { cirViejaAviso(); return Promise.resolve(false); }
   if (col === 'cirugias' && obj) ciFechaAlDia(obj);
   if (col === 'cirugias' && obj && obj.pase) portalAlGuardar(obj);
+  // 3.58.4 · De qué versión de la nube salió esta copia (antes de sellarla con la hora nueva).
+  const base = col === 'cirugias' && obj ? obj._mNube : undefined;
   obj._m = ahoraServidor();
   const plano = JSON.parse(JSON.stringify(obj));
   // 1) memoria + localStorage (siempre, haya o no red)
@@ -11896,8 +11967,12 @@ function upsert(col, obj) {
   let envio = Promise.resolve(!cloudOn);
   if (cloudOn) {
     const op = { tipo: 'set', col, id: obj.id, obj: plano, m: plano._m };
+    if (base != null) op.base = base;
     const r = refEscritura(col);
-    if (r && conectado) {
+    if (col === 'cirugias') cirSelloMio(obj.id, plano._m);
+    if (r && conectado && col === 'cirugias' && base != null) {
+      envio = cirGuardarSiNoEsVieja(r, obj, plano, base, op);
+    } else if (r && conectado) {
       envio = r.child(obj.id).set(plano).then(() => true).catch((err) => {
         if (SOLO_JEFATURA_NUBE.includes(col) && esNegado(err)) { agendaNegada(); return false; }
         encolar(op); return false;
@@ -13616,10 +13691,13 @@ function cambioDeIdentidad(entra) {
 
 function revisarRecordatorios() {
   if (alCambiarDia()) refreshView();
+  // 3.58.4 · Las tareas que guardan turnos solas esperan a tener los turnos de la nube: con la copia
+  // que quedó en el equipo (de ayer, o de antes de un cambio de fecha) podían volver a subir lo viejo.
+  const alDia = !cloudOn || tabListas.has('cirugias');
   // Antes de recalcular: las franjas provisionales vencidas vuelven al bloque.
-  barrerTurnosProvisionales();
+  if (alDia) barrerTurnosProvisionales();
   // Y los turnos que quedaron atrás más de DIAS_CIERRE_ADMIN días, se cierran.
-  if (cerrarTurnosVencidos().length && ['programacion', 'mis', 'grilla', 'parte'].includes(view)) refreshView();
+  if (alDia && cerrarTurnosVencidos().length && ['programacion', 'mis', 'grilla', 'parte'].includes(view)) refreshView();
   try { const a = hoyISO().slice(0, 4); anestCargarFeriados(a); anestCargarFeriados(String(Number(a) + 1)); } catch (e) {}
   remLista = calcRecordatorios();
   pintarCampana();
@@ -13631,12 +13709,14 @@ function revisarRecordatorios() {
   // Y desde las 20 h, el aviso hablado de lo que se opera mañana.
   avisarVozVispera();
   // 3.25 · Respuestas del paciente a la reprogramación y lugar que se abrió.
-  rcVigilar();
-  salaVigilar();
-  endoSinJefaturaBarrer();
-  ciEndoRepararGuardados();
-  ciFechasRevisar();
-  ciAceptacionesVigilar();
+  if (alDia) {
+    rcVigilar();
+    salaVigilar();
+    endoSinJefaturaBarrer();
+    ciEndoRepararGuardados();
+    ciFechasRevisar();
+    ciAceptacionesVigilar();
+  }
   setTimeout(tomarAlEntrar, 900);
   // Los seis contadores del tablero abierto, si cambiaron.
   publicarEstadisticasSemana();
@@ -16118,7 +16198,7 @@ async function maTraerViejas(btn) {
   maTrayendo = true; btn.disabled = true; btn.textContent = 'Trayendo…';
   try {
     const snap = await firebase.database().ref('cirugias').orderByChild('fecha').endAt(sumarDias(ventanaSync().desde, -1)).once('value');
-    maViejas = Object.values(snap.val() || {}).filter((c) => c && maPuestos(c, u).length);
+    maViejas = cirMarcarNube(Object.values(snap.val() || {})).filter((c) => c && maPuestos(c, u).length);
   } catch (e) { btn.disabled = false; btn.textContent = 'No se pudo traer: reintentar'; maTrayendo = false; return; }
   maTrayendo = false; renderMiActividad();
 }
@@ -21122,7 +21202,7 @@ async function traerHistorialMis(btn) {
   btn.disabled = true; btn.textContent = 'Trayendo…';
   try {
     const snap = await firebase.database().ref('cirugias').orderByChild('fecha').endAt(sumarDias(ventanaSync().desde, -1)).once('value');
-    misHistorial = Object.values(snap.val() || {}).filter((c) => c && c.cirujanoEmail === u.email)
+    misHistorial = cirMarcarNube(Object.values(snap.val() || {})).filter((c) => c && c.cirujanoEmail === u.email)
       .sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
   } catch (e) {
     btn.disabled = false; btn.textContent = 'No se pudo traer: reintentar';
@@ -23437,7 +23517,7 @@ async function autTraer(lun) {
     // Por fecha del procedimiento (el índice que ya tiene la base): la semana y hasta 60 días después,
     // para incluir lo autorizado esa semana que se hizo más adelante.
     const snap = await firebase.database().ref('cirugias').orderByChild('fecha').startAt(lun).endAt(sumarDias(lun, 66)).once('value');
-    autHist[lun] = Object.values(snap.val() || {}).filter(autAutorizada);
+    autHist[lun] = cirMarcarNube(Object.values(snap.val() || {})).filter(autAutorizada);
   } catch (e) { autTrayendo = ''; toastTurno('No se pudo traer esa semana de la base. Probá de nuevo.', '#b91c1c'); renderAutorizados(); return; }
   autTrayendo = ''; renderAutorizados();
 }
@@ -37063,6 +37143,9 @@ async function ciAceptacionesVigilar() {
       let f = null;
       if (!cloudOn) f = (portalDemoLeer()[c.pase.token] || {}).firma || null;
       else { try { f = (await firebase.database().ref('portalFirma/' + c.pase.token).once('value')).val(); } catch (e) { f = null; } }
+      // 3.58.4 · Mientras se esperaba la respuesta de la base, el turno pudo cambiar (otra fecha, otro
+      // equipo): si la copia ya no es la de la memoria, se deja para la próxima vuelta (un minuto).
+      if (DB.cirugias.find((x) => String(x.id) === String(c.id)) !== c || cirViejas.has(c)) continue;
       if (!f || !f.t || (f.hash && f.hash !== c.ciPase.hash)) continue;   // 3.37 · firma de un texto anterior: no vale para el actual
       // 3.37.1 · La misma firma que ya se dio por revocada.
       if (c.ciRevocado && c.ciRevocado.firmado === f.t) continue;
@@ -37083,6 +37166,7 @@ async function ciAceptacionesVigilar() {
       let f = null;
       if (!cloudOn) f = (portalDemoLeer()[c.pase.token] || {}).firma || null;
       else { try { f = (await firebase.database().ref('portalFirma/' + c.pase.token).once('value')).val(); } catch (e) { f = null; } }
+      if (DB.cirugias.find((x) => String(x.id) === String(c.id)) !== c) continue;   // 3.58.4
       if (f && f.revocado && f.t === c.ciPaciente.t) ciAsentarRevocacion(c, { t: f.revocado.t, via: 'pase', por: 'El/la paciente, desde su pase' });
     }
   } finally { ciVigilando = false; }
@@ -37144,7 +37228,7 @@ function puedeFirmarMedico(c) {
    Ley 26.529. Con eso el médico pone su firma y, si tiene pase, al paciente le llega la copia. */
 function ciCamaPuede(c) {
   const u = usuarioActual();
-  return !!(c && authExenta(c) && !c.ciPresencial && !c.ciRevocado && ciPresPuede(c) && !admis && (jefeDe(c) || (u && c.cirujanoEmail === u.email)));
+  return !!(c && authExenta(c) && !c.ciPresencial && !c.ciRevocado && ciPresPuede(c) && !ciPresPosterior(c) && !admis && (jefeDe(c) || (u && c.cirujanoEmail === u.email)));
 }
 function ciFirmadoRotulo(c) { return !c.ciPaciente && c.ciRevocado ? 'Bajar la revocación (PDF)' : puedeFirmarMedico(c) ? 'Firmar y bajar el consentimiento (PDF)' : c.ciMedico ? 'Bajar el consentimiento firmado (PDF)' : 'Bajar el firmado por el paciente (PDF)'; }
 /* Qué cambió en el turno desde que se guardó el consentimiento (afecta lo que el documento dice). */
@@ -37406,7 +37490,7 @@ function ciPresConstanciaHTML(c, hash) {
   const otra = hash && p.hash && p.hash !== hash;
   if (p.via === 'excepcion') return `<div class="cc-pres"><b>Excepción por emergencia — Ley 26.529, art. 9${otra ? ' (sobre una versión anterior del texto)' : ''}</b>
     <div>${esc(fmtDT(p.t))} · asentó: ${esc(p.por || '—')}<br>Motivo: ${esc(p.motivo || '')}${p.sello ? `<br><small>Sello (SHA-256): ${esc(String(p.sello).toUpperCase().slice(0, 32))}…</small>` : ''}</div></div>`;
-  return `<div class="cc-pres"><b>Firma de puño y letra ${p.lugar === 'cama' ? 'a pie de cama (urgencia)' : 'en Admisión y Egresos'}${p.fam ? ` — firmó ${esc(p.fam.nombre)}, ${esc(String(p.fam.vinculo).toLowerCase())}, porque el/la paciente no podía consentir (Ley 26.529, art. 6)` : ''}${otra ? ' (sobre una versión anterior del texto)' : ''}</b>
+  return `<div class="cc-pres"><b>Firma de puño y letra ${p.lugar === 'cama' ? 'a pie de cama (urgencia)' : 'en Admisión y Egresos'}${p.posterior ? ' — firmada DESPUÉS del procedimiento' : ''}${p.fam ? ` — firmó ${esc(p.fam.nombre)}, ${esc(String(p.fam.vinculo).toLowerCase())}, porque el/la paciente no podía consentir (Ley 26.529, art. 6)` : ''}${otra ? ' (sobre una versión anterior del texto)' : ''}</b>
     <div class="cc-pres-fila">${p.via === 'pantalla' && p.img ? `<img src="${p.img}" alt="Firma del paciente">` : '<span class="cc-papel">Firmado en papel con lapicera · el original está en la historia clínica</span>'}
     <div>${esc(fmtDT(p.t))} · ${p.via === 'pantalla' ? 'firmó con el dedo en la pantalla' : 'firmó el ejemplar impreso'}<br>
       DNI verificado en persona: ${esc(Number(p.dni || 0).toLocaleString('es-AR'))} · verificó: ${esc(p.por || '—')}${p.via === 'pantalla' ? `<br>${esc(String(p.trazos || 0))} trazos en ${esc(segTxt(Math.round((p.durMs || 0) / 1000)))} · ${esc(p.equipo || '')}` : ''}
@@ -37615,8 +37699,15 @@ async function ciCompletar(c) {
    clínica). En pantalla se guardan la imagen y los trazos con su tiempo (para una pericia),
    el equipo y un sello SHA-256 que ata la firma al texto. */
 const CP_DESDE_DIAS = 1;   // desde la víspera, como la pulsera
+/* 3.58.4 · Pedido de Claudio (09-12): hizo 3 endoscopías y en Ingresos no salía «Firmar consentimiento».
+   El botón desaparecía en cuanto el estudio quedaba «Realizado». Ahora sigue hasta CP_DESPUES_DIAS días
+   después, para asentar la firma que faltó; queda marcada como posterior al procedimiento (no se
+   disimula: la constancia y el historial lo dicen). */
+const CP_DESPUES_DIAS = 3;
+function ciPresPosterior(c) { return !!c && EST_OPERADA.includes(c.estado); }
 function ciPresPuede(c) {
   if (!c || !consentimientoDeTurno(c) || c._pub) return false;
+  if (ciPresPosterior(c)) return !!c.fecha && c.fecha >= sumarDias(hoyISO(), -CP_DESPUES_DIAS) && c.fecha <= hoyISO();
   if (!['pendiente', 'validada', 'confirmada', 'en_curso'].includes(c.estado)) return false;
   if (authExenta(c)) return true;   // 18-11 · urgencia: desde que se anota
   return String(c.fecha || '') <= sumarDias(hoyISO(), CP_DESDE_DIAS);
@@ -37634,7 +37725,7 @@ function ciPresFichaHTML(c) {
   const cama = authExenta(c), J = esc(JSON.stringify(c.id));
   // 18-11 · Urgencia: la firma se toma a pie de cama, desde la ficha misma (médico del turno o Jefatura).
   return `<p class="form-note cp-nota${p ? ' ok' : ''}">${p ? (p.via === 'excepcion' ? `⚠️ Excepción por emergencia (Ley 26.529, art. 9) asentada el ${esc(fmtDT(p.t))} por ${esc(p.por || '—')}.`
-      : `✍️ Firmado de puño y letra ${p.lugar === 'cama' ? 'a pie de cama' : 'en Admisión'}${p.fam ? ` por ${esc(p.fam.nombre)} (${esc(String(p.fam.vinculo).toLowerCase())})` : ''} el ${esc(fmtDT(p.t))} (${p.via === 'pantalla' ? 'en pantalla' : 'en papel'}) · DNI verificado por ${esc(p.por || '—')}.`)
+      : `✍️ Firmado de puño y letra ${p.lugar === 'cama' ? 'a pie de cama' : 'en Admisión'}${p.posterior ? ' (después del procedimiento)' : ''}${p.fam ? ` por ${esc(p.fam.nombre)} (${esc(String(p.fam.vinculo).toLowerCase())})` : ''} el ${esc(fmtDT(p.t))} (${p.via === 'pantalla' ? 'en pantalla' : 'en papel'}) · DNI verificado por ${esc(p.por || '—')}.`)
     : cama ? '✍️ Urgencia: el paciente no pasa por Admisión. La firma de puño y letra se toma a pie de cama, con su DNI.' : '✍️ Firma de puño y letra en Admisión: pendiente (se hace el día del ingreso, con el DNI).'}</p>
     ${ciCamaPuede(c) ? `<button class="btn btn-blue cp-btn" style="width:100%;justify-content:center;margin-top:6px" onclick="cpAbrir(${J})">✍️ Firma del paciente a pie de cama</button>` : ''}
     ${p && puedeFirmarMedico(c) ? `<button class="btn btn-green" style="width:100%;justify-content:center;margin-top:6px" onclick="ciFirmadoDescargar(${J}).then(()=>{const o=$('cir-overlay');if(o&&o.classList.contains('open'))openCirugia(${J})})">🖋️ Firmar el consentimiento</button>` : ''}`;
@@ -37694,7 +37785,7 @@ function cpPintar() {
   const cab = `<button class="modal-close" onclick="cpCerrar()" aria-label="Cerrar">✕</button>
     <header class="cp-hero"><span>${cp.cama ? 'Urgencia · consentimiento a pie de cama' : 'Admisión y Egresos · consentimiento informado'}</span><h2>${esc(cp.quien.nombre || pa.nombre || 'Paciente')}</h2>
       <p>${cp.quien.rep ? `Representante legal de ${esc(cp.quien.paciente)} · ` : ''}${esc(c.procedimiento || '')}<br>${esc(fmtDiaLargo(c.fecha))} · ${esc(c.horaProg || '—')} h · ${esc(c.quirofano || '')}</p></header>
-    <div class="cp-e ${e ? 'ok' : 'no'}">${e ? `📱 Lo aceptó en su pase el ${esc(fmtDT(e.t))} (firma electrónica).` : cp.cama ? '🛏 Es una urgencia: léanlo juntos ahora, completo, y responda sus dudas antes de que firme.' : '📱 No lo aceptó en su pase: léanlo juntos ahora, completo, antes de firmar.'}</div>`;
+    <div class="cp-e ${e ? 'ok' : 'no'}">${e ? `📱 Lo aceptó en su pase el ${esc(fmtDT(e.t))} (firma electrónica).` : cp.cama ? '🛏 Es una urgencia: léanlo juntos ahora, completo, y responda sus dudas antes de que firme.' : '📱 No lo aceptó en su pase: léanlo juntos ahora, completo, antes de firmar.'}</div>${!p && ciPresPosterior(c) ? `<div class="cp-e no">⚠️ ${esEndo(c) ? 'El estudio' : 'El procedimiento'} ya se hizo. La firma se puede asentar igual, pero queda registrada como <b>posterior al procedimiento</b> (en el historial y en la constancia).</div>` : ''}`;
   if (p) {
     $('cp-modal').innerHTML = cab + `<div class="cp-hecho"><b>${p.via === 'excepcion' ? '⚠️ Excepción por emergencia asentada' : `✓ Firmado de puño y letra${p.lugar === 'cama' ? ' a pie de cama' : ''}`}</b>
       ${p.via === 'excepcion' ? `<p>${esc(p.motivo || '')}</p>` : p.via === 'pantalla' && p.img ? `<img src="${p.img}" alt="Firma">` : '<p>Firmó el ejemplar impreso con lapicera: el original quedó en la historia clínica.</p>'}
@@ -37783,6 +37874,7 @@ async function cpGuardar() {
   const t = nowDT(), dni = soloDigitos(cp.dni), por = String(cp.por).trim().slice(0, 80);
   const reg = { t, via: cp.via, dni: cp.via === 'excepcion' ? '' : dni, por, hash: cp.doc.hash, exacto: cp.doc.exacto, rep: !!cp.quien.rep,
     lugar: cp.cama ? 'cama' : 'admision', rol: admis ? 'admision' : jefeDe(c) && !(usuarioActual() && c.cirujanoEmail === usuarioActual().email) ? 'jefatura' : 'medico' };
+  if (ciPresPosterior(c)) reg.posterior = true;   // 3.58.4 · se firmó después del procedimiento
   if (cp.via === 'excepcion') reg.motivo = String(cp.motivo).trim().slice(0, 600);
   else if (cp.fam) reg.fam = { nombre: String(cp.famNombre).trim().slice(0, 80), vinculo: cp.famVinc };
   if (cp.via === 'pantalla') {
@@ -37803,7 +37895,7 @@ async function cpGuardar() {
   if (!cp.doc.exacto) { const ci = consentimientoDeTurno(c); if (ci) { ci.pase = Object.assign({}, ci.pase || {}, { [reg.hash]: cp.doc.html }); upsert('consentimientos', ci); } }
   c.hce = { ...(c.hce || {}), consentimiento: true };
   pushHist(c, cp.via === 'excepcion' ? `Excepción por emergencia al consentimiento (Ley 26.529, art. 9) asentada por ${por}: ${reg.motivo} · huella del texto ${String(reg.hash).slice(0, 12)}…`
-    : `Consentimiento firmado de puño y letra ${cp.cama ? 'a pie de cama' : 'en Admisión y Egresos'}${reg.fam ? ` por ${reg.fam.nombre} (${reg.fam.vinculo}), porque el/la paciente no podía consentir` : ''} (${cp.via === 'pantalla' ? 'en pantalla' : 'en papel'}) · DNI ${dni} verificado por ${por} · huella del texto ${String(reg.hash).slice(0, 12)}…`);
+    : `Consentimiento firmado de puño y letra ${cp.cama ? 'a pie de cama' : 'en Admisión y Egresos'}${reg.posterior ? ' DESPUÉS del procedimiento' : ''}${reg.fam ? ` por ${reg.fam.nombre} (${reg.fam.vinculo}), porque el/la paciente no podía consentir` : ''} (${cp.via === 'pantalla' ? 'en pantalla' : 'en papel'}) · DNI ${dni} verificado por ${por} · huella del texto ${String(reg.hash).slice(0, 12)}…`);
   upsert('cirugias', c);
   toastTurno(cp.via === 'excepcion' ? 'Excepción asentada ✓' : 'Firma guardada ✓', '#059669');
   cpPintar();

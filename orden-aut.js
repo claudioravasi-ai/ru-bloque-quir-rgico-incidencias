@@ -536,6 +536,14 @@ function oaAbrir(id) {
 function oaCerrar() { const ov = $('oa-ov'); if (ov) ov.classList.remove('open'); oaId = null; refreshView(); const c = $('cir-overlay'); if (c && c.classList.contains('open') && typeof openCirugia === 'function' && oaUltFicha) openCirugia(oaUltFicha); }
 function oaPintar() {
   const c = oaCir(oaId); if (!c) return;
+  // 3.58.4 · Lo que Admisión está escribiendo (N.º de autorización, correo de la obra social) no se pierde al redibujar.
+  const oaEscrito = {}; let oaFoco = '';
+  ['oa-autn', 'oa-os-mail'].forEach((k) => { const el = document.getElementById(k); if (el) { oaEscrito[k] = el.value; if (document.activeElement === el) oaFoco = k; } });
+  oaPintarDibujar(c);
+  Object.keys(oaEscrito).forEach((k) => { const el = document.getElementById(k); if (el && !el.disabled && oaEscrito[k] && el.value !== oaEscrito[k]) { el.value = oaEscrito[k]; el.dispatchEvent(new Event('input')); } });
+  if (oaFoco) { const el = document.getElementById(oaFoco); if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } } }
+}
+function oaPintarDibujar(c) {
   const o = c.orden, u = usuarioActual(), dueno = oaEsDueno(c), puedeEd = dueno && o && !o.firma;
   const e = oaEstado(c), b = o ? o.b : null;
   const pasa = $('oa-modal');
@@ -1125,8 +1133,16 @@ function oaPaseCampos(c) {
   };
 })();
 
+/* 3.58.4 · Pedido de Claudio (09-12, celular con la cuenta de Admisión): después de «✓ Ya la mandé yo»
+   no podía escribir el N.º de autorización. Al tocar la casilla se abre el teclado, la pantalla se achica
+   (eso es un «resize») y la ventana se volvía a dibujar entera: la casilla se vaciaba y el teclado se
+   cerraba. Ahora solo se redibuja si cambió el ANCHO (girar el teléfono, agrandar la ventana), nunca
+   mientras se escribe en la ventana; y lo escrito se conserva si la ventana se redibuja por otro motivo. */
+let oaRzAncho = document.documentElement.clientWidth;
 window.addEventListener('resize', () => { clearTimeout(window.__oaRz); window.__oaRz = setTimeout(() => {
-  const ov = document.getElementById('oa-ov'); if (ov && ov.classList.contains('open') && oaId) oaPintar();
+  const w = document.documentElement.clientWidth, cambioAncho = w !== oaRzAncho; oaRzAncho = w;
+  const foco = document.activeElement, escribiendo = !!(foco && foco.closest && foco.closest('#oa-modal') && /^(INPUT|TEXTAREA)$/.test(foco.tagName));
+  const ov = document.getElementById('oa-ov'); if (ov && ov.classList.contains('open') && oaId && cambioAncho && !escribiendo) oaPintar();
   const pp = document.getElementById('oa-pp-hoja'); if (pp && pp.innerHTML) { const h = pp.querySelector('.oa-hoja'); if (h) oaMontar(pp, Math.max(260, document.documentElement.clientWidth - 24), h.outerHTML.replace(/ style="transform:[^"]*"/, '')); }
 }, 200); });
 /* ---------- enganches con la app ---------- */
