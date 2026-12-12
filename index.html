@@ -10942,7 +10942,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.58.9';
+const APP_VERSION = '3.58.10';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -20769,8 +20769,12 @@ function renderParte() {
   histPorVista('parte');   // 3.57
   const f = parteFecha;
   const publicado = partePublicado(f) || jefe;
+  // 3.58.10 · La suspendida que se reprogramó (a otro horario o a otro día) no figura en el día viejo.
+  // Si el turno nuevo es del mismo día y todavía espera a Admisión, figura igual, con su estado,
+  // para que el paciente no desaparezca del parte (caso Maidana, lunes 14-12).
+  const reprog = DB.cirugias.filter((c) => c.fecha === f && cxVer(c)).map(turnoReprogramadoA).filter((n) => n && n.fecha === f);
   const lista = DB.cirugias
-    .filter((c) => c.fecha === f && enParte(c) && cxVer(c) && !((turnoReprogramadoA(c) || {}).fecha === f))
+    .filter((c) => c.fecha === f && cxVer(c) && !turnoReprogramadoA(c) && (enParte(c) || reprog.some((n) => n.id === c.id)))
     .sort(ordenPrelacion);
 
   let contenido;
@@ -20898,6 +20902,7 @@ function turnoReprogramadoA(c) {
 }
 function parteCard(c) {
   const rep = turnoReprogramadoA(c);
+  const espera = !enParte(c) && ['pendiente', 'validada'].includes(c.estado);
   return `
     <div class="inc-card" onclick="openCirugia(${c.id})" tabindex="0" role="button" onkeydown="if(event.key==='Enter')this.click()">
       <div class="inc-top">
@@ -20915,6 +20920,7 @@ function parteCard(c) {
         <span>${ICONS.user} ${esc(c.servicio)}</span>
         <span>${ICONS.fileText} ${esc(c.diagnostico)}${c.cie10 ? ' (CIE-10: ' + esc(c.cie10) + ')' : ''}</span>
       </div>
+      ${espera ? `<div class="banner banner-amber" style="margin:12px 0 0;padding:10px 14px"><div><strong>Cambió de horario · falta confirmarla</strong>${c.auth === 'AUTORIZADO' ? 'Tiene la autorización de Admisión: falta la confirmación del parte.' : 'El turno nuevo todavía no tiene la autorización de Admisión y Egresos: con ese OK queda confirmado en el parte.'}</div></div>` : ''}
       ${rep ? `<div class="banner banner-blue" style="margin:12px 0 0;padding:10px 14px"><div><strong>↪ Cambió de horario</strong>Este horario quedó libre: el paciente pasó ${rep.fecha === c.fecha ? 'a las' : 'al ' + esc(fmtFecha(rep.fecha)) + ' a las'} <b>${esc(rep.horaProg || '—')} h</b>${rep.quirofano && rep.quirofano !== c.quirofano ? ' en ' + esc(rep.quirofano) : ''}.</div></div>` : ''}
       ${c.estado === 'suspendida' && c.suspension && !rep ? `<div class="banner banner-red" style="margin:12px 0 0;padding:10px 14px"><div><strong>Suspendida: ${esc(c.suspension.causa)}</strong>${esc(c.suspension.detalle || '')}${franjaLiberada(c) ? `<div style="margin-top:4px">Se suspendió antes de su hora: el horario del ${esc(fmtFecha(c.fecha))} (${esc(c.horaProg || '—')} h) quedó libre para otro paciente.</div>` : ''}</div></div>` : ''}
     </div>`;
@@ -31784,6 +31790,16 @@ async function guardarSlot() {
     c.reprogDe = origRep.id;
     if (rcVeces(origRep)) c.sinCamaPrio = rcVeces(origRep);
     pushHist(c, `Reprogramación ${origRep.estado === 'suspendida' ? 'del turno suspendido' : 'de la cirugía caducada'} del ${fmtFecha(origRep.fecha)} ${origRep.horaProg || ''} h (${origRep.quirofano || ''})${c.sinCamaPrio ? ` — conserva la prioridad SIN CAMA ×${c.sinCamaPrio}` : ''}`);
+    // 3.58.10 · Pedido de Claudio (12-12): Maidana se reprogramó el mismo lunes 14 y desapareció del
+    // parte: el turno nuevo nacía «Pendiente», sin la autorización de Admisión que el viejo ya tenía.
+    // Mismo paciente, misma práctica, mismo día: la autorización sigue valiendo y la endoscopía
+    // vuelve a quedar confirmada en el parte.
+    if (diaDeGrilla(origRep) === diaDeGrilla(c) && origRep.auth === 'AUTORIZADO' && !c.auth
+      && (origRep.practica && origRep.practica.p) === (c.practica && c.practica.p)) {
+      c.auth = 'AUTORIZADO'; c.authAgente = origRep.authAgente || ''; c.authFecha = origRep.authFecha || nowDT();
+      pushHist(c, `Autorización de Admisión y Egresos conservada del turno de las ${origRep.horaProg || '—'} h (mismo día, misma práctica)`);
+      endoConfirmar(c, 'cambio de horario en el mismo día');
+    }
     origRep.reprogramadaEn = c.id;
     pushHist(origRep, `Reprogramada por ${cirujano}: nuevo turno el ${fmtFecha(c.fecha)} ${c.horaProg} h en ${c.quirofano}`);
     upsert('cirugias', origRep);

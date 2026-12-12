@@ -15,7 +15,7 @@ Formato de los bloques:
 En los textos, **así** va en negrita.
 """
 
-VERSION = '3.58.9'
+VERSION = '3.58.10'
 FECHA = 'Diciembre de 2026'
 
 PORTADA = {
@@ -607,6 +607,12 @@ BLOQUES = [
 
 # ─────────────────────────────────────────────────────────────── 14
 ('h1', '14. Novedades de las versiones 3.12 a 3.58'),
+('h2', 'Versión 3.58.10 — El parte muestra al paciente donde quedó después de reprogramarlo'),
+('ul', [
+    '**La reprogramada sale del día viejo.** Un turno suspendido y reprogramado ya no figura en el parte de su día original, ni siquiera como «Reprogramada»: figura solo en el día y la hora nuevos (caso Velasquez: suspendida el lunes 14 y reprogramada para el 22).',
+    '**El paciente que cambió de horario no desaparece.** Si el turno nuevo es del mismo día y todavía espera la autorización de Admisión, igual figura en el parte con su estado y el aviso «Cambió de horario · falta confirmarla» (caso Maidana: pasó de las 14:00 a las 13:00 del lunes 14).',
+    '**La autorización viaja con el paciente en el mismo día.** Al reprogramar un turno ya autorizado para otro horario del mismo día y con la misma práctica, el turno nuevo conserva la autorización de Admisión y Egresos, y la endoscopía queda confirmada sin volver a pedirla. Si cambia el día o la práctica, se pide de nuevo como siempre. Para correr solo la hora, lo más simple es «Cambiar la hora», que no suspende nada.',
+]),
 ('h2', 'Versión 3.58.9 — Cambiar la hora de un turno y el parte sin suspendidas que solo cambiaron de horario'),
 ('ul', [
     '**«Cambiar la hora».** Es una opción nueva, junto a «Pasarlo a otro día», «Suspender con causa» y «Eliminar». Se abre con el botón «Cambiar hora, otro día o suspender» de la ficha del turno. Muestra los horarios libres del mismo día en la misma sala: se toca uno y se confirma. El turno no cambia: sigue confirmado, con su autorización, su consentimiento, su pase y su cama, y queda anotado en el historial. Sirve también con la lista del día ya cerrada. Lo pueden usar el médico del turno y su Jefatura (en Endoscopía, el Jefe/a de Endoscopía), siempre antes de empezar.',
