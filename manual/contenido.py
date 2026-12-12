@@ -15,7 +15,7 @@ Formato de los bloques:
 En los textos, **así** va en negrita.
 """
 
-VERSION = '3.58.7'
+VERSION = '3.58.8'
 FECHA = 'Diciembre de 2026'
 
 PORTADA = {
@@ -607,6 +607,12 @@ BLOQUES = [
 
 # ─────────────────────────────────────────────────────────────── 14
 ('h1', '14. Novedades de las versiones 3.12 a 3.58'),
+('h2', 'Versión 3.58.8 — Las endoscopías son solo de la Jefatura de Endoscopía, que puede eliminar las mal anotadas'),
+('ul', [
+    '**Nada de Endoscopía le llega a la Jefatura de Quirófanos.** Una endoscopía anotada por error en un quirófano (por ejemplo, una gastroscopía en el Quirófano 1) ya no le aparece a la Jefatura de Quirófanos, ni como «Resolver turno» ni en los avisos, la lista de programación o los indicadores. La app la reconoce por la práctica del nomenclador (sección Endoscopías abdominales) o, si está escrita a mano, por el nombre del estudio (VEDA, gastroscopía, colonoscopía, VCC, CPRE…). Esa endoscopía le llega al Jefe/a de Endoscopía y al médico que la anotó.',
+    '**«Eliminar · mal anotada o duplicada».** El Jefe/a de Endoscopía puede eliminar una endoscopía cargada por error o duplicada, sea programada o de urgencia, de hoy o de días pasados, y esté en la Sala de Endoscopía o en un quirófano. El botón está en la ficha del turno y en la ventana que se abre al tocarlo en la grilla. Se confirma con su propia contraseña y manteniendo apretado «Sí, eliminar». La franja y la cama quedan libres.',
+    '**Lo que ya empezó no se borra.** Una endoscopía en curso, realizada o finalizada no se elimina: se corrige con enmienda, como siempre.',
+]),
 ('h2', 'Versión 3.58.7 — El buscador del nomenclador entiende los nombres de uso diario de las endoscopías'),
 ('ul', [
     '**El nomenclador está completo.** Se comparó renglón por renglón con el Nomenclador Modulado 2025 del HRU: las **1329 prácticas** están cargadas, con su capítulo, su sección y su módulo, y ninguna tiene un módulo distinto.',

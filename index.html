@@ -10940,7 +10940,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.58.7';
+const APP_VERSION = '3.58.8';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -13214,9 +13214,9 @@ function creadaEn(c) {
    se registrara el dato— quedan solo en manos de la Jefatura, que puede
    averiguar de quién son. */
 function remMia(c) {
-  if (jefe) return !esEndo(c);
+  if (jefe) return !endoDominio(c);
   const u = usuarioActual();
-  if (esEndo(c) && esJefeEndo(u)) return true;
+  if (endoDominio(c) && esJefeEndo(u)) return true;
   return !!(u && c.cirujanoEmail && c.cirujanoEmail === u.email);
 }
 
@@ -21361,6 +21361,8 @@ function accionesCirugia(c, rol, enFicha) {
      más chico, Iniciar LVQ (apagado y con el motivo hasta el día del turno); después
      «Pasar a otro día o suspender»; y al final, discretos, Resuelta por urgencia y el pase. */
   const men = [];
+  // 3.58.8 · El/la Jefe/a de Endoscopía elimina lo mal anotado o duplicado (también lo vencido).
+  if (puedeEliminarJefeEndo(c) && !esDueno) men.push(`<button class="btn btn-sm acc-men" onclick="event.stopPropagation();eliminarTurnoPropio(${esc(JSON.stringify(c.id))})">${ICONS.trash} Eliminar · mal anotada o duplicada</button>`);
   { const b = pasarAEndoBoton(c); if (b) a.push(b); else if (enFicha && esJefeEndo(u) && pareceEndo(c) && pasarAEndoMotivo(c)) a.push(`<p class="form-note" style="flex-basis:100%;margin:4px 0">↪ <b>Pasar a Endoscopía:</b> ${esc(pasarAEndoMotivo(c))}</p>`); }
   // 3.58.5 · La urgencia no espera a nadie: la Pantalla de sala también está antes de que Admisión la acepte.
   if ((['confirmada', 'en_curso'].includes(c.estado) || puedeIniciarSinJefatura(c)) && (jefe || esDueno) && !vencido && lvqHabilitada(c)) {
@@ -24098,7 +24100,7 @@ function cerrarTurnosVencidosAhora(u) {
   DB.cirugias.filter(sinResolver).forEach((c) => {
     if (!sinResolver(c)) return;   // otro paso ya lo resolvió
     // 3.35 · La Jefatura no cierra Endoscopía; la cierra su Jefe/a o el dueño del turno.
-    if (jefe ? esEndo(c) : !(u && (c.cirujanoEmail === u.email || (esEndo(c) && esJefeEndo(u))))) return;
+    if (jefe ? endoDominio(c) : !(u && (c.cirujanoEmail === u.email || (endoDominio(c) && esJefeEndo(u))))) return;
     if (cierreAdminFecha(c) > hoy) return;
     if (c.estado === 'confirmada') {
       c.estado = 'suspendida';
@@ -30047,14 +30049,28 @@ function turnoNombre(c, may) { const n = esEndo(c) ? 'endoscopía' : c && c.sala
 /* 3.35 · La Endoscopía Digestiva ya no es de Quirófanos centrales. La gestiona el
    Jefe/a de Endoscopía (un médico designado por la Jefatura en Portales; queda en
    agendaEndo/jefe), y la Jefatura de Quirófanos no ve nada de Endoscopía. */
+/* 3.58.8 · Pedido de Claudio (12-12): «a la Jefatura de Quirófanos le sale RESOLVER TURNO de una
+   gastroscopía de hace 3 días de Eiriz; no debe salir nada de endoscopía a la Jefatura de Quirófanos».
+   La gastroscopía estaba anotada en un quirófano y la app la trataba como cirugía. Ahora es de
+   Endoscopía todo lo que está en su sala Y lo que, anotado en un quirófano, es una endoscopía:
+   práctica de la sección «Endoscopias abdominales» del nomenclador o, escrita a mano, un estudio
+   endoscópico inconfundible (VEDA, gastroscopía, colonoscopía, VCC, CPRE…). */
+function endoDominio(c) {
+  if (!c) return false;
+  if (esEndo(c)) return true;
+  if ((sala(c.sala) || {}).tipo !== 'qx') return false;
+  const pr = c.practica && typeof c.practica === 'object' ? c.practica : null;
+  if (pr && pr.s) return pr.s === 'Endoscopias abdominales';
+  return /\bveda\b|gastroscop|gastrovideoscop|videogastro|gastroduodenoscop|esofagogastroduodenoscop|esofagovideoscop|colonoscop|\bvcc\b|\bcpre\b|colangiopancreat|rectosigmoidoscop/.test(sinTildes(c.procedimiento || ''));
+}
 function jefeEndoDoc() { return (DB.agendaEndo || []).find((x) => x.id === 'jefe') || null; }
 function esJefeEndo(u) { const d = jefeEndoDoc(); return !!(u && d && d.email && !esEquipoSala(u) && String(u.email).toLowerCase() === String(d.email).toLowerCase()); }
 /* ¿Quién hace de «Jefatura» con este turno? Para Endoscopía, el Jefe/a de Endoscopía. */
-function jefeDe(c) { return esEndo(c) ? esJefeEndo(usuarioActual()) : jefe; }
+function jefeDe(c) { return endoDominio(c) ? esJefeEndo(usuarioActual()) : jefe; }
 function jefeGlobal() { return jefe; }
 const JEFATURA_ENDO = 'Jefatura de Endoscopía';
 /* Lo que ve la sesión de Jefatura de Quirófanos: todo menos Endoscopía. */
-function cxVer(c) { return !(jefe && esEndo(c)); }
+function cxVer(c) { return !(jefe && endoDominio(c)); }
 /* Admisión autorizó una endoscopía todavía sin confirmar: con eso queda CONFIRMADA. */
 function endoConfirmar(c, agente) {
   if (!sinJefatura(c) || c.auth !== 'AUTORIZADO' || !['pendiente', 'validada'].includes(c.estado) || rcActivo(c)) return false;
@@ -30148,7 +30164,7 @@ function puedePasarAEndo(c) {
 /* 3.58.6 · Por qué NO se puede pasar (para decirlo en pantalla en vez de esconder el botón). */
 function pasarAEndoMotivo(c) {
   if (!c || c.sala === 'END' || (sala(c.sala) || {}).tipo !== 'qx') return '';
-  if (!c.urgencia) return 'No está anotada como urgencia: es un turno programado. Pídale al médico que la anotó que la elimine y la vuelva a anotar en Endoscopía.';
+  if (!c.urgencia) return esJefeEndo(usuarioActual()) ? 'Es un turno programado (no de urgencia): elimínelo con «Eliminar · mal anotada o duplicada» y vuelva a anotarlo en Endoscopía.' : 'No está anotada como urgencia: es un turno programado. Pídale al médico que la anotó o al Jefe/a de Endoscopía que la elimine y la vuelva a anotar en Endoscopía.';
   if (['en_curso', 'realizada', 'finalizada'].includes(c.estado) || lvqCompleta(c, 'entrada')) return 'Ya empezó o ya se hizo: no se cambia de sala. Se corrige con una enmienda en la ficha.';
   if (!['pendiente', 'validada', 'confirmada'].includes(c.estado)) return 'El turno ya no está en el circuito (' + estLabel(c) + ').';
   return '';
@@ -30851,6 +30867,7 @@ function openSlot(d, sid, fid) {
   // gestiona los turnos de otros desde la ficha y su pantalla «Jefatura de Endoscopía».
   const jefe = sid === 'END' ? false : jefeGlobal();
   const c = turnoEn(d, sid, fid);
+  if (c && !cxVer(c)) { avisar('Endoscopía Digestiva\n\nEste turno es una endoscopía (anotada en ' + (c.quirofano || sid) + '): la gestiona la Jefatura de Endoscopía, no la Jefatura de Quirófanos.'); return; }
   const u = usuarioActual();
   const nuevo = !c;
   // Excepción habilitada por la Jefatura para esta franja: es la única llave
@@ -31062,6 +31079,7 @@ function openSlot(d, sid, fid) {
       ${c && rcActivo(c) && puedeEditar ? '<p class="tm-ayuda rc-nota-guardar">«Guardar cambios» solo guarda los datos del turno que haya corregido arriba (paciente, cirugía, duración, equipos…). <b>No</b> es el OK a la nueva fecha: ese es el botón 🛏 de «Lo que sigue».</p>' : ''}
       ${puedeEditar ? `<button class="btn btn-blue tm-pie-main" onclick="${nuevo ? 'tmwProgramar()' : 'guardarSlot()'}">${ICONS.check.replace('14', '16')} ${nuevo ? 'Programar turno' : 'Guardar cambios'}</button>` : ''}
       ${c && puedeOtroEstudio(c) ? `<button class="btn btn-outline tm-pie-otro" onclick="otroEstudio(${c.id})">➕ Otro estudio del mismo paciente</button>` : ''}
+      ${c && puedeEliminarJefeEndo(c) && !(u && c.cirujanoEmail === u.email) ? `<button class="btn btn-outline tm-pie-red" onclick="closeSlot();eliminarTurnoPropio(${esc(JSON.stringify(c.id))})">${ICONS.trash} Eliminar · mal anotada o duplicada</button>` : ''}
       ${c && pasarAEndoBoton(c) ? `<button class="btn btn-blue" onclick="closeSlot();pasarAEndo(${esc(JSON.stringify(c.id))})">↪ Pasar a Endoscopía</button>` : ''}
       ${c && !pasarAEndoBoton(c) && esJefeEndo(usuarioActual()) && pasarAEndoMotivo(c) ? `<p class="form-note" style="flex-basis:100%;margin:4px 0 0">↪ <b>Pasar a Endoscopía:</b> ${esc(pasarAEndoMotivo(c))}</p>` : ''}
       ${c && !sinResolver(c) && EST_ELIMINABLE.includes(c.estado) && (jefe || (u && c.cirujanoEmail === u.email)) ? (jefe ? `<button class="btn btn-outline tm-pie-red" onclick="cancelarSlot(${c.id})">${ICONS.trash} Cancelar turno</button>` : `<button class="btn btn-outline" onclick="cancelarSlot(${c.id})">${ICONS.calendar} Pasar a otro día o suspender</button>`) : ''}
@@ -31938,6 +31956,12 @@ function closeTurnoOk() { $('cxok-overlay').classList.remove('open'); }
 const EST_ELIMINABLE = ['borrador', 'pendiente', 'validada', 'confirmada'];
 function esDuenoTurno(c) { const u = usuarioActual(); return !!(c && u && !jefe && c.cirujanoEmail === u.email); }
 function puedeEliminarPropio(c) { return esDuenoTurno(c) && EST_ELIMINABLE.includes(c.estado) && !sinResolver(c); }
+/* 3.58.8 · Pedido de Claudio (12-12): el/la Jefe/a de Endoscopía elimina las endoscopías mal anotadas o
+   duplicadas por error de inscripción —programadas o de urgencia, de hoy o de días pasados—, mientras
+   no se hayan empezado. Lo hecho (en curso, realizada, finalizada) no se borra: se corrige con enmienda. */
+function puedeEliminarJefeEndo(c) {
+  return !!c && endoDominio(c) && esJefeEndo(usuarioActual()) && EST_ELIMINABLE.includes(c.estado) && !lvqCompleta(c, 'entrada');
+}
 function eliminarBloqueo(c) {
   if (c.estado === 'confirmada' && !c.urgencia && c.fecha && cierreSuperado(c.fecha))
     return `El turno ya está CONFIRMADO en el parte del ${fmtFecha(c.fecha)}, que cerró a las ${BLOQUE.cierreSolicitudes} h ${textoDiaCierre(c.fecha)}: tiene equipo, sala${camaDe(c) ? ' y cama' : ''} asignados.\n\nYa no se elimina: se SUSPENDE con su causa. Pídaselo a la Jefatura de Quirófanos (solapa «Reclamos» o por teléfono).`;
@@ -31955,7 +31979,7 @@ function turnoOpciones(c) {
   return {
     mover: prop && !bloq ? '' : prop ? cerro : noProp,
     susp: estSusp && jf ? '' : !estSusp ? (c.estado === 'borrador' ? 'Un borrador todavía no está en la lista: no hay nada que suspender.' : 'Este turno ya no está en el circuito.') : `La suspende la ${jefNom}: pídasela por «Reclamos» o por teléfono.`,
-    borrar: prop && !bloq ? '' : prop ? cerro : noProp,
+    borrar: puedeEliminarJefeEndo(c) ? '' : prop && !bloq ? '' : prop ? cerro : noProp,
   };
 }
 function turnoQueHacer(id) {
@@ -32030,12 +32054,14 @@ async function turnoMoverA(d, sid, fid) {
 function eliminarTurnoPropio(id) {
   const c = DB.cirugias.find((x) => String(x.id) === String(id));
   if (!c) return;
-  if (!jefe && !puedeEliminarPropio(c)) { alert('Solo el cirujano que creó el turno puede eliminarlo, y solo mientras no haya empezado.'); return; }
-  const bloq = eliminarBloqueo(c);
+  const porJefeEndo = puedeEliminarJefeEndo(c) && !esDuenoTurno(c);
+  if (!jefe && !puedeEliminarPropio(c) && !puedeEliminarJefeEndo(c)) { alert('Solo el cirujano que creó el turno puede eliminarlo, y solo mientras no haya empezado.'); return; }
+  const bloq = puedeEliminarJefeEndo(c) ? '' : eliminarBloqueo(c);
   if (bloq) { alert(bloq); return; }
-  const que = esEndo(c) ? 'la endoscopía' : esParto(c) ? 'el parto' : c.sala === 'QOBS' ? 'la cesárea' : 'la cirugía';
+  const que = endoDominio(c) ? 'la endoscopía' : esParto(c) ? 'el parto' : c.sala === 'QOBS' ? 'la cesárea' : 'la cirugía';
   confirmarCancelacion('Eliminar el turno', `Se elimina ${que} de ${c.paciente?.nombre || 's/d'} (${fmtFecha(c.fecha)} ${c.horaProg || ''} h) y la franja queda libre.`, async () => {
     if (!await preguntar(`${c.procedimiento || ''} — ${c.paciente?.nombre || 's/d'}\n${fmtDiaLargo(c.fecha)} · ${c.horaProg || '—'} h · ${c.quirofano || ''}\n\n`
+      + (porJefeEndo ? `· La anotó ${c.cirujano || 'otro médico'}${c.urgencia ? ' (urgencia)' : ''}: la elimina usted como Jefe/a de Endoscopía, por error de carga o turno duplicado.\n` : '')
       + '· La franja vuelve a quedar libre en la grilla.\n'
       + (c.pase && c.pase.token && !c.pase.caducado ? '· El pase del paciente (QR) deja de funcionar: avísele usted que el turno se canceló.\n' : '')
       + (camaDe(c) ? '· La cama asignada vuelve a quedar libre en el mapa.\n' : '')
