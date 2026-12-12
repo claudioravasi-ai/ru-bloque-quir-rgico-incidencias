@@ -15,7 +15,7 @@ Formato de los bloques:
 En los textos, **así** va en negrita.
 """
 
-VERSION = '3.58.8'
+VERSION = '3.58.9'
 FECHA = 'Diciembre de 2026'
 
 PORTADA = {
@@ -607,6 +607,11 @@ BLOQUES = [
 
 # ─────────────────────────────────────────────────────────────── 14
 ('h1', '14. Novedades de las versiones 3.12 a 3.58'),
+('h2', 'Versión 3.58.9 — Cambiar la hora de un turno y el parte sin suspendidas que solo cambiaron de horario'),
+('ul', [
+    '**«Cambiar la hora».** Es una opción nueva, junto a «Pasarlo a otro día», «Suspender con causa» y «Eliminar». Se abre con el botón «Cambiar hora, otro día o suspender» de la ficha del turno. Muestra los horarios libres del mismo día en la misma sala: se toca uno y se confirma. El turno no cambia: sigue confirmado, con su autorización, su consentimiento, su pase y su cama, y queda anotado en el historial. Sirve también con la lista del día ya cerrada. Lo pueden usar el médico del turno y su Jefatura (en Endoscopía, el Jefe/a de Endoscopía), siempre antes de empezar.',
+    '**El parte ya no muestra como suspendido un turno que solo cambió de horario.** Antes, para cambiar la hora con la lista cerrada había que suspender (causa «Reprogramada») y volver a anotar, y el parte mostraba el turno viejo en rojo como «Suspendida», aunque Programación Diaria estaba bien. Ahora, si el paciente pasó a otro horario del mismo día, el parte muestra solo el turno nuevo. Si pasó a otro día, el turno viejo dice «↪ Reprogramada» y a qué día y hora pasó.',
+]),
 ('h2', 'Versión 3.58.8 — Las endoscopías son solo de la Jefatura de Endoscopía, que puede eliminar las mal anotadas'),
 ('ul', [
     '**Nada de Endoscopía le llega a la Jefatura de Quirófanos.** Una endoscopía anotada por error en un quirófano (por ejemplo, una gastroscopía en el Quirófano 1) ya no le aparece a la Jefatura de Quirófanos, ni como «Resolver turno» ni en los avisos, la lista de programación o los indicadores. La app la reconoce por la práctica del nomenclador (sección Endoscopías abdominales) o, si está escrita a mano, por el nombre del estudio (VEDA, gastroscopía, colonoscopía, VCC, CPRE…). Esa endoscopía le llega al Jefe/a de Endoscopía y al médico que la anotó.',

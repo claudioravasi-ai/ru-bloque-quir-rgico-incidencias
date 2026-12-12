@@ -5545,6 +5545,8 @@
   .tq-op.mover { border-color: #93c5fd; } .tq-op.mover b { color: #1d4ed8; }
   .tq-op.borrar { border-color: #fca5a5; } .tq-op.borrar b { color: #b91c1c; }
   .tq-op.susp { border-color: #fcd34d; } .tq-op.susp b { color: #b45309; }
+  .tq-op.hora { border-color: #67e8f9; } .tq-op.hora b { color: #0e7490; }
+  .tq-horas { display: flex; flex-wrap: wrap; gap: 8px; } .tq-horas .btn { min-width: 84px; justify-content: center; font-size: 1rem; }
   .tq-op.apagada { cursor: not-allowed; border-style: dashed; border-color: var(--line); background: transparent; }
   .tq-op.apagada:hover { transform: none; box-shadow: none; }
   .tq-op.apagada i { filter: grayscale(1); opacity: .5; } .tq-op.apagada b { color: var(--muted); }
@@ -10940,7 +10942,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.58.8';
+const APP_VERSION = '3.58.9';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -20768,7 +20770,7 @@ function renderParte() {
   const f = parteFecha;
   const publicado = partePublicado(f) || jefe;
   const lista = DB.cirugias
-    .filter((c) => c.fecha === f && enParte(c) && cxVer(c))
+    .filter((c) => c.fecha === f && enParte(c) && cxVer(c) && !((turnoReprogramadoA(c) || {}).fecha === f))
     .sort(ordenPrelacion);
 
   let contenido;
@@ -20884,11 +20886,22 @@ function parteEndoCerrar() {
   const ov = $('pprel-ov'); if (ov) ov.remove();
 }
 
+/* 3.58.9 · Turno suspendido para volver a anotarlo en otro horario («Reprogramar» o causa «Reprogramada»):
+   el paciente sigue en el parte con su turno nuevo. Devuelve ese turno nuevo, si lo hay. */
+function turnoReprogramadoA(c) {
+  if (!c || c.estado !== 'suspendida') return null;
+  const vivo = (x) => x && x.id !== c.id && x.sala && !['suspendida', 'caducada', 'anticipada'].includes(x.estado);
+  if (c.reprogramadaEn) { const n = DB.cirugias.find((x) => String(x.id) === String(c.reprogramadaEn)); if (vivo(n)) return n; }
+  const dni = ciDni(c.paciente && c.paciente.dni);
+  if (!dni || !(c.suspension && c.suspension.causa === 'Reprogramada')) return null;
+  return DB.cirugias.find((x) => vivo(x) && ciDni(x.paciente && x.paciente.dni) === dni && (x.fecha || '') >= (c.fecha || '')) || null;
+}
 function parteCard(c) {
+  const rep = turnoReprogramadoA(c);
   return `
     <div class="inc-card" onclick="openCirugia(${c.id})" tabindex="0" role="button" onkeydown="if(event.key==='Enter')this.click()">
       <div class="inc-top">
-        ${estChip(c)}
+        ${rep ? '<span class="chip" style="background:#e0f2fe;color:#0369a1;border-color:#bae6fd">↪ Reprogramada</span>' : estChip(c)}
         ${prioChip(c)}
         <span class="chip">${ICONS.clockSm} ${c.horaProg || '—'} h · ${c.duracionMin || '?'} min</span>
         ${c.recursos?.arcoC ? '<span class="chip">Arco en C</span>' : ''}
@@ -20902,7 +20915,8 @@ function parteCard(c) {
         <span>${ICONS.user} ${esc(c.servicio)}</span>
         <span>${ICONS.fileText} ${esc(c.diagnostico)}${c.cie10 ? ' (CIE-10: ' + esc(c.cie10) + ')' : ''}</span>
       </div>
-      ${c.estado === 'suspendida' && c.suspension ? `<div class="banner banner-red" style="margin:12px 0 0;padding:10px 14px"><div><strong>Suspendida: ${esc(c.suspension.causa)}</strong>${esc(c.suspension.detalle || '')}${franjaLiberada(c) ? `<div style="margin-top:4px">Se suspendió antes de su hora: el horario del ${esc(fmtFecha(c.fecha))} (${esc(c.horaProg || '—')} h) quedó libre para otro paciente.</div>` : ''}</div></div>` : ''}
+      ${rep ? `<div class="banner banner-blue" style="margin:12px 0 0;padding:10px 14px"><div><strong>↪ Cambió de horario</strong>Este horario quedó libre: el paciente pasó ${rep.fecha === c.fecha ? 'a las' : 'al ' + esc(fmtFecha(rep.fecha)) + ' a las'} <b>${esc(rep.horaProg || '—')} h</b>${rep.quirofano && rep.quirofano !== c.quirofano ? ' en ' + esc(rep.quirofano) : ''}.</div></div>` : ''}
+      ${c.estado === 'suspendida' && c.suspension && !rep ? `<div class="banner banner-red" style="margin:12px 0 0;padding:10px 14px"><div><strong>Suspendida: ${esc(c.suspension.causa)}</strong>${esc(c.suspension.detalle || '')}${franjaLiberada(c) ? `<div style="margin-top:4px">Se suspendió antes de su hora: el horario del ${esc(fmtFecha(c.fecha))} (${esc(c.horaProg || '—')} h) quedó libre para otro paciente.</div>` : ''}</div></div>` : ''}
     </div>`;
 }
 
@@ -21383,7 +21397,7 @@ function accionesCirugia(c, rol, enFicha) {
     const pSusp = ['pendiente', 'validada', 'confirmada', 'en_curso'].includes(c.estado) && jefe && !vencido;
     const pProp = puedeEliminarPropio(c) && c.estado !== 'borrador';
     if (c.estado === 'en_curso' && pSusp) a.push(`<button class="btn btn-sm btn-outline acc-ter" onclick="openSuspender(${c.id})">${ICONS.x} Suspender</button>`);
-    else if (pSusp || pProp) a.push(`<button class="btn btn-sm btn-outline acc-ter" onclick="turnoQueHacer(${c.id})">${ICONS.calendar} Pasar a otro día o suspender</button>`);
+    else if (pSusp || pProp || puedeCambiarHora(c)) a.push(`<button class="btn btn-sm btn-outline acc-ter" onclick="turnoQueHacer(${c.id})">${ICONS.calendar} Cambiar hora, otro día o suspender</button>`);
   }
   // El paciente pudo operarse de urgencia antes de su fecha: el turno se cierra
   // por anticipación —no por suspensión— y la franja queda libre.
@@ -31976,17 +31990,63 @@ function turnoOpciones(c) {
   const cerro = `La lista del ${fmtFecha(c.fecha)} ya cerró y el turno está en el parte: queda suspenderlo con causa.`;
   const noProp = !dueno ? 'Lo hace el médico que creó el turno.' : sinResolver(c) ? 'El día del turno ya pasó: use «Resolver turno».' : 'El turno ya empezó o se cerró.';
   const estSusp = ['pendiente', 'validada', 'confirmada', 'en_curso'].includes(c.estado) && !sinResolver(c);
+  const horaOk = puedeCambiarHora(c);
   return {
+    hora: horaOk ? '' : !(dueno || jf) ? 'Lo hace el médico que creó el turno o la Jefatura.' : 'Solo antes de empezar y mientras el día no haya pasado.',
     mover: prop && !bloq ? '' : prop ? cerro : noProp,
     susp: estSusp && jf ? '' : !estSusp ? (c.estado === 'borrador' ? 'Un borrador todavía no está en la lista: no hay nada que suspender.' : 'Este turno ya no está en el circuito.') : `La suspende la ${jefNom}: pídasela por «Reclamos» o por teléfono.`,
     borrar: puedeEliminarJefeEndo(c) ? '' : prop && !bloq ? '' : prop ? cerro : noProp,
   };
 }
+/* 3.58.9 · Pedido de Claudio (12-12): «quiero poder CAMBIAR HORA del turno, aparte de eliminar,
+   pasar a otro día o suspender». Con la lista ya cerrada la única salida era suspender y volver a
+   anotar, y el turno viejo quedaba «Suspendido» en el parte (caso Maidana, 14-12). Cambiar la hora
+   muda el MISMO turno a otra franja libre del mismo día y la misma sala: conserva el estado
+   (confirmado sigue confirmado), la autorización, el consentimiento, el pase y la cama. */
+function puedeCambiarHora(c) {
+  if (!c || !c.sala || !['pendiente', 'validada', 'confirmada'].includes(c.estado) || sinResolver(c)) return false;
+  if (lvqCompleta(c, 'entrada') || diaDeGrilla(c) < hoyISO()) return false;
+  return !!(esDuenoTurno(c) || jefeDe(c));
+}
+function franjasParaCambiarHora(c) {
+  const d = diaDeGrilla(c), s = sala(c.sala), ahora = Date.now();
+  return ((s && s.franjas) || []).filter((f) => f.id !== c.franja && !turnoEn(d, c.sala, f.id) && inicioDeFranja(d, f).getTime() > ahora);
+}
+function turnoCambiarHora(id) {
+  const c = DB.cirugias.find((x) => String(x.id) === String(id));
+  if (!c) return;
+  if (!puedeCambiarHora(c)) { alert('No se puede cambiar la hora: el turno ya empezó, ya pasó o no es suyo.'); return; }
+  const libres = franjasParaCambiarHora(c);
+  const J = esc(JSON.stringify(c.id));
+  rcModal().innerHTML = `<button class="modal-close" onclick="rcCerrar()" aria-label="Cerrar">✕</button>
+    <header class="rc-hero" style="--c:#0e7490"><span class="rc-kick">Cambiar hora</span><h2>¿A qué hora pasa?</h2>
+      <p>${esc(c.procedimiento || '')} · ${esc(c.paciente?.nombre || 's/d')}<br>${esc(fmtDiaLargo(c.fecha))} · ahora a las <b>${esc(c.horaProg || '—')} h</b> · ${esc(c.quirofano || '')}</p></header>
+    ${libres.length ? `<p style="margin:12px 0 6px;color:var(--muted);font-size:.9rem">Horarios libres del mismo día en ${esc(c.quirofano || 'la sala')}. El turno sigue igual (${esc((ESTC[c.estado] || {}).label || c.estado)}), solo cambia la hora.</p>
+      <div class="tq-horas">${libres.map((f) => `<button type="button" class="btn btn-outline" onclick="turnoCambiarHoraA(${J}, ${esc(JSON.stringify(f.id))})">${esc(f.t)} h</button>`).join('')}</div>`
+      : `<p style="margin:14px 0">No queda ningún horario libre ese día en ${esc(c.quirofano || 'la sala')}. Puede pasarlo a otro día o suspenderlo.</p>`}
+    <button class="btn btn-outline" style="width:100%;justify-content:center;margin-top:12px" onclick="rcCerrar()">Volver sin cambiar nada</button>`;
+  $('rc-overlay').classList.add('open');
+}
+async function turnoCambiarHoraA(id, fid) {
+  const c = DB.cirugias.find((x) => String(x.id) === String(id));
+  if (!c || !puedeCambiarHora(c)) { rcCerrar(); return; }
+  const d = diaDeGrilla(c), s = sala(c.sala), f = franjaDe(c.sala, fid);
+  if (!f || turnoEn(d, c.sala, fid)) { alert('Ese horario se acaba de ocupar. Elija otro.'); turnoCambiarHora(id); return; }
+  rcCerrar();
+  if (!await preguntar(`${c.procedimiento || ''} — ${c.paciente?.nombre || 's/d'}\n${fmtDiaLargo(c.fecha)} · ${c.quirofano || ''}\n\nDe las ${c.horaProg || '—'} h  →  a las ${f.t} h\n\nEl turno no cambia: sigue ${(ESTC[c.estado] || {}).label || c.estado}, con su autorización, consentimiento y pase.${c.pase && c.pase.token ? ' Avísele al paciente la hora nueva.' : ''}`,
+    { titulo: '¿Cambiar la hora?', si: 'Sí, cambiar', no: 'No' })) return;
+  const antes = c.horaProg;
+  rcPonerEn(c, { s, f, d });
+  pushHist(c, `Cambio de hora por ${(usuarioActual() || {}).nombre || JEFATURA}: de las ${antes || '—'} h a las ${f.t} h (mismo día y sala)`);
+  upsert('cirugias', c);
+  toastTurno(`Hora cambiada: ${antes || '—'} h → ${f.t} h`, '#0e7490');
+  refreshView();
+}
 function turnoQueHacer(id) {
   const c = DB.cirugias.find((x) => String(x.id) === String(id));
   if (!c) return;
   const op = turnoOpciones(c);
-  if (!esDuenoTurno(c) && !jefeDe(c)) { alert('Solo el médico que creó el turno o la Jefatura pueden pasarlo a otro día, suspenderlo o eliminarlo.'); return; }
+  if (!esDuenoTurno(c) && !jefeDe(c)) { alert('Solo el médico que creó el turno o la Jefatura pueden cambiarle la hora, pasarlo a otro día, suspenderlo o eliminarlo.'); return; }
   if ($('slot-overlay') && $('slot-overlay').classList.contains('open')) closeSlot();
   if ($('cir-overlay') && $('cir-overlay').classList.contains('open')) closeCirugia();
   const que = esEndo(c) ? 'la endoscopía' : esParto(c) ? 'el parto' : c.sala === 'QOBS' ? 'la cesárea' : 'la cirugía';
@@ -31999,6 +32059,7 @@ function turnoQueHacer(id) {
     <header class="rc-hero" style="--c:#475569"><span class="rc-kick">Su turno</span><h2>¿Qué hacemos con ${que}?</h2>
       <p>${esc(c.procedimiento || '')} · ${esc(c.paciente?.nombre || 's/d')}<br>${esc(fmtDiaLargo(c.fecha))} · ${esc(c.horaProg || '—')} h · ${esc(c.quirofano || '')}</p></header>
     <div class="tq-ops">
+      ${boton('hora', '🕑', 'Cambiar la hora', `Mismo día y misma sala, otro horario libre. ${esc(est.replace('el ', 'El '))} sigue igual: no se suspende ni se vuelve a anotar.`, `turnoCambiarHora(${J})`)}
       ${boton('mover', '📅', 'Pasarlo a otro día', `Elige la franja nueva. Se conservan el paciente${c.pase ? ', el pase del paciente (le muestra la fecha nueva)' : ''} y los requisitos. ${ordenSeRefirma(c) ? 'La orden de autorización sale de nuevo, firmada, con la fecha nueva. ' : ''}${consentimientoDeTurno(c) ? `El consentimiento toma la fecha nueva${c.ciPaciente ? ': el paciente lo vuelve a aceptar y la versión anterior queda en «No concretados»' : ''}. ` : ''}Admisión${sinJefatura(c) ? '' : ' y la Jefatura'} lo vuelve${sinJefatura(c) ? '' : 'n'} a autorizar para esa fecha.`, `turnoMoverIniciar(${J})`)}
       ${boton('susp', '⏸', `Suspender ${est} con causa`, `No se hace y queda anotado por qué: el paciente no puede venir, el médico no está disponible… Queda como «Suspendido» en Mis solicitudes con todos los datos del paciente: el médico lo vuelve a programar con «Reprogramar».`, `openSuspender(${J})`)}
       ${boton('borrar', '🗑', `Eliminar ${est}`, `Se borra con todos los datos del paciente, como si nunca se hubiera anotado. Es solo para un error de carga. Si lo va a volver a programar, no lo elimine: suspéndalo o páselo a otro día. No se puede deshacer.`, `eliminarTurnoPropio(${J})`)}
