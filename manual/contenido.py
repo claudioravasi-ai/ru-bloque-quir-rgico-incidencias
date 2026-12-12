@@ -15,7 +15,7 @@ Formato de los bloques:
 En los textos, **así** va en negrita.
 """
 
-VERSION = '3.58.5'
+VERSION = '3.58.7'
 FECHA = 'Diciembre de 2026'
 
 PORTADA = {
@@ -607,6 +607,18 @@ BLOQUES = [
 
 # ─────────────────────────────────────────────────────────────── 14
 ('h1', '14. Novedades de las versiones 3.12 a 3.58'),
+('h2', 'Versión 3.58.7 — El buscador del nomenclador entiende los nombres de uso diario de las endoscopías'),
+('ul', [
+    '**El nomenclador está completo.** Se comparó renglón por renglón con el Nomenclador Modulado 2025 del HRU: las **1329 prácticas** están cargadas, con su capítulo, su sección y su módulo, y ninguna tiene un módulo distinto.',
+    '**Lo que fallaba era el buscador.** El nomenclador llama a los estudios por su nombre oficial: la VEDA es **«gastrovideoscopía»** o **«esofagovideoscopía»**, la colonoscopía es **«videocolonoscopía»** y la CPRE es **«Colangio Papilotomía Retrógrada Endoscópica»**. Al escribir «gastroduodenoscopía» solo aparecía «videogastroduodenoscopía con polipectomía». Ahora el buscador también entiende **VEDA, gastroscopía, gastroduodenoscopía, endoscopía alta, colonoscopía, VCC, CPRE, PEG, ligadura de várices, hemostasia** y otros nombres de uso diario. Los resultados son las prácticas del nomenclador, con su módulo de siempre.',
+    '**Primero el estudio simple.** Para Gastroenterología y Endoscopía, las endoscopías salen primero, y entre ellas, el estudio simple (por ejemplo, «gastrovideoscopía», módulo C) antes que los terapéuticos.',
+    '**Consentimiento y parte.** La práctica elegida arma el consentimiento correcto (gastrovideoscopía → consentimiento de endoscopía alta, VEDA) y el parte la nombra «Gastroscopía realizada». El módulo se imputa en Módulos Quirúrgicos como siempre.',
+]),
+('h2', 'Versión 3.58.6 — «Pasar a Endoscopía» también desde la grilla'),
+('ul', [
+    '**El botón estaba solo en la ficha.** Tocando el turno desde **Programación Diaria** se abre la ventana «Lo que sigue», y ahí no aparecía. Ahora, en una endoscopía de urgencia anotada en un quirófano, **«Su próximo paso»** es **«↪ Pasar a Endoscopía»**, y el mismo botón está abajo, junto a «Cerrar».',
+    '**Si no se puede, lo dice.** Al/la Jefe/a de Endoscopía, en lugar de esconder el botón, la ventana explica por qué: no está anotada como urgencia (es un turno programado: lo elimina el médico que la anotó y la vuelve a anotar en Endoscopía) o ya empezó o se hizo (se corrige con una enmienda).',
+]),
 ('h2', 'Versión 3.58.5 — Endoscopía de urgencia anotada en el Quirófano 1; la Pantalla de sala sin esperar a Admisión; el consentimiento que se volvía a pedir'),
 ('ul', [
     '**«↪ Pasar a Endoscopía».** Una VEDA, colonoscopía u otra endoscopía de urgencia anotada por error en un quirófano no tenía cómo llegar a Endoscopía: el/la Jefe/a de Endoscopía no podía tocarla (en Quirófanos manda la Jefatura de Quirófanos) y no era su dueño. Ahora, mientras no haya empezado, en su ficha aparece **«↪ Pasar a Endoscopía»**. La pasan el médico que la anotó, la Jefatura de Quirófanos o el/la Jefe/a de Endoscopía. Queda en la **Sala de Endoscopía a la misma hora**, sigue siendo urgencia, conserva lo que ya dictaminó Admisión, libera la franja del quirófano (y la cama, si tenía) y desde ese momento la gestiona la Jefatura de Endoscopía. Si la anotó otro médico, al/la Jefe/a se le pregunta **«¿Quién la hace?»**: con **«La hago yo»** queda a su nombre, y es quien confirma la Pausa e inicia la LVQ. Todo queda en el historial.',

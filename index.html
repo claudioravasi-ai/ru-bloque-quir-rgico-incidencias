@@ -10876,7 +10876,33 @@ function apellidoDe(nombre) {
 /* Búsqueda sin tildes y por palabras sueltas: «hernia ing» encuentra
    «hernia inguinal en adultos (no complicadas) unilateral». */
 const sinTildes = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const NOM_INDICE = NOMENCLADOR.map((r) => sinTildes(r.p));
+/* 3.58.7 · Pedido de Claudio (12-12): «al programar una VEDA solo me ofrece gastroduodenoscopía con
+   polipectomía». El nomenclador está completo, pero llama a los estudios por su nombre oficial
+   («gastrovideoscopía», «esofagovideoscopía», «videocolonoscopía»…). Estos son los nombres con que
+   se los pide en el hospital: se suman al índice de búsqueda (no cambian la práctica ni el módulo). */
+const NOM_SINONIMOS = [
+  [/^esofagovideoscopia$/, 'veda endoscopia alta esofagoscopia esofagogastroduodenoscopia videoendoscopia'],
+  [/^gastrovideoscopia$/, 'veda endoscopia alta digestiva alta gastroscopia gastroduodenoscopia esofagogastroduodenoscopia videogastroscopia fibrogastroscopia videoendoscopia'],
+  [/^videogastroduodenoscopia con polipectomia$/, 'veda gastroscopia esofagogastroduodenoscopia polipectomia gastrica'],
+  [/videocolonoscopia|fibrocolonoscopia/, 'vcc colonoscopia endoscopia baja videoendoscopia'],
+  [/^rectoscopia$|^rectosigmoideoscopia$/, 'rectosigmoidoscopia sigmoidoscopia endoscopia baja'],
+  [/^colangio papilotomia retrograda endoscopica$/, 'cpre colangiopancreatografia ercp esfinterotomia'],
+  [/^papilotomia con o sin extraccion de calculo via endoscopica$/, 'cpre esfinterotomia litiasis coledociana'],
+  [/^tratamiento varices esofagicas/, 'veda ligadura bandas escleroterapia hda'],
+  [/^tratamiento endoscopico de hemorragia digestiva$/, 'veda vcc hemostasia hda hemorragia digestiva alta baja terapeutica'],
+  [/gastrostomia por via endoscopica/, 'peg gastrostomia endoscopica percutanea'],
+  [/extraccion de cuerpo extrano de esofago/, 'veda cuerpo extrano'],
+  [/^dilatacion esofagica, pilorica o colonica/, 'veda vcc dilatacion endoscopica'],
+  [/^colocacion de protesis en esofago$|^colocacion de stent en duodeno/, 'veda stent protesis endoscopica'],
+  [/^colocacion de stent colonico$/, 'vcc stent protesis endoscopica'],
+  [/^colocacion de sonda de alimentacion por endoscopia$/, 'veda sonda nasoyeyunal'],
+];
+const NOM_INDICE = NOMENCLADOR.map((r) => {
+  const n = sinTildes(r.p);
+  if (r.s !== 'Endoscopias abdominales') return n;
+  const extra = NOM_SINONIMOS.filter(([re]) => re.test(n)).map(([, w]) => w).join(' ');
+  return extra ? n + ' ' + extra : n;
+});
 const NOM_INDICE_CTX = NOMENCLADOR.map((r) => sinTildes(r.p + ' ' + r.s + ' ' + r.g));
 /* Prioridad de los resultados: primero lo que coincide en el nombre de la
    práctica (y dentro de eso, lo del propio servicio); recién después lo que
@@ -10889,10 +10915,15 @@ function buscarPracticas(q, servicio, limite) {
   for (let i = 0; i < NOMENCLADOR.length; i++) {
     const enNombre = t.every((w) => NOM_INDICE[i].indexOf(w) >= 0);
     if (!enNombre && !t.every((w) => NOM_INDICE_CTX[i].indexOf(w) >= 0)) continue;
-    const propia = servicioDePractica(NOMENCLADOR[i]) === servicio;
+    // 3.58.7 · Gastroenterología y Endoscopía ven primero las endoscopías del nomenclador.
+    const propia = servicioDePractica(NOMENCLADOR[i]) === servicio
+      || (NOMENCLADOR[i].s === 'Endoscopias abdominales' && /gastro|endosc/.test(sinTildes(servicio)));
     cubos[(enNombre ? 0 : 2) + (propia ? 0 : 1)].push(NOMENCLADOR[i]);
   }
-  return cubos[0].concat(cubos[1], cubos[2], cubos[3]).slice(0, limite || 40);
+  // Dentro de las endoscopías, primero el estudio simple (gastrovideoscopía) y después las terapéuticas.
+  const endoPrimero = (L) => L.map((r, k) => [r, k]).sort((x, y) => (x[0].s === 'Endoscopias abdominales' && y[0].s === 'Endoscopias abdominales'
+    ? x[0].p.length - y[0].p.length : 0) || x[1] - y[1]).map((x) => x[0]);
+  return cubos.map(endoPrimero).reduce((a, b) => a.concat(b), []).slice(0, limite || 40);
 }
 SERVICIOS_HRU.forEach((s) => { SERV_CANON[servicioTokens(s).join(' ')] = s; });
 
@@ -10909,7 +10940,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.58.5';
+const APP_VERSION = '3.58.7';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -21330,7 +21361,7 @@ function accionesCirugia(c, rol, enFicha) {
      más chico, Iniciar LVQ (apagado y con el motivo hasta el día del turno); después
      «Pasar a otro día o suspender»; y al final, discretos, Resuelta por urgencia y el pase. */
   const men = [];
-  { const b = pasarAEndoBoton(c); if (b) a.push(b); }
+  { const b = pasarAEndoBoton(c); if (b) a.push(b); else if (enFicha && esJefeEndo(u) && pareceEndo(c) && pasarAEndoMotivo(c)) a.push(`<p class="form-note" style="flex-basis:100%;margin:4px 0">↪ <b>Pasar a Endoscopía:</b> ${esc(pasarAEndoMotivo(c))}</p>`); }
   // 3.58.5 · La urgencia no espera a nadie: la Pantalla de sala también está antes de que Admisión la acepte.
   if ((['confirmada', 'en_curso'].includes(c.estado) || puedeIniciarSinJefatura(c)) && (jefe || esDueno) && !vencido && lvqHabilitada(c)) {
     a.push(`<button class="btn btn-sm btn-orange acc-main" onclick="sxAbrir(${c.id})">${ICONS.play} Pantalla de sala</button>`);
@@ -30103,6 +30134,8 @@ function puedeIniciarSinJefatura(c) {
    que todavía no empezó se pasa a la Sala de Endoscopía, a la misma hora, con un toque.
    Lo pueden hacer el médico que la anotó, la Jefatura de Quirófanos y el Jefe/a de Endoscopía. */
 function pareceEndo(c) {
+  if (c && c.practica && c.practica.s === 'Endoscopias abdominales') return true;
+  if (c && ciEndoTipo(c.procedimiento, c.practica)) return true;
   const t = sinTildes(`${(c && c.procedimiento) || ''} ${(c && c.practica && c.practica.p) || ''}`);
   return /endosc|\bveda\b|gastrosc|colonosc|\bvcc\b|\bcpre\b|colangiopancreat|esofagosc|duodenosc|rectosig|varic|gastrostom|\bpeg\b/.test(t);
 }
@@ -30111,6 +30144,14 @@ function puedePasarAEndo(c) {
   if (!['pendiente', 'validada', 'confirmada'].includes(c.estado) || lvqCompleta(c, 'entrada')) return false;
   const u = usuarioActual();
   return !!(jefe || esJefeEndo(u) || (u && c.cirujanoEmail === u.email));
+}
+/* 3.58.6 · Por qué NO se puede pasar (para decirlo en pantalla en vez de esconder el botón). */
+function pasarAEndoMotivo(c) {
+  if (!c || c.sala === 'END' || (sala(c.sala) || {}).tipo !== 'qx') return '';
+  if (!c.urgencia) return 'No está anotada como urgencia: es un turno programado. Pídale al médico que la anotó que la elimine y la vuelva a anotar en Endoscopía.';
+  if (['en_curso', 'realizada', 'finalizada'].includes(c.estado) || lvqCompleta(c, 'entrada')) return 'Ya empezó o ya se hizo: no se cambia de sala. Se corrige con una enmienda en la ficha.';
+  if (!['pendiente', 'validada', 'confirmada'].includes(c.estado)) return 'El turno ya no está en el circuito (' + estLabel(c) + ').';
+  return '';
 }
 /* El botón se ofrece cuando el estudio parece una endoscopía; al Jefe/a de Endoscopía, siempre. */
 function pasarAEndoBoton(c) {
@@ -31021,6 +31062,8 @@ function openSlot(d, sid, fid) {
       ${c && rcActivo(c) && puedeEditar ? '<p class="tm-ayuda rc-nota-guardar">«Guardar cambios» solo guarda los datos del turno que haya corregido arriba (paciente, cirugía, duración, equipos…). <b>No</b> es el OK a la nueva fecha: ese es el botón 🛏 de «Lo que sigue».</p>' : ''}
       ${puedeEditar ? `<button class="btn btn-blue tm-pie-main" onclick="${nuevo ? 'tmwProgramar()' : 'guardarSlot()'}">${ICONS.check.replace('14', '16')} ${nuevo ? 'Programar turno' : 'Guardar cambios'}</button>` : ''}
       ${c && puedeOtroEstudio(c) ? `<button class="btn btn-outline tm-pie-otro" onclick="otroEstudio(${c.id})">➕ Otro estudio del mismo paciente</button>` : ''}
+      ${c && pasarAEndoBoton(c) ? `<button class="btn btn-blue" onclick="closeSlot();pasarAEndo(${esc(JSON.stringify(c.id))})">↪ Pasar a Endoscopía</button>` : ''}
+      ${c && !pasarAEndoBoton(c) && esJefeEndo(usuarioActual()) && pasarAEndoMotivo(c) ? `<p class="form-note" style="flex-basis:100%;margin:4px 0 0">↪ <b>Pasar a Endoscopía:</b> ${esc(pasarAEndoMotivo(c))}</p>` : ''}
       ${c && !sinResolver(c) && EST_ELIMINABLE.includes(c.estado) && (jefe || (u && c.cirujanoEmail === u.email)) ? (jefe ? `<button class="btn btn-outline tm-pie-red" onclick="cancelarSlot(${c.id})">${ICONS.trash} Cancelar turno</button>` : `<button class="btn btn-outline" onclick="cancelarSlot(${c.id})">${ICONS.calendar} Pasar a otro día o suspender</button>`) : ''}
       <button class="btn btn-outline" onclick="closeSlot()">Cerrar</button>
       ${!puedeEditar ? `<p class="form-note" style="flex-basis:100%;margin:4px 0 0">${cerradaFirme(c) ? `🔒 <b>Finalizada y cerrada${cierreCuando(c) ? ' el ' + esc(cierreCuando(c)) : ''}.</b> El turno ya no se modifica, no se elimina ni se pasa a otro día: queda para consulta.` : ['en_curso', 'realizada'].includes(c.estado) ? `${esEndo(c) ? 'El estudio' : 'La cirugía'} ya ${c.estado === 'en_curso' ? 'empezó' : 'se hizo'}: el turno no se elimina ni se pasa a otro día. Lo que falta se completa desde <b>Ver y completar ficha</b>.` : 'El turno ya avanzó en el circuito: los datos se corrigen desde <b>Ver y completar ficha</b>.'}</p>` : ''}
@@ -31154,6 +31197,8 @@ function tmPasosDe(c, u) {
     add(mioCir || mioJef ? 'falta' : 'neutro', '🛏', mioCir || mioJef ? 'Dar mi OK a la nueva fecha' : 'Reprogramación por falta de cama', esc(rcPasoTexto(c)),
       `closeSlot();openCirugia(${c.id});${mioCir ? `rcOk(${c.id},'cir')` : mioJef ? `rcOk(${c.id},'jef')` : 'rcIrATarjeta()'}`);
   }
+  // 3.58.6 · Pedido de Claudio (12-12): desde la grilla tampoco aparecía «Pasar a Endoscopía».
+  if (pasarAEndoBoton(c)) add('falta', '↪', 'Pasar a Endoscopía', 'Está anotada en ' + esc(c.quirofano || c.sala) + ': pasarla a la Sala de Endoscopía, a la misma hora', `closeSlot();pasarAEndo(${esc(JSON.stringify(c.id))})`);
   // 3.58.5 · Pedido de Claudio (12-12): en la urgencia de hoy el primer paso es la sala, no los papeles.
   // Antes el «próximo paso» era «Generar el consentimiento» y la LVQ quedaba escondida en «Ver y completar ficha».
   const urgYa = authExenta(c) && !sinResolver(c) && lvqHabilitada(c) && salaHoy(c)
