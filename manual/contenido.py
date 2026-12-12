@@ -15,7 +15,7 @@ Formato de los bloques:
 En los textos, **así** va en negrita.
 """
 
-VERSION = '3.58.10'
+VERSION = '3.58.12'
 FECHA = 'Diciembre de 2026'
 
 PORTADA = {
@@ -607,6 +607,17 @@ BLOQUES = [
 
 # ─────────────────────────────────────────────────────────────── 14
 ('h1', '14. Novedades de las versiones 3.12 a 3.58'),
+('h2', 'Versión 3.58.12 — Un cambio de horario no cuenta como suspensión en ningún lado'),
+('ul', [
+    '**Lo mismo en toda la app.** Un turno que se suspendió solo para pasarlo a otro horario del mismo día es un cambio de hora, no una suspensión. Ya no figuraba en el parte ni en el PDF; ahora tampoco cuenta como suspendido en el Panel, en Indicadores, en Estadísticas Quirúrgicas, en Estadísticas de Endoscopía, en el aviso semanal de suspensiones del Jefe/a de Endoscopía ni en el historial del paciente que se ve al anotarlo. Lo reprogramado a otro día sí sigue contando como suspensión de ese día.',
+    '**Panel.** «En el parte de hoy» cuenta lo mismo que muestra el parte, incluido el paciente que cambió de horario y espera el OK de Admisión.',
+    '**Actividad en vivo.** Un turno suspendido antes de su hora ya no ocupa la sala en el monitor de actividad (igual que en Programación Diaria): se ve el turno nuevo.',
+]),
+('h2', 'Versión 3.58.11 — El parte impreso lleva solo lo programado'),
+('ul', [
+    '**Sin suspendidas en el PDF.** El parte para imprimir o guardar en PDF (Quirófanos, Endoscopía y Obstetricia) es la hoja de trabajo del día: ya no lleva los turnos suspendidos, que salían tachados y ocupaban horarios que ya no existen. Los números de arriba (estudios, salas, horas programadas) cuentan solo lo que se hace. Las suspensiones se siguen viendo en la pantalla del parte, en la ficha y en los indicadores.',
+    '**El que cambió de horario sí está.** Si un paciente pasó a otro horario del mismo día y su turno nuevo todavía espera el OK de Admisión, figura en el parte impreso en su hora nueva, con su estado.',
+]),
 ('h2', 'Versión 3.58.10 — El parte muestra al paciente donde quedó después de reprogramarlo'),
 ('ul', [
     '**La reprogramada sale del día viejo.** Un turno suspendido y reprogramado ya no figura en el parte de su día original, ni siquiera como «Reprogramada»: figura solo en el día y la hora nuevos (caso Velasquez: suspendida el lunes 14 y reprogramada para el 22).',

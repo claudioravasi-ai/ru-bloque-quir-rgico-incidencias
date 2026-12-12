@@ -10942,7 +10942,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.58.10';
+const APP_VERSION = '3.58.12';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -15154,10 +15154,10 @@ function renderPanel() {
   const total = DB.incidencias.length;
   const por = (e) => DB.incidencias.filter((i) => i.estado === e).length;
   const hoy = hoyISO();
-  const cirHoy = DB.cirugias.filter((c) => cxVer(c) && c.fecha === hoy && (['confirmada', 'en_curso', 'realizada', 'finalizada'].includes(c.estado) || (c.urgencia && ['pendiente', 'validada'].includes(c.estado)))).length;
+  const cirHoy = parteDelDia(hoy).filter((c) => c.estado !== 'suspendida').length;
   const enCurso = DB.cirugias.filter((c) => cxVer(c) && c.estado === 'en_curso').length;
   const pendVal = DB.cirugias.filter((c) => cxVer(c) && ['pendiente', 'validada'].includes(c.estado) && !c.urgencia).length;   // 02-12 · la urgencia no espera validación
-  const suspMes = DB.cirugias.filter((c) => cxVer(c) && c.estado === 'suspendida' && (c.fecha || '').startsWith(mesActual())).length;
+  const suspMes = DB.cirugias.filter((c) => cxVer(c) && esSuspension(c) && (c.fecha || '').startsWith(mesActual())).length;
 
   const statsCir = [
     { n: cirHoy, l: 'Cirugías en el parte de hoy', icon: ICONS.calendarBig, bg: 'var(--green-soft)', fg: 'var(--green)' },
@@ -15369,7 +15369,7 @@ function paParte(f) {
   if (!esLaborable(d)) { tono = 'warn'; P.push(`El ${fmtDiaLargo(d)} es ${motivoNoLaborable(d)}: no hay programación habitual, así que normalmente no hay parte.`); }
   if (!partePublicado(d) && !jefe) { tono = 'warn'; P.push(`Todavía no se publicó: sale el ${fmtFecha(diaHabilPrevio(d))} a las ${BLOQUE.publicacionParte} h.`); }
   if (!ses) { tono = tono === 'ok' ? 'lock' : tono; P.push('El parte tiene datos de pacientes: para verlo y bajarlo hay que ingresar con su cuenta.'); }
-  else { const n = DB.cirugias.filter((c) => c.fecha === d && enParte(c) && cxVer(c)).length; if (!n) { if (tono === 'ok') tono = 'warn'; P.push('No hay procedimientos confirmados para ese día.'); } else P.push(`Tiene ${n} procedimiento${n === 1 ? '' : 's'} en el parte.`); }
+  else { const n = parteDelDia(d).filter((c) => c.estado !== 'suspendida').length; if (!n) { if (tono === 'ok') tono = 'warn'; P.push('No hay procedimientos confirmados para ese día.'); } else P.push(`Tiene ${n} procedimiento${n === 1 ? '' : 's'} en el parte.`); }
   if (tono === 'ok') P.unshift('El parte está publicado y se puede bajar.');
   return { tono, titulo: `El parte del ${fmtDiaLargo(d)}`, puntos: P, acciones: [ses ? paBtn(`Abrir el parte del ${fmtFecha(d)}`, `parteFecha='${d}';go('parte')`) : paBtn('Ingresar', "go('acceso')")] };
 }
@@ -20232,7 +20232,7 @@ function panelVivo(st) {
   const hoy = hoyISO();
   const conSesion = !!(usuarioActual() || jefe || director);
   const u = usuarioActual();
-  const delDia = DB.cirugias.filter((c) => cxVer(c) && c.fecha === hoy && c.sala && !['anticipada', 'caducada'].includes(c.estado));
+  const delDia = DB.cirugias.filter((c) => cxVer(c) && c.fecha === hoy && c.sala && !['anticipada', 'caducada'].includes(c.estado) && !franjaLiberada(c));
   const ahora = new Date(), ahoraMin = ahora.getHours() * 60 + ahora.getMinutes();
   const rango = (PV_HASTA - PV_DESDE) * 60;
   const pct = (m) => Math.max(0, Math.min(100, ((m - PV_DESDE * 60) / rango) * 100));
@@ -20772,10 +20772,7 @@ function renderParte() {
   // 3.58.10 · La suspendida que se reprogramó (a otro horario o a otro día) no figura en el día viejo.
   // Si el turno nuevo es del mismo día y todavía espera a Admisión, figura igual, con su estado,
   // para que el paciente no desaparezca del parte (caso Maidana, lunes 14-12).
-  const reprog = DB.cirugias.filter((c) => c.fecha === f && cxVer(c)).map(turnoReprogramadoA).filter((n) => n && n.fecha === f);
-  const lista = DB.cirugias
-    .filter((c) => c.fecha === f && cxVer(c) && !turnoReprogramadoA(c) && (enParte(c) || reprog.some((n) => n.id === c.id)))
-    .sort(ordenPrelacion);
+  const lista = parteDelDia(f).sort(ordenPrelacion);
 
   let contenido;
   if (DB.cirugias.some((c) => c._pub)) {
@@ -20899,6 +20896,20 @@ function turnoReprogramadoA(c) {
   const dni = ciDni(c.paciente && c.paciente.dni);
   if (!dni || !(c.suspension && c.suspension.causa === 'Reprogramada')) return null;
   return DB.cirugias.find((x) => vivo(x) && ciDni(x.paciente && x.paciente.dni) === dni && (x.fecha || '') >= (c.fecha || '')) || null;
+}
+/* 3.58.12 · Skill FUNCIÓN (pedido de Claudio, 12-12: «que lo nuevo sea correlativo a todo»). Un turno
+   suspendido solo para pasarlo a otro horario del MISMO día no fue una suspensión: fue un cambio de
+   hora. No cuenta como suspendido en Panel, Indicadores, Estadísticas ni en el historial del paciente,
+   igual que ya no figura en el parte ni en el PDF. Lo reprogramado a OTRO día sí sigue contando. */
+function cambioDeHora(c) {
+  const n = turnoReprogramadoA(c);
+  return !!(n && diaDeGrilla(n) === diaDeGrilla(c));
+}
+function esSuspension(c) { return !!c && c.estado === 'suspendida' && !cambioDeHora(c); }
+/* Lo que figura en el parte de un día (pantalla, Panel y avisos usan la misma lista). */
+function parteDelDia(f) {
+  const reprog = DB.cirugias.filter((c) => c.fecha === f && cxVer(c)).map(turnoReprogramadoA).filter((n) => n && n.fecha === f);
+  return DB.cirugias.filter((c) => c.fecha === f && cxVer(c) && !turnoReprogramadoA(c) && (enParte(c) || reprog.some((n) => n.id === c.id)));
 }
 function parteCard(c) {
   const rep = turnoReprogramadoA(c);
@@ -23513,7 +23524,7 @@ function endoSuspRecordatorios(add) {
   const u = usuarioActual();
   if (jefe || admis || !esJefeEndo(u)) return;
   const desde = sumarDias(hoyISO(), -7);
-  DB.cirugias.filter((c) => esEndo(c) && c.estado === 'suspendida' && c.suspension && String(c.suspension.fechaHora || '').slice(0, 10) >= desde)
+  DB.cirugias.filter((c) => esEndo(c) && esSuspension(c) && c.suspension && String(c.suspension.fechaHora || '').slice(0, 10) >= desde)
     .filter((c) => !String(c.suspension.por || '').startsWith(JEFATURA_ENDO))
     .forEach((c) => add({ key: 'endo-susp-' + c.id, nivel: 'warn', notif: true, vista: 'endojefe', cirugia: c.id,
       titulo: `Endoscopía suspendida — ${c.paciente?.nombre || 's/d'}`,
@@ -25592,7 +25603,7 @@ function guardarInforme(id) {
 
 /* ================= INDICADORES DE GESTIÓN (KPIs) ================= */
 function calcKPIs(ym) {
-  const delMes = DB.cirugias.filter((c) => cxVer(c) && (c.fecha || '').startsWith(ym));
+  const delMes = DB.cirugias.filter((c) => cxVer(c) && (c.fecha || '').startsWith(ym) && !cambioDeHora(c));
   // Solo lo cerrado computa: la urgencia operada sin regularizar todavía no.
   const realizadas = delMes.filter(cirugiaCerrada);
   const suspendidas = delMes.filter((c) => c.estado === 'suspendida');
@@ -25863,7 +25874,7 @@ function calcEstadisticas(clave) {
 
   DB.cirugias
     .filter((c) => cxVer(c) && c.fecha && c.fecha >= desde && c.fecha <= hasta)
-    .filter((c) => ['confirmada', 'en_curso', 'realizada', 'finalizada', 'suspendida'].includes(c.estado))
+    .filter((c) => ['confirmada', 'en_curso', 'realizada', 'finalizada', 'suspendida'].includes(c.estado) && !cambioDeHora(c))
     .forEach((c) => {
       const g = grupo(c);
       g.programadas++;
@@ -26144,7 +26155,7 @@ function calcPorTipo() {
   const T = {};
   DB.cirugias
     .filter((c) => cxVer(c) && c.fecha && c.fecha >= desde && c.fecha <= hasta)
-    .filter((c) => ['confirmada', 'en_curso', 'realizada', 'finalizada', 'suspendida'].includes(c.estado))
+    .filter((c) => ['confirmada', 'en_curso', 'realizada', 'finalizada', 'suspendida'].includes(c.estado) && !cambioDeHora(c))
     .filter(estTipoAlcanza)
     .forEach((c) => {
       const k = tipoDeCirugia(c);
@@ -26847,7 +26858,7 @@ function eeTipo(c) {
   return k.length > 1 ? 'ambos' : k[0] || 'otro';
 }
 function eeDatos(desde, hasta) {
-  const L = DB.cirugias.filter((c) => esEndo(c) && c.fecha && c.fecha >= desde && c.fecha <= hasta && ['confirmada', 'en_curso', 'realizada', 'finalizada', 'suspendida'].includes(c.estado));
+  const L = DB.cirugias.filter((c) => esEndo(c) && c.fecha && c.fecha >= desde && c.fecha <= hasta && ['confirmada', 'en_curso', 'realizada', 'finalizada', 'suspendida'].includes(c.estado) && !cambioDeHora(c));
   const hechos = L.filter(operada), vacio = () => ({ veda: 0, colono: 0, ambos: 0, otro: 0, total: 0 });
   const sumar = (m, k, n, c) => { const g = m[k] || (m[k] = Object.assign(vacio(), { n })); g[eeTipo(c)]++; g.total++; };
   const tot = vacio(), med = {}, est = {}, fec = {}, porMes = diasEntre(desde, hasta) > 45;
@@ -31467,7 +31478,7 @@ function tmwDni() {
   const yo = slotCtx ? turnoEn(slotCtx.d, slotCtx.sid, slotCtx.fid) : null;
   const L = ro ? [] : pacienteHistorial(tmwVal('k-dni'), yo && yo.id);
   if (!L.length) { box.hidden = true; box.innerHTML = ''; return; }
-  const u0 = L[0], sus = L.filter((c) => c.estado === 'suspendida').length;
+  const u0 = L[0], sus = L.filter(esSuspension).length;
   box.hidden = false;
   box.innerHTML = `<span class="tmw-hist-i">🗂️</span><div><b>Paciente conocido: ${esc(u0.paciente?.nombre || 's/d')}</b><small>${L.length} turno${L.length === 1 ? '' : 's'} en la app${sus ? ` · ${sus} suspensión${sus === 1 ? '' : 'es'}` : ''} · último: ${esc(fmtFecha(u0.fecha))}</small></div>
     ${yo ? '' : '<button type="button" class="btn btn-sm btn-outline" onclick="tmwCompletar()">Completar sus datos</button>'}`;
@@ -31523,7 +31534,7 @@ function prioRecomendar() {
   if (($('k-hemo') || {}).checked) r4.push('Reserva de hemoderivados');
   eq.filter((x) => !PRIO_EQ_COMUN.includes(x)).forEach((x) => r4.push(x));
   const H = pacienteHistorial(tmwVal('k-dni'), yo && yo.id), hoy = hoyISO();
-  const sus = H.filter((c) => c.estado === 'suspendida' && diasEntre(c.fecha, hoy) <= 365);
+  const sus = H.filter((c) => esSuspension(c) && diasEntre(c.fecha, hoy) <= 365);
   const camas = H.some((c) => rcVeces(c)) || (yo && rcVeces(yo));
   const espera = H.filter((c) => ['suspendida', 'caducada'].includes(c.estado) && c.fechaSolicitud).map((c) => diasEntre(c.fechaSolicitud, hoy)).reduce((a, b) => Math.max(a, b), yo ? esperaDias(yo) : 0);
   let p = 6; const mot = [], notas = [];
@@ -32876,7 +32887,15 @@ const PARTE_AREAS = {
   obs:  { t: 'Parte de Obstetricia', sub: 'Cesáreas y cirugías gineco-obstétricas', b: 'Obstetricia y cesáreas', ...PARTE_QX },
 };
 function areaDe(c) { const s = SALAS.find((x) => x.id === c.sala); return s ? s.tipo : 'qx'; }
-function delParteArea(d, area) { return DB.cirugias.filter((c) => c.fecha === d && enParte(c) && areaDe(c) === area); }
+/* 3.58.11 · Pedido de Claudio (12-12): «en el PDF para imprimir queda mal, debe decir solo lo que está
+   programado». El parte impreso es la hoja de trabajo del día: no lleva las suspendidas (tachadas
+   ocupaban renglones y horarios que ya no existen) y sí lleva al paciente que cambió de horario ese
+   mismo día aunque su turno nuevo todavía espere el OK de Admisión. */
+function delParteArea(d, area) {
+  const L = DB.cirugias.filter((c) => c.fecha === d && areaDe(c) === area);
+  const reprog = L.map(turnoReprogramadoA).filter((n) => n && n.fecha === d);
+  return L.filter((c) => c.estado !== 'suspendida' && (enParte(c) || reprog.some((n) => n.id === c.id)));
+}
 function parteHTML(d, area, op) {
   op = op || {};
   area = PARTE_AREAS[area] ? area : 'qx';
