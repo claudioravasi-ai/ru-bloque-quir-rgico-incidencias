@@ -10909,7 +10909,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.58.4';
+const APP_VERSION = '3.58.5';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -16236,6 +16236,10 @@ function sxBotonHTML(c) {
 }
 function sxAbrir(id) {
   sxId = id; sxClave = ''; sxActivoPrev = -1;
+  // 3.58.5 · Pedido de Claudio (12-12): «no me deja cliquear Pantalla de sala». Se abría DETRÁS de la
+  // ficha del turno (capa 95 contra 100) y parecía que el botón no hacía nada: la ficha y la grilla se cierran.
+  if ($('cir-overlay') && $('cir-overlay').classList.contains('open') && typeof closeCirugia === 'function') closeCirugia();
+  if ($('slot-overlay') && $('slot-overlay').classList.contains('open') && typeof closeSlot === 'function') closeSlot();
   let ov = $('sx-ov');
   if (!ov) { ov = document.createElement('div'); ov.id = 'sx-ov'; ov.className = 'overlay sx-ov'; document.body.appendChild(ov); }
   ov.classList.add('open'); sxPintar();
@@ -16317,7 +16321,7 @@ function sxSiguienteHTML(c) {
     <em>${x.pulsera ? '🟡 Ya ingresó: al hacerlo pasar, lean su pulsera' : '⏳ Todavía no ingresó'}</em></div>`;
 }
 function sxLector(c) { return c.sala === 'END' ? 'enfEndo' : 'enf'; }
-function sxDueno(c) { const u = usuarioActual(); return jefe || !!(u && c.cirujanoEmail === u.email); }
+function sxDueno(c) { const u = usuarioActual(); return jefeDe(c) || !!(u && c.cirujanoEmail === u.email); }
 function sxItemsHTML(c, k, puede, listo) {
   const vivo = ((c.lvq || {}).vivo || {})[k] || {};
   return `<div class="sx-items">${lvqItems(c, k).map((it, i) => {
@@ -21326,7 +21330,9 @@ function accionesCirugia(c, rol, enFicha) {
      más chico, Iniciar LVQ (apagado y con el motivo hasta el día del turno); después
      «Pasar a otro día o suspender»; y al final, discretos, Resuelta por urgencia y el pase. */
   const men = [];
-  if (['confirmada', 'en_curso'].includes(c.estado) && (jefe || esDueno) && !vencido && lvqHabilitada(c)) {
+  { const b = pasarAEndoBoton(c); if (b) a.push(b); }
+  // 3.58.5 · La urgencia no espera a nadie: la Pantalla de sala también está antes de que Admisión la acepte.
+  if ((['confirmada', 'en_curso'].includes(c.estado) || puedeIniciarSinJefatura(c)) && (jefe || esDueno) && !vencido && lvqHabilitada(c)) {
     a.push(`<button class="btn btn-sm btn-orange acc-main" onclick="sxAbrir(${c.id})">${ICONS.play} Pantalla de sala</button>`);
   }
   if ((c.estado === 'confirmada' || puedeIniciarSinJefatura(c)) && (jefe || esDueno) && !vencido) {
@@ -30091,6 +30097,69 @@ function jefaturaPendienteDiferida(c) { return !!(c && c.jefaturaDiferida) && !(
 function puedeIniciarSinJefatura(c) {
   return !!c && jefaturaExenta(c) && ['pendiente', 'validada'].includes(c.estado);
 }
+/* 3.58.5 · Pedido de Claudio (12-12): una endoscopía de urgencia anotada por error en el
+   Quirófano 1 no tenía cómo llegar a Endoscopía. El Jefe/a de Endoscopía no podía tocarla
+   (en Quirófanos «jefe» es la Jefatura de Quirófanos) y no era su dueño. Ahora la urgencia
+   que todavía no empezó se pasa a la Sala de Endoscopía, a la misma hora, con un toque.
+   Lo pueden hacer el médico que la anotó, la Jefatura de Quirófanos y el Jefe/a de Endoscopía. */
+function pareceEndo(c) {
+  const t = sinTildes(`${(c && c.procedimiento) || ''} ${(c && c.practica && c.practica.p) || ''}`);
+  return /endosc|\bveda\b|gastrosc|colonosc|\bvcc\b|\bcpre\b|colangiopancreat|esofagosc|duodenosc|rectosig|varic|gastrostom|\bpeg\b/.test(t);
+}
+function puedePasarAEndo(c) {
+  if (!c || c.sala === 'END' || (sala(c.sala) || {}).tipo !== 'qx' || !c.urgencia) return false;
+  if (!['pendiente', 'validada', 'confirmada'].includes(c.estado) || lvqCompleta(c, 'entrada')) return false;
+  const u = usuarioActual();
+  return !!(jefe || esJefeEndo(u) || (u && c.cirujanoEmail === u.email));
+}
+/* El botón se ofrece cuando el estudio parece una endoscopía; al Jefe/a de Endoscopía, siempre. */
+function pasarAEndoBoton(c) {
+  if (!puedePasarAEndo(c) || !(pareceEndo(c) || esJefeEndo(usuarioActual()))) return '';
+  return `<button class="btn btn-sm btn-blue" onclick="event.stopPropagation();pasarAEndo(${esc(JSON.stringify(c.id))})">↪ Pasar a Endoscopía</button>`;
+}
+async function pasarAEndo(id) {
+  const c = DB.cirugias.find((x) => String(x.id) === String(id));
+  if (!puedePasarAEndo(c)) { avisar('No se puede pasar\n\nSolo se pasa a Endoscopía una urgencia anotada en Quirófanos que todavía no empezó. La pasan el médico que la anotó, la Jefatura de Quirófanos o el Jefe/a de Endoscopía.'); return; }
+  const u = usuarioActual();
+  const d = c.fecha || hoyISO();
+  const h = Math.min(23, Math.max(0, Number(String(c.horaProg || '').slice(0, 2)) || new Date().getHours()));
+  let n = 1;
+  while (turnoEn(d, 'END', idFranjaUrgencia(h, n))) n++;
+  const fid = idFranjaUrgencia(h, n), f = franjaUrgencia(fid), s = sala('END');
+  if (!await preguntar(`${c.procedimiento || ''} — ${c.paciente?.nombre || 's/d'}\n\nDe: ${c.quirofano || c.sala} · ${fmtDiaLargo(c.fecha)} · ${c.horaProg || '—'} h\nA:  ${s.nombre} · ${fmtDiaLargo(fechaDeFranja(d, f))} · ${f.t} h (urgencia)\n\n`
+    + '· Sigue siendo una urgencia: se empieza sin esperar a Admisión y Egresos.\n'
+    + '· Desde ahora la gestiona la Jefatura de Endoscopía (la Jefatura de Quirófanos deja de verla).\n'
+    + (c.auth ? `· Lo que ya dictaminó Admisión y Egresos (${c.auth}) se conserva.\n` : '')
+    + (camaDe(c) ? '· La cama asignada queda libre (la endoscopía no se interna).\n' : '')
+    + '· La franja del quirófano queda libre.', { titulo: '¿Pasar a Endoscopía?', si: 'Sí, pasarla', no: 'No' })) return;
+  // El Jefe/a de Endoscopía suele hacerla él mismo: si la anotó otro, se le pregunta quién la realiza.
+  let yoLaHago = false;
+  if (u && esJefeEndo(u) && c.cirujanoEmail !== u.email) {
+    yoLaHago = await preguntar(`La anotó ${c.cirujano || 'otro médico'}.\n\n¿Quién realiza la endoscopía?\n\nQuien la realiza es el que confirma la Pausa e inicia la LVQ en la Pantalla de sala.`,
+      { titulo: '¿Quién la hace?', si: 'La hago yo', no: `La hace ${String(c.cirujano || 'quien la anotó').split(',')[0]}` });
+  }
+  const antes = `${c.quirofano || c.sala} ${fmtFecha(c.fecha)} ${c.horaProg || ''} h`;
+  const k = camaDe(c);
+  if (k) { const dv = camaDoc(k.s, k.hab, k.cama); if (dv && String(dv.cir) === String(c.id)) camaPoner(k.s, k.hab, k.cama, { e: 'libre', por: (u || {}).nombre || JEFATURA }); }
+  rcPonerEn(c, { s, f, d });
+  if (['validada', 'confirmada'].includes(c.estado)) c.estado = 'pendiente';
+  ['cama', 'equipoSala', 'anest', 'jefaturaDiferida', 'lvq'].forEach((x) => { delete c[x]; });
+  const quien = (u && u.nombre) || (jefe ? JEFATURA : 'la Jefatura');
+  if (yoLaHago) {
+    const prev = c.cirujano || '';
+    c.cirujano = u.nombre; c.cirujanoEmail = u.email; if (u.servicio) c.servicio = u.servicio;
+    pushHist(c, `Endoscopista cambiado: la anotó ${prev} y la realiza ${u.nombre} (${JEFATURA_ENDO})`);
+  }
+  pushHist(c, `Pasada a Endoscopía por ${quien}: estaba anotada en ${antes} y queda en ${s.nombre} ${fmtFecha(c.fecha)} ${c.horaProg} h (urgencia). La gestiona la ${JEFATURA_ENDO}.`);
+  endoConfirmar(c, '');
+  upsert('cirugias', c);
+  if ($('slot-overlay') && $('slot-overlay').classList.contains('open')) closeSlot();
+  if ($('cir-overlay') && $('cir-overlay').classList.contains('open')) closeCirugia();
+  toastTurno(`Pasada a Endoscopía · ${c.horaProg} h${yoLaHago ? ' · queda a su nombre' : ''}`, '#0369a1');
+  go(view, true);
+  // La Jefatura de Quirófanos ya no la ve; el resto la encuentra abierta en su lugar nuevo.
+  if (cxVer(c)) setTimeout(() => openCirugia(c.id), 120);
+}
 function jefaturaChip(c) {
   if (!jefaturaPendienteDiferida(c)) return '';
   return '<span class="slot-auth auth-exe" title="Entró como urgencia y se operó sin la validación previa de la Jefatura de Quirófanos. La validación quedó diferida y se regulariza desde la ficha de la cirugía.">VALID. DIFERIDA</span>';
@@ -31085,12 +31154,20 @@ function tmPasosDe(c, u) {
     add(mioCir || mioJef ? 'falta' : 'neutro', '🛏', mioCir || mioJef ? 'Dar mi OK a la nueva fecha' : 'Reprogramación por falta de cama', esc(rcPasoTexto(c)),
       `closeSlot();openCirugia(${c.id});${mioCir ? `rcOk(${c.id},'cir')` : mioJef ? `rcOk(${c.id},'jef')` : 'rcIrATarjeta()'}`);
   }
-  add(ci ? 'hecho' : 'falta', ico(ICONS.fileText, 18), ci ? 'Consentimiento informado' : 'Generar el consentimiento informado',
-    ci ? `Guardado el ${esc(String(ci.fecha || '').split(',')[0])} · ver o reimprimir` : 'Con los datos del turno ya volcados', `closeSlot();irAConsentimiento(${c.id})`);
+  // 3.58.5 · Pedido de Claudio (12-12): en la urgencia de hoy el primer paso es la sala, no los papeles.
+  // Antes el «próximo paso» era «Generar el consentimiento» y la LVQ quedaba escondida en «Ver y completar ficha».
+  const urgYa = authExenta(c) && !sinResolver(c) && lvqHabilitada(c) && salaHoy(c)
+    && (['confirmada', 'en_curso'].includes(c.estado) || puedeIniciarSinJefatura(c))
+    && !!(jefeDe(c) || (usuarioActual() && c.cirujanoEmail === usuarioActual().email));
+  if (urgYa) add('falta', ICONS.play, c.estado === 'en_curso' ? 'Volver a la Pantalla de sala' : 'Pantalla de sala · empezar',
+    c.estado === 'en_curso' ? 'En curso: al terminar, cargar el parte y finalizar' : 'Urgencia: no espera a Admisión. Equipo, LVQ y Pausa en una sola pantalla', `closeSlot();sxAbrir(${c.id})`);
+  add(ci ? 'hecho' : urgYa ? 'neutro' : 'falta', ico(ICONS.fileText, 18), ci ? 'Consentimiento informado' : 'Generar el consentimiento informado',
+    ci ? `Guardado el ${esc(String(ci.fecha || '').split(',')[0])} · ver o reimprimir` : urgYa ? 'Urgencia: se puede generar después' : 'Con los datos del turno ya volcados', `closeSlot();irAConsentimiento(${c.id})`);
   if (c.pase && c.pase.token) {
     add(c.pase.caducado ? 'neutro' : 'hecho', ICONS.qr, 'Pase del paciente', c.pase.caducado ? 'Caducado: el turno se cerró' : `Código ${esc(c.pase.ref || '')} · ver, imprimir o enviar`, `openPase(${c.id})`);
   } else if (portalElegible(c)) {
-    add('falta', ICONS.qr, 'Generar el pase del paciente', 'Tarjeta con QR para que siga su turno y firme', `openPase(${c.id})`);
+    // 3.58.5 · En la urgencia el pase es optativo: sin correo, el estudio se hace igual.
+    add(authExenta(c) ? 'neutro' : 'falta', ICONS.qr, 'Generar el pase del paciente', authExenta(c) ? 'Optativo en urgencia: sin correo del paciente, se hace igual' : 'Tarjeta con QR para que siga su turno y firme', `openPase(${c.id})`);
   }
   // 18-11 · Urgencia: firma a pie de cama (paciente o familiar; excepción si no hay nadie) y después la del médico.
   if (ci && authExenta(c)) {
@@ -35656,10 +35733,26 @@ function ciPendientesDe(u) {
     && !['suspendida', 'realizada', 'finalizada', 'anticipada', 'caducada', 'borrador'].includes(c.estado)
     && c.sala && !consentimientoDeTurno(c)).length;
 }
+/* 3.58.5 · El turno activo (todavía no hecho) de un paciente, por DNI, sin consentimiento propio. */
+function ciDni(x) { return String(x || '').replace(/\D/g, ''); }
+function ciTurnoDelPaciente(dni, fecha) {
+  const d = ciDni(dni); if (d.length < 6) return null;
+  const hoy = sumarDias(hoyISO(), -1);
+  const L = (DB.cirugias || []).filter((c) => !c._pub && ciDni(c.paciente && c.paciente.dni) === d && (c.fecha || '') >= hoy
+    && ['borrador', 'pendiente', 'validada', 'confirmada', 'en_curso'].includes(c.estado)
+    && !DB.consentimientos.some((x) => String(x.turnoId) === String(c.id)));
+  const mismaFecha = fecha ? L.filter((c) => c.fecha === fecha) : [];
+  return mismaFecha.length === 1 ? mismaFecha[0] : L.length === 1 ? L[0] : null;
+}
 function consentimientoDeTurno(c, prof) {
   if (!c) return null;
   if (c._pub) return c.ci ? {} : null;
-  const ci = DB.consentimientos.find((x) => String(x.turnoId) === String(c.id)) || null;
+  let ci = DB.consentimientos.find((x) => String(x.turnoId) === String(c.id)) || null;
+  // 3.58.5 · Los que ya se guardaron sin turno (desde la solapa): se reconocen por DNI y fecha.
+  if (!ci && c.paciente && ciDni(c.paciente.dni).length >= 6) {
+    ci = DB.consentimientos.find((x) => !x.turnoId && ciDni(x.dni) === ciDni(c.paciente.dni)
+      && (x.fechaCx === c.fecha || (!x.fechaCx && String(x.fechaISO || '') >= String(c.fechaSolicitud || c.fecha || '')))) || null;
+  }
   // 3.25 · El turno armado por falta de cama usa el consentimiento del turno suspendido.
   if (!ci && c.reprogCama && c.reprogCama.de && (prof || 0) < 5) return consentimientoDeTurno(rcOrigen(c), (prof || 0) + 1);
   return ci;
@@ -35738,6 +35831,9 @@ function ciImprimirCuerpo(cuerpo) {
 /* Guarda en el registro compartido y, si el consentimiento nació de un turno,
    lo marca como registrado en la ficha de esa cirugía. */
 function ciRegistrar() {
+  // 3.58.5 · Pedido de Claudio (12-12): «generé el consentimiento y al abrir el turno me pide generarlo de nuevo».
+  // Generado desde la solapa (sin entrar por el turno) quedaba sin turno: se ata solo al turno activo de ese DNI.
+  if (!ciForm.turnoId) { const t = ciTurnoDelPaciente(ciForm.p_dni, ciForm.c_fecha); if (t) { ciForm.turnoId = t.id; if (!ciForm.c_fecha) ciForm.c_fecha = t.fecha || ''; if (typeof toastTurno === 'function') toastTurno(`Consentimiento atado al turno de ${t.paciente?.nombre || 's/d'} · ${fmtFecha(t.fecha)}`, '#0369a1'); } }
   const previo = ciForm.turnoId ? DB.consentimientos.find((x) => String(x.turnoId) === String(ciForm.turnoId)) : null;
   const delTurno = ciForm.turnoId ? DB.cirugias.find((x) => String(x.id) === String(ciForm.turnoId)) : null;
   // 3.42.1 · Nunca se guarda el texto de colonoscopía para una VEDA (ni al revés).
@@ -35759,7 +35855,8 @@ function ciRegistrar() {
     procedimiento: ciForm.c_nombre,
     medico: ciForm.m_nombre,
     especialidad: ciForm.c_esp,
-    fechaCx: ciForm.c_fecha,
+    // Sin fecha, Firebase no lo devuelve al volver a entrar (se trae por fechaCx): va la del turno o la de hoy.
+    fechaCx: ciForm.c_fecha || (delTurno && delTurno.fecha) || hoyISO(),
     turnoId: ciForm.turnoId || null,
     autor: (usuarioActual() || {}).email || (jefe ? 'jefatura' : ''),
     verificacion: ciCodigoVerificacion(ciForm),
@@ -35786,7 +35883,8 @@ function ciRegistrar() {
     // guardado: es el momento de entregarle el pase al paciente. Se ofrece una
     // sola vez por turno en esta sesión; después queda en «Lo que sigue».
     const t = DB.cirugias.find((x) => String(x.id) === String(reg.turnoId));
-    if (t && !t.pase && portalElegible(t) && !paseOfrecido.has(String(t.id))) {
+    // 3.58.5 · Pedido de Claudio (12-12): en la urgencia el pase es optativo (puede no haber correo): no se abre solo.
+    if (t && !t.pase && !authExenta(t) && portalElegible(t) && !paseOfrecido.has(String(t.id))) {
       paseOfrecido.add(String(t.id));
       setTimeout(() => openPase(t.id, { recien: true }), 450);
     }
@@ -35821,8 +35919,11 @@ function ciDescargar(btn) {
 }
 function ciImprimir(btn) {
   if (!ciValido()) { btnHecho(btn, 'Faltan datos obligatorios', 'off', 3000); return; }
+  // 3.58.5 · Imprimir también lo guarda: antes quedaba impreso pero sin registrar, y el turno lo volvía a pedir.
+  ciRegistrar();
   ciImprimirCuerpo(ciDocHTML(ciForm));
-  btnHecho(btn, 'Enviado a imprimir', null, 2400);
+  ciAcuse = ['ci-btn-pdf', 'Impreso y registrado', null];
+  renderConsentimientos();
 }
 async function ciLimpiar() {
   const prov = turnoProvisionalDelFormulario();

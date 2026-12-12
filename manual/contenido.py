@@ -15,8 +15,8 @@ Formato de los bloques:
 En los textos, **así** va en negrita.
 """
 
-VERSION = '3.58.1'
-FECHA = 'Noviembre de 2026'
+VERSION = '3.58.5'
+FECHA = 'Diciembre de 2026'
 
 PORTADA = {
     'institucion': 'HOSPITAL REGIONAL USHUAIA',
@@ -606,7 +606,21 @@ BLOQUES = [
 ]),
 
 # ─────────────────────────────────────────────────────────────── 14
-('h1', '14. Novedades de las versiones 3.12 a 3.42'),
+('h1', '14. Novedades de las versiones 3.12 a 3.58'),
+('h2', 'Versión 3.58.5 — Endoscopía de urgencia anotada en el Quirófano 1; la Pantalla de sala sin esperar a Admisión; el consentimiento que se volvía a pedir'),
+('ul', [
+    '**«↪ Pasar a Endoscopía».** Una VEDA, colonoscopía u otra endoscopía de urgencia anotada por error en un quirófano no tenía cómo llegar a Endoscopía: el/la Jefe/a de Endoscopía no podía tocarla (en Quirófanos manda la Jefatura de Quirófanos) y no era su dueño. Ahora, mientras no haya empezado, en su ficha aparece **«↪ Pasar a Endoscopía»**. La pasan el médico que la anotó, la Jefatura de Quirófanos o el/la Jefe/a de Endoscopía. Queda en la **Sala de Endoscopía a la misma hora**, sigue siendo urgencia, conserva lo que ya dictaminó Admisión, libera la franja del quirófano (y la cama, si tenía) y desde ese momento la gestiona la Jefatura de Endoscopía. Si la anotó otro médico, al/la Jefe/a se le pregunta **«¿Quién la hace?»**: con **«La hago yo»** queda a su nombre, y es quien confirma la Pausa e inicia la LVQ. Todo queda en el historial.',
+    '**La urgencia no espera a Admisión.** El botón naranja **«Pantalla de sala»** aparecía solo con el turno confirmado (con el OK de Admisión). Ahora en una urgencia o emergencia aparece desde que se anota, igual que **«Iniciar LVQ»**: de noche, el fin de semana o un feriado se empieza sin Admisión y el trámite se regulariza después. Al abrir la urgencia del día desde la grilla, **«Su próximo paso»** es **«Pantalla de sala · empezar»**, y el consentimiento dice «Urgencia: se puede generar después».',
+    '**En la urgencia el pase del paciente es optativo.** Si el paciente no tiene correo, el estudio se hace igual: la Pantalla de sala, la LVQ y el inicio no dependen del pase. Al guardar el consentimiento de una urgencia, la ventana del pase ya no se abre sola, y en «Lo que sigue» el pase figura como «Optativo en urgencia».',
+    '**La Pantalla de sala ya no queda escondida.** Tocada desde la ficha del turno se abría **detrás** de la ficha, y parecía que el botón no hacía nada. Ahora la ficha se cierra y la Pantalla de sala queda adelante.',
+    '**El consentimiento que el turno volvía a pedir.** Si el consentimiento se generaba desde la solapa **Consentimientos Informados** (sin entrar por el turno), quedaba guardado sin turno y el turno seguía diciendo **«Generar el consentimiento»**. Ahora, al guardarlo, la app lo ata sola al turno activo de ese paciente (por DNI) y avisa con un cartel; y los que ya estaban guardados sin turno se reconocen por DNI y fecha. Además, **«Imprimir / PDF»** también lo guarda en el registro (antes salía impreso pero sin registrar), y un consentimiento sin fecha de cirugía toma la del turno o la de hoy, para que vuelva a aparecer al entrar de nuevo.',
+]),
+('h2', 'Versión 3.58.4 — Un turno pasado de día no vuelve a la fecha vieja; el N.º de autorización desde el celular; firma de puño y letra después del estudio'),
+('ul', [
+    '**Un turno pasado a otro día no vuelve a la fecha anterior.** Cada guardado de un turno escribe el turno entero. Si un equipo (un teléfono, una tablet, una pantalla que quedó abierta) todavía tenía la copia de antes del cambio y la app la volvía a guardar sola —por ejemplo, al registrar que el paciente aceptó el consentimiento en su pase—, el turno volvía a la fecha vieja. Ahora cada copia sabe de qué versión salió: si el turno cambió después en otro equipo, la copia vieja se descarta, el equipo se pone al día y aparece el aviso **«Ese turno lo cambiaron recién desde otro equipo…»**. Si estaba haciendo un cambio, se repite. Además, las tareas automáticas esperan a tener los turnos de la base antes de guardar nada.',
+    '**N.º de autorización desde el celular.** En la orden de autorización, después de **«✓ Ya la mandé yo»**, Admisión y Egresos escribe el N.º que dio la obra social. En el teléfono, al tocar la casilla se abría el teclado y la ventana se volvía a dibujar: la casilla se vaciaba y el teclado se cerraba. Ahora se escribe sin cortes, y lo escrito no se pierde si la ventana se actualiza.',
+    '**Firma de puño y letra después del estudio.** El botón **«✍️ Firmar consentimiento»** de Ingresos del día seguía solo hasta que el turno quedaba **Realizado**. Ahora sigue hasta **3 días** después, para asentar la firma que faltó. La ventana avisa que el estudio ya se hizo, y el historial, la ficha y la constancia dicen **«firmada DESPUÉS del procedimiento»**.',
+]),
 ('h2', 'Versión 3.58.1 — Validar sin que quede girando; el servicio no cambia solo; las urgencias entran al parte; cirugía ambulatoria sin cama'),
 ('ul', [
     '**Cirugía sin internación: «🚶 Sin cama · ambulatoria».** En Ingresos del día, Admisión y Egresos puede marcar una cirugía programada que no se interna (por ejemplo, con **anestesia local**: ahí es el primer botón, resaltado). No lleva cama: deja de contar «sin cama» en Ingresos, en el aviso de Admisión y en la pantalla de la Jefatura, y lleva solo la pulsera, como las endoscopías. Queda en el historial quién la marcó. Si al final necesita internarse, **«↩ Necesita cama»** lo deshace (mientras no se operó). También desde la ficha.',
