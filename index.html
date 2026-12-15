@@ -10942,7 +10942,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.58.12';
+const APP_VERSION = '3.58.13';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -12243,6 +12243,8 @@ function estLabel(c) {
   if (k === 'realizada' && c && (esEndo(c) || esParto(c))) return `${estQueSeHizo(c)} — pendiente de cierre`;
   // 02-12 · Una urgencia recién anotada no está «pendiente» de nadie: espera que la hagan.
   if (c && c.urgencia && (k === 'pendiente' || k === 'validada')) return 'Urgencia anotada';
+  // 3.58.13 · Suspendida o caducada que ya tiene su turno nuevo: no está «Suspendida» a la espera de nada.
+  if (c && (k === 'suspendida' || k === 'caducada')) { const n = turnoSucesor(c); if (n) return diaDeGrilla(n) === diaDeGrilla(c) ? 'Cambio de hora' : 'Reprogramada'; }
   return e.label;
 }
 function estChip(c) {
@@ -20891,11 +20893,29 @@ function parteEndoCerrar() {
    el paciente sigue en el parte con su turno nuevo. Devuelve ese turno nuevo, si lo hay. */
 function turnoReprogramadoA(c) {
   if (!c || c.estado !== 'suspendida') return null;
+  return turnoSucesor(c);
+}
+/* 3.58.13 · Pedido de Claudio (15-12): Coronel (reprogramado ayer para hoy) y Maidana (le cambió la hora)
+   seguían en Mis solicitudes como «Suspendida» con «Reprogramar». El botón solo miraba la marca
+   `reprogramadaEn`, que se pone únicamente cuando el turno nuevo nace con «Reprogramar»; si el turno
+   nuevo se anotó de otra forma (turno nuevo a mano, o la marca no llegó a la base) quedaba suelto.
+   Ahora vale también: mismo paciente (DNI), misma práctica, turno nuevo anotado DESPUÉS del viejo
+   (id = momento en que se creó) y para ese día o más adelante. Sirve a la suspendida y a la caducada. */
+function turnoSucesor(c) {
+  if (!c || !['suspendida', 'caducada'].includes(c.estado)) return null;
   const vivo = (x) => x && x.id !== c.id && x.sala && !['suspendida', 'caducada', 'anticipada'].includes(x.estado);
   if (c.reprogramadaEn) { const n = DB.cirugias.find((x) => String(x.id) === String(c.reprogramadaEn)); if (vivo(n)) return n; }
   const dni = ciDni(c.paciente && c.paciente.dni);
-  if (!dni || !(c.suspension && c.suspension.causa === 'Reprogramada')) return null;
-  return DB.cirugias.find((x) => vivo(x) && ciDni(x.paciente && x.paciente.dni) === dni && (x.fecha || '') >= (c.fecha || '')) || null;
+  if (!dni) return null;
+  const mismoDni = (x) => vivo(x) && ciDni(x.paciente && x.paciente.dni) === dni && (x.fecha || '') >= (c.fecha || '');
+  if (c.estado === 'suspendida' && c.suspension && c.suspension.causa === 'Reprogramada') {
+    const n = DB.cirugias.find(mismoDni); if (n) return n;
+  }
+  const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  const pr = (x) => (x.practica && x.practica.p) || '';
+  const mismaPractica = (x) => (pr(c) && pr(x)) ? pr(c) === pr(x) : (!!norm(c.procedimiento) && norm(c.procedimiento) === norm(x.procedimiento));
+  return DB.cirugias.filter((x) => mismoDni(x) && mismaPractica(x) && Number(x.id) > Number(c.id))
+    .sort((a, b) => Number(a.id) - Number(b.id))[0] || null;
 }
 /* 3.58.12 · Skill FUNCIÓN (pedido de Claudio, 12-12: «que lo nuevo sea correlativo a todo»). Un turno
    suspendido solo para pasarlo a otro horario del MISMO día no fue una suspensión: fue un cambio de
@@ -21092,7 +21112,7 @@ function puedeReprogramarCaducada(c) {
   const u = usuarioActual();
   // 15-11 · También la SUSPENDIDA (pedido de Claudio): los datos del paciente quedan en el turno
   // suspendido y con «Reprogramar» vuelven a cargarse en una franja nueva, sin tipear de nuevo.
-  return !!(c && ['caducada', 'suspendida'].includes(c.estado) && !c.reprogramadaEn && u && !jefe && c.cirujanoEmail === u.email && programaCirugias(u));
+  return !!(c && ['caducada', 'suspendida'].includes(c.estado) && !c.reprogramadaEn && !turnoSucesor(c) && u && !jefe && c.cirujanoEmail === u.email && programaCirugias(u));
 }
 function reprogramarCaducada(id) {
   const c = DB.cirugias.find((x) => String(x.id) === String(id));
@@ -21431,8 +21451,10 @@ function accionesCirugia(c, rol, enFicha) {
     a.push(`<button class="btn btn-sm btn-blue" onclick="reprogramarCaducada(${c.id})">${ICONS.refresh} Reprogramar</button>`);
   }
   /* 11-11 · «Bajar el consentimiento» ya no va en la tarjeta: está en la ficha, junto al consentimiento. */
-  if (['caducada', 'suspendida'].includes(c.estado) && c.reprogramadaEn) {
-    a.push(`<button class="btn btn-sm btn-outline" onclick="openCirugia(${c.reprogramadaEn})">${ICONS.refresh} Ver el turno nuevo</button>`);
+  const sucesor = turnoSucesor(c);
+  if (sucesor || (['caducada', 'suspendida'].includes(c.estado) && c.reprogramadaEn)) {
+    const nid = sucesor ? sucesor.id : c.reprogramadaEn;
+    a.push(`<button class="btn btn-sm btn-outline" onclick="openCirugia(${esc(JSON.stringify(nid))})">${ICONS.refresh} Ver el turno nuevo${sucesor ? ` · ${esc(fmtFecha(sucesor.fecha))} ${esc(sucesor.horaProg || '')} h` : ''}</button>`);
   }
   if (jefe && (c.estado === 'caducada' || (c.estado === 'suspendida' && c.suspension && c.suspension.automatica))) {
     a.push(`<button class="btn btn-sm btn-outline" onclick="reabrirCierreTurno(${c.id})">${ICONS.refresh} Reabrir el turno</button>`);
@@ -22390,7 +22412,7 @@ function rcRecordatorios(add) {
     }
   });
   // 3.32.3 · Caducó por no tener los OK a tiempo: el cirujano tiene que reprogramarla.
-  DB.cirugias.filter((c) => c.reprogCama && c.reprogCama.estado === 'vencida' && c.estado === 'caducada' && !c.reprogramadaEn && (jefe || (u && c.cirujanoEmail === u.email))).forEach((c) => {
+  DB.cirugias.filter((c) => c.reprogCama && c.reprogCama.estado === 'vencida' && c.estado === 'caducada' && !c.reprogramadaEn && !turnoSucesor(c) && (jefe || (u && c.cirujanoEmail === u.email))).forEach((c) => {
     const t = c.reprogCama.vencida && c.reprogCama.vencida.t;
     if (t && ahora - new Date(t).getTime() > 7 * 864e5) return;
     const mio = !!(u && c.cirujanoEmail === u.email);
@@ -23962,7 +23984,7 @@ function autQueFalta(c) { return c.auth === 'NO AUTORIZADO' ? `la obra social o 
 function autRecordatorios(add) {
   const u = usuarioActual(), hoy = hoyISO();
   // 3.40.4 · Le dieron de baja un turno: se le avisa al médico, hasta que lo marque visto.
-  if (u) DB.cirugias.filter((c) => c.estado === 'caducada' && c.caducada && c.caducada.baja && !c.reprogramadaEn && c.cirujanoEmail === u.email && c.fecha >= sumarDias(hoy, -7) && !jefeDe(c)).forEach((c) => {
+  if (u) DB.cirugias.filter((c) => c.estado === 'caducada' && c.caducada && c.caducada.baja && !c.reprogramadaEn && !turnoSucesor(c) && c.cirujanoEmail === u.email && c.fecha >= sumarDias(hoy, -7) && !jefeDe(c)).forEach((c) => {
     add({ key: `aut-baja-${c.id}`, nivel: 'crit', notif: true, vista: 'mis', cirugia: c.id,
       titulo: `Se dio de baja su ${turnoNombre(c)} por falta de autorización`,
       texto: `${c.procedimiento} — ${c.paciente?.nombre || 's/d'} · ${fmtFecha(c.fecha)} ${c.horaProg || ''} h · ${c.quirofano || ''}. Lo decidió ${c.caducada.por}. Al paciente se le avisó por correo. Desde la ficha puede reprogramar el turno.`, cuando: fmtDT(c.caducada.t) });
