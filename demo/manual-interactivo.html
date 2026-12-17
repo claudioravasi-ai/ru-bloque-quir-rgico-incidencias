@@ -702,7 +702,9 @@ function scrCambioDia() {
     <div class="s-card k" style="--k:var(--cir)"><h4>${CASO.proc}</h4><p>${CASO.pac}</p><p>De: ${CASO.dia} · A: <b>el día nuevo que elige</b></p>
       <div class="reqs"><span class="ok">✓ Pase: muestra la fecha nueva (mismo QR)</span><span class="ok">✓ Correo a la paciente: «aceptá de nuevo tu consentimiento»</span><span>⏳ Consentimientos › Falta firmar</span></div>
       ${btn('cambiodia', '✓ Sí, pasarlo', 'ok')}</div>
-    <p class="nota">No hace falta reenviar el pase: «Reenviar el pase» solo sirve si la paciente perdió el primer correo.</p>`;
+    <p class="nota">No hace falta reenviar el pase: «Reenviar el pase» solo sirve si la paciente perdió el primer correo.</p>
+    <div class="s-card k" style="--k:var(--pac)"><h4>🎫 En la ventana del pase</h4><p>Debajo de «Enviado · fecha del primer envío» aparece ahora <b>«Aviso de cambio enviado · hoy, con la hora»</b>. Los primeros segundos dice «el aviso al paciente sale en unos segundos»; si el correo no sale, queda en rojo para avisarle por teléfono.</p></div>
+    <p class="nota">Si otro equipo tenía abierta la copia vieja del turno, ya no puede volver a ponerlo en el día anterior: no guarda y avisa «lo cambiaron recién desde otro equipo».</p>`;
 }
 function scrJefatura() {
   return `<div class="s-h"><div><b>Ahora te toca</b><small>Ordenado por urgencia: lo vencido y lo que opera antes</small></div></div>

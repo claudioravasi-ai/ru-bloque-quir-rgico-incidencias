@@ -10942,7 +10942,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.58.13';
+const APP_VERSION = '3.58.14';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -11940,7 +11940,13 @@ function cirMarcarNube(lista) {
 function cirEsVieja(actual, base, id) {
   if (!actual || base == null) return false;
   const m = Number(actual._m || 0);
-  return m > Number(base || 0) && !cirEsMio(id, m);
+  /* 3.58.14 · Pedido de Claudio (16-12): pasó una colonoscopía del 28/12 al 22/12 y, al cerrar y volver
+     a entrar, estaba otra vez el 28/12. Antes se preguntaba «¿la nube es MÁS NUEVA que lo que leí?»
+     comparando horas; pero la hora la pone cada equipo, y un equipo con el reloj adelantado o atrasado
+     (la tablet vieja, un teléfono sin hora automática) dejaba sellos fuera de orden: la copia vieja
+     pasaba por nueva y volvía a subir la fecha anterior. Ahora se pregunta «¿la nube sigue siendo la
+     MISMA versión que leí?»: si cambió por otro equipo, sea cual sea la hora, el guardado viejo no pasa. */
+  return m !== Number(base || 0) && !cirEsMio(id, m);
 }
 function cirViejaAviso() {
   if (Date.now() - cirViejaUlt < 20000) return;
@@ -11988,6 +11994,8 @@ function upsert(col, obj) {
   // 3.58.4 · De qué versión de la nube salió esta copia (antes de sellarla con la hora nueva).
   const base = col === 'cirugias' && obj ? obj._mNube : undefined;
   obj._m = ahoraServidor();
+  // 3.58.14 · Cada versión de un turno lleva un sello mayor que la que reemplaza, aunque el reloj de este equipo atrase.
+  if (col === 'cirugias' && base != null && obj._m <= Number(base || 0)) obj._m = Number(base || 0) + 1;
   const plano = JSON.parse(JSON.stringify(obj));
   // 1) memoria + localStorage (siempre, haya o no red)
   const i = DB[col].findIndex((x) => String(x.id) === String(obj.id));
@@ -13751,6 +13759,7 @@ function revisarRecordatorios() {
     ciEndoRepararGuardados();
     ciFechasRevisar();
     ciAceptacionesVigilar();
+    paseAvisosRetomar();   // 3.58.14
   }
   setTimeout(tomarAlEntrar, 900);
   // Los seis contadores del tablero abierto, si cambiaron.
@@ -14045,7 +14054,28 @@ function refreshView() {
   // Los reclamos sí se refrescan en vivo, salvo que haya un asunto o un mensaje
   // a medio escribir: un cambio de otro usuario en la nube no puede borrarlo.
   if (view === 'reclamos' && hayTextoCargado()) return;
+  const cinta = document.getElementById('ds-cinta'), cintaX = cinta ? cinta.scrollLeft : null;
   go(view, true);
+  calmarAnimaciones();
+  const cinta2 = document.getElementById('ds-cinta');
+  if (cinta2 && cintaX != null) cinta2.scrollLeft = cintaX;
+}
+/* 3.58.14 · Pedido de Claudio (16-12): en Mis solicitudes y en Programación Diaria «titilan los días
+   y se cambian entre uno y otro sin que haga nada». Causa: cada vez que cualquier equipo del hospital
+   guarda algo, la base avisa y la pantalla se vuelve a dibujar; con cada dibujo, los días (y las
+   tarjetas) repetían su animación de entrada —aparecer, subir, deslizarse—, una y otra vez.
+   Ahora, cuando la pantalla se redibuja sola por datos que llegaron, lo que entra con animación
+   aparece directamente en su lugar. Las animaciones siguen al navegar o al tocar un día; las que
+   laten siempre (el punto verde «Hoy», «Volver a hoy») siguen latiendo. */
+function calmarAnimaciones(raiz) {
+  const r = raiz || $('main');
+  if (!r || typeof r.getAnimations !== 'function') return;
+  try {
+    r.getAnimations({ subtree: true }).forEach((a) => {
+      const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+      if (t && t.iterations !== Infinity && t.endTime !== Infinity) a.finish();
+    });
+  } catch (e) {}
 }
 
 /* ================= DIÁLOGOS PROPIOS DE LA APP =================
@@ -30588,6 +30618,7 @@ function tickGrilla() {
   const abiertos = [...document.querySelectorAll('.overlay.open')].filter((ov) => !esOverlayFijo(ov));
   if (abiertos.length) return;
   renderProgDiaria();
+  calmarAnimaciones();   // 3.58.14 · el repaso de cada minuto no hace «titilar» la pantalla
 }
 
 function renderProgDiaria() {
@@ -37255,11 +37286,31 @@ function portalVigilarDatos(c) {
     portalAvisarCambio(x, 'datos', q);
   }, PASE_AVISO_MS);
 }
+/* 3.58.14 · El aviso de cambio espera unos segundos para juntar los cambios de un mismo guardado.
+   Si la app se cerraba antes, el correo no salía hasta que alguien volviera a guardar ese turno.
+   Ahora, al abrir la app, el médico del turno o la Jefatura que corresponde lo retoma (una vez). */
+const paseAvisosRetomados = new Set();
+function paseAvisosRetomar() {
+  const u = usuarioActual();
+  if (!u && !jefe) return;
+  const hoy = hoyISO();
+  (DB.cirugias || []).forEach((c) => {
+    if (c._pub || !c.pase || !c.pase.token || c.pase.caducado || !c.pase.envio || !c.pase.envio.ok || !c.pase.datos) return;
+    if (!c.fecha || c.fecha < hoy || !['pendiente', 'validada', 'confirmada'].includes(c.estado) || rcActivo(c)) return;
+    const mio = (u && c.cirujanoEmail === u.email) || (jefe && !esEndo(c)) || (esEndo(c) && u && esJefeEndo(u));
+    if (!mio || paseAvisosRetomados.has(String(c.id)) || !paseCamposCambiados(c).length) return;
+    paseAvisosRetomados.add(String(c.id));
+    portalVigilarDatos(c);
+  });
+}
 async function portalAvisarCambio(c, que, campos) {
   if (!c.pase || !c.pase.envio || !c.pase.envio.ok || c.pase.caducado) return;
   let res = { ok: true };
   if (cloudOn) { try { res = await portalServicio({ accion: 'avisarCambio', token: c.pase.token, que }); } catch (e) { res = { error: 'red' }; } }
   const ok = !!(res && res.ok), tema = que === 'ci' ? 'cambió el consentimiento y debe aceptarlo de nuevo' : `cambiaron datos del turno (${(campos || []).join(', ')})`;
+  // 3.58.14 · Queda anotado en el pase: su ventana muestra el último aviso, no solo el primer envío.
+  c.pase.ultAviso = { t: nowDT(), que: que === 'ci' ? 'ci' : 'datos', q: que === 'ci' ? [] : (campos || []), ok };
+  setTimeout(() => { const caja = $('pase-envio'); if (caja && String(paseId) === String(c.id)) caja.innerHTML = paseEnvioHtml(c); }, 0);
   pushHist(c, ok ? `Se le avisó por correo al paciente que ${tema}` : `No se pudo avisar por correo al paciente que ${tema}: se actualizó su pase, pero conviene avisarle por teléfono`);
   upsert('cirugias', c);
   if (typeof toastTurno === 'function') toastTurno(ok ? `Se le avisó al paciente: ${tema}` : 'No se pudo enviar el aviso al paciente: avísele por teléfono', ok ? '#7c3aed' : '#b45309');
@@ -38980,9 +39031,30 @@ function paseEnvioHtml(c, enviando) {
   if (e.ok) {
     const L = e.lleva || paseLleva(c);
     return `<div class="pase-envio ok" role="status">${ico(ICONS.checkCircle || ICONS.check, 22)}<span><b>Enviado a ${esc(e.a || mail)} · ${esc(fmtDT(e.t))}${e.auto ? ' (automático)' : ''}</b>
-      <small>El correo llevó:</small><ul class="pase-lleva">${L.map((x) => `<li>✓ ${esc(x)}</li>`).join('')}</ul></span></div>`;
+      <small>El correo llevó:</small><ul class="pase-lleva">${L.map((x) => `<li>✓ ${esc(x)}</li>`).join('')}</ul></span></div>${paseAvisoHtml(c)}`;
   }
   return `<div class="pase-envio err" role="alert">${ico(ICONS.alertTri, 22)}<span><b>No se pudo enviar el pase</b><small>${esc(PASE_ENVIO_ERR[e.err] || PASE_ENVIO_ERR.red)}${e.det ? ' (' + esc(e.det) + ')' : ''}</small></span></div>`;
+}
+/* 3.58.14 · Pedido de Claudio (16-12): pasó una colonoscopía del 28/12 al 22/12 y el pase seguía
+   diciendo «Enviado · 03/12», como si nadie le hubiera avisado. El pase entero no se vuelve a mandar
+   (el QR y el código siguen sirviendo y ya muestran la fecha nueva): sale un correo corto «cambiaron
+   datos de tu turno, entrá a tu pase». Ese correo ahora se ve acá, con fecha y hora, o como
+   pendiente mientras se junta el cambio (unos segundos). */
+function paseCamposTexto(L) {
+  const x = (L || []).map((k) => 'la ' + String(k).toLowerCase().replace(/^médico\/a$/, 'médico/a').replace(/^lugar$/, 'sala'));
+  const y = x.map((t) => t.replace(/^la (procedimiento|médico\/a)$/, 'el $1'));
+  return y.length > 1 ? y.slice(0, -1).join(', ') + ' y ' + y[y.length - 1] : (y[0] || 'el turno');
+}
+function paseAvisoHtml(c) {
+  const p = c.pase || {}, a = p.ultAviso;
+  const pend = !!(p.envio && p.envio.ok && !p.caducado && p.datos && !rcActivo(c) && paseCamposCambiados(c).length);
+  if (pend) return `<div class="pase-envio va" role="status"><span class="pase-vuela">${ico(ICONS.send, 20)}</span><span><b>Cambió ${esc(paseCamposTexto(paseCamposCambiados(c)))}: el aviso al paciente sale en unos segundos</b>
+    <small>Le llega un correo corto para que entre a su pase, que ya muestra lo nuevo. No hace falta reenviar el pase.</small></span></div>`;
+  if (!a) return '';
+  const que = a.que === 'ci' ? 'cambió el consentimiento y tiene que aceptarlo de nuevo' : `cambió ${paseCamposTexto(comoLista(a.q))}`;
+  return a.ok
+    ? `<div class="pase-envio ok" role="status">${ico(ICONS.checkCircle || ICONS.check, 22)}<span><b>Aviso de cambio enviado · ${esc(fmtDT(a.t))}</b><small>Se le avisó por correo que ${esc(que)}. Su pase ya lo muestra.</small></span></div>`
+    : `<div class="pase-envio err" role="alert">${ico(ICONS.alertTri, 22)}<span><b>No salió el aviso de cambio · ${esc(fmtDT(a.t))}</b><small>El pase ya muestra lo nuevo, pero el correo de aviso no salió: avísele por teléfono o toque «Reenviar el pase por correo».</small></span></div>`;
 }
 /* Antes de pedir el envío, la foto y lo privado del pase tienen que estar en la
    base: el servicio lee el correo de ahí, nunca del navegador. */
