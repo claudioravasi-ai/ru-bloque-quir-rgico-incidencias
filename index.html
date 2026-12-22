@@ -3925,7 +3925,7 @@
   .au-ir.au-apagado, .au-ir:disabled { opacity: .5; filter: saturate(.25); cursor: not-allowed; transform: none; animation: none; font-size: .86rem; }
   .au-ir.ok { background: linear-gradient(120deg, #059669, #10b981); animation: none; }
   .au-ir.no { background: linear-gradient(120deg, #be123c, #f43f5e); animation: none; }
-  @media (max-width: 520px) { .au-ficha { grid-template-columns: 1fr 1fr; } .au-ops { grid-template-columns: 1fr; } .au-op { flex-direction: row; align-items: center; } .au-op > span { flex: 1; }
+  @media (max-width: 520px) { .au-ficha { grid-template-columns: 1fr 1fr; } .au-ops { grid-template-columns: 1fr; } .au-op { flex-direction: row; align-items: center; } .au-op > span:last-child { flex: 1; } .au-op-i { flex: none; }
     .au-acc { flex-direction: column-reverse; } }
   @media (prefers-reduced-motion: reduce) { .au-hero, .au-hero::before, .au-hero::after, .au-kick i, .au-ir { animation: none; } .au-op, .au-op-i { transition: none; } }
 
@@ -5378,7 +5378,79 @@
   .pra-mes-n { position: absolute; right: 0; top: 50%; transform: translateY(-50%); min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px; background: #10b981; color: #fff; font-size: .62rem; font-style: normal; font-weight: 800; display: grid; place-items: center; pointer-events: none; }
   .pra-mes p { margin: 8px 0 0; text-align: center; font-size: .72rem; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .pra-cal, .pra-cal-t, .pra-w-bar i, .pra-mes, .pra-mes-f button { animation: none; } .pra-cinta { scroll-behavior: auto; } }
+  /* ================= 3.58.15 · Esperando los datos reales ================= */
+  #ses-aviso { display: flex; align-items: center; gap: 10px; margin: 10px 14px 0; padding: 10px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); color: var(--ink); font-size: .88rem; line-height: 1.35; }
+  #ses-aviso > span:not(.ses-gira):not(.ses-i) { flex: 1; min-width: 0; } #ses-aviso .btn { flex: none; }
+  .ses-gira { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--line); border-top-color: #0d9488; animation: ses-g 1s linear infinite; }
+  @keyframes ses-g { to { transform: rotate(360deg); } }
+  .ses-i { flex: none; font-size: 1.3rem; }
+  .ses-esp { display: grid; gap: 10px; }
+  .ses-esp-c { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 18px 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
+  .ses-esp-c > div { flex: 1 1 200px; } .ses-esp-c b { font-size: 1.05rem; } .ses-esp-c p { margin: 3px 0 0; color: var(--muted); font-size: .88rem; } .ses-esp-c .btn { min-height: 48px; flex: 1 1 200px; justify-content: center; }
+  .ses-h { display: block; height: 84px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); animation: ses-l 1.4s ease-in-out infinite alternate; }
+  @keyframes ses-l { from { opacity: .45; } to { opacity: .9; } }
+  @media (prefers-reduced-motion: reduce) { .ses-h { animation: none; } .ses-gira { animation-duration: 3s; } }
   /* ================= 3.27 · Ingresos del día (Admisión) ================= */
+  /* 3.60 · Admisión simple: un paciente, un botón */
+  .ia { --ia-v: #0f766e; --ia-g: #166534; --ia-a: #9a3412; max-width: 720px; margin: 0 auto; padding-bottom: 24px; }
+  .ia button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; min-height: 48px; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .ia button:focus-visible, .ia-tabs button:focus-visible, .ia input:focus-visible { outline: 3px solid #0d9488; outline-offset: 2px; }
+  .ia ul, .ia ol { list-style: none; margin: 0; padding: 0; }
+  .ia-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .ia-cab h1 { margin: 0 12px 8px 0; font-size: 1.7rem; line-height: 1.1; }
+  .ia-dias { display: grid; grid-template-columns: auto auto minmax(0, 150px); grid-gap: 6px; margin-bottom: 8px; }
+  .ia-dias button { padding: 0 16px; border-radius: 12px; font-weight: 700; background: var(--card); border: 1px solid var(--line); }
+  .ia-dias input { min-width: 0; width: 100%; height: 48px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
+  .ia .ia-dias [aria-pressed="true"], .ia-dias input.on { background: #134e4a; border-color: #134e4a; color: #fff; }
+  .ia-dias input.on { color-scheme: dark; }
+  .ia-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 4px; padding: 4px; margin: 0 0 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+  .ia-tabs button { font: inherit; border: 0; background: none; color: var(--ink); cursor: pointer; min-height: 48px; border-radius: 12px; font-weight: 700; font-size: .95rem; line-height: 1.15; padding: 6px 4px; }
+  .ia-tabs [aria-pressed="true"] { background: #0f766e; color: #fff; }
+  .ia-env { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 14px; margin-bottom: 14px; border-radius: 14px; background: #fef3c7; color: #713f12; font-weight: 600; font-size: .92rem; }
+  .ia-env button { flex: none; margin-left: 10px; padding: 0 18px; border-radius: 10px; background: #92400e; color: #fff; font-weight: 700; }
+  .ia-sec h2 { margin: 18px 2px 4px; font-size: 1rem; } .ia-sec h2 span { color: var(--muted); font-weight: 600; margin-left: 4px; }
+  .ia-otros { margin-top: 26px; border-top: 1px solid var(--line); }
+  .ia .ia-fila { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(64px, auto); grid-gap: 10px; align-items: center; width: 100%; text-align: left; padding: 12px 4px; border-bottom: 1px solid var(--line); min-height: 64px; }
+  .ia-fila time { font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums; } .ia-fila time small { display: block; font-size: .8rem; font-weight: 700; color: var(--muted); }
+  .ia-fila span { min-width: 0; } .ia-fila b { display: block; font-size: 1.08rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .ia-fila span small { display: block; color: var(--muted); font-size: .86rem; line-height: 1.3; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ia-fila em { font-style: normal; font-weight: 800; font-size: .92rem; line-height: 1.2; text-align: right; max-width: 116px; color: var(--ia-v); }
+  .ia-fila.ya em { color: var(--ia-a); } .ia-fila.esp em { color: var(--muted); font-weight: 600; } .ia-fila.ok em { color: var(--ia-g); }
+  .ia-fila[aria-expanded="true"] { border-bottom-color: transparent; }
+  .ia-carta { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px 16px 10px; margin: 4px 0 16px; text-align: center; }
+  .ia-cuando { margin: 0; color: var(--ia-v); font-weight: 600; } .ia-carta h2 { margin: 6px 0 8px; font-size: clamp(1.5rem, 6.5vw, 2.1rem); line-height: 1.1; overflow-wrap: anywhere; }
+  .ia-dato { margin: 2px 0; color: var(--muted); font-size: 1rem; line-height: 1.4; } .ia-dato b { color: var(--ink); }
+  .ia .ia-pasos { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-gap: 3px; margin: 20px auto; max-width: 440px; padding-right: 26px; }
+  .ia .ia-pasos::after { content: ""; position: absolute; right: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; border: 6px solid var(--line); box-sizing: border-box; background: var(--card); transition: border-color .3s; }
+  .ia .ia-pasos.fin::after { border-color: #15803d; }
+  .ia-pasos li { font-size: .84rem; font-weight: 600; line-height: 1.2; color: var(--muted); }
+  .ia-pasos i { position: relative; overflow: hidden; display: block; height: 26px; margin-bottom: 7px; background: var(--line); color: #fff; font-style: normal; font-weight: 800; font-size: 14px; line-height: 26px; }
+  .ia-pasos li:first-child i { border-radius: 13px 0 0 13px; }
+  .ia-pasos .ok i { background: #15803d; } .ia-pasos .ok { color: var(--ia-g); } .ia-pasos .act { color: var(--ink); font-weight: 800; }
+  .ia-pasos .ya.act i { background: repeating-linear-gradient(115deg, #ea580c 0 9px, #f97316 9px 18px); }
+  .ia-pasos .nuevo i { animation: ia-llena .7s ease-out both; }
+  @keyframes ia-llena { from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); } to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
+  .ia-hoy { margin: 0 2px 8px; } .ia-hoy p { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 6px; } .ia-hoy b { font-size: 1.15rem; } .ia-hoy span { color: var(--ia-a); font-weight: 700; }
+  .ia-barra { display: flex; height: 12px; border-radius: 6px; overflow: hidden; } .ia-barra i { flex: 1; margin-right: 2px; background: var(--line); } .ia-barra i:last-child { margin-right: 0; } .ia-barra .ok { background: #15803d; } .ia-barra .ya { background: #ea580c; }
+  .ia-sug { display: flex; max-width: 360px; height: 60px; margin: 0 auto 12px; align-items: center; justify-content: center; } .ia-sug p { margin: 0; text-align: center; color: var(--muted); font-size: .95rem; }
+  .ia .ia-sug button { flex: 1 1 0; min-width: 0; height: 60px; margin: 0 3px; padding: 4px 10px; border-radius: 14px; background: #ccfbf1; color: #134e4a; } .ia-sug b, .ia-sug small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ia-sug small { font-size: .88rem; }
+  @media (prefers-reduced-motion: reduce) { .ia-pasos .nuevo i { animation: none; } }
+  .ia-oc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .ia .ia-gr { display: block; width: 100%; min-height: 64px; border-radius: 18px; background: #0f766e; color: #fff; font-size: 1.2rem; font-weight: 800; line-height: 1.2; padding: 12px 16px; }
+  .ia .ia-gr:hover { background: #115e59; } .ia .ia-gr:active { transform: scale(.985); }
+  .ia-nota { margin: 0 0 10px; color: var(--muted); font-size: .92rem; } .ia-gr + .ia-nota { margin: 10px 0 0; }
+  .ia-esp, .ia-ok { border-radius: 18px; padding: 14px 16px; } .ia-esp { background: var(--bg, #f1f5f9); border: 1px solid var(--line); } .ia-ok { background: #dcfce7; color: #14532d; }
+  .ia-esp b, .ia-esp span, .ia-ok b, .ia-ok span { display: block; } .ia-esp b, .ia-ok b { font-size: 1.15rem; }
+  .ia .ia-ch { display: block; width: 100%; color: var(--muted); font-weight: 700; margin-top: 4px; } .ia .ia-sig { color: var(--ia-v); }
+  .ia-mas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 8px; margin: 2px 0 8px; } .ia-mas button { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; font-weight: 600; font-size: .95rem; line-height: 1.2; }
+  .ia-guia { text-align: center; margin: 6px 0 12px; font-size: 1.02rem; } .ia-fin { text-align: center; margin: 0 0 10px; padding: 10px 14px; border-radius: 14px; background: #dcfce7; color: #14532d; font-weight: 700; }
+  .ia-vacio { text-align: center; margin: 14px 0; padding: 26px 16px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); color: var(--muted); } .ia-vacio b { display: block; font-size: 1.25rem; color: var(--ink); margin-bottom: 4px; } .ia-vacio.ok b { color: var(--ia-g); }
+  .ia-dni { display: grid; grid-template-columns: repeat(3, 58px); grid-gap: 10px; justify-content: center; margin: 0 0 14px; } .ia-dni i { height: 64px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); font-style: normal; font-weight: 800; font-size: 1.9rem; line-height: 60px; text-align: center; } .ia-dni i.v { border-color: #0f766e; }
+  .ia-tec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 8px; max-width: 360px; margin: 0 auto; } .ia .ia-tec button { min-height: 58px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); font-size: 1.45rem; font-weight: 700; } .ia .ia-tec button:active { background: var(--line); } .ia .ia-tec button:last-child { font-size: 1rem; } .ia .ia-tec button:disabled { opacity: .45; cursor: default; }
+  .ia-ape { display: block; max-width: 360px; margin: 18px auto 12px; font-weight: 700; } .ia-ape input { display: block; width: 100%; height: 50px; margin-top: 6px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 16px; }
+  .ia-pie { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 8px; margin-top: 24px; border-top: 1px solid var(--line); } .ia .ia-pie button { color: var(--muted); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 360px) { .ia .ia-fila { grid-template-columns: 48px minmax(0, 1fr) minmax(58px, 88px); grid-gap: 8px; } .ia-tabs button { font-size: .88rem; } .ia-pasos li { font-size: .76rem; letter-spacing: -.01em; } .ia-pasos .act { font-weight: 700; } .ia-carta { padding-left: 9px; padding-right: 9px; } }
+  body[data-tema="noche"] .ia { --ia-v: #5eead4; --ia-g: #86efac; --ia-a: #fdba74; }
   .ing-sec { border-radius: 18px; background: var(--card); border: 1px solid var(--line); padding: 10px; margin-bottom: 14px; }
   .ing-sec > header { display: flex; align-items: baseline; gap: 10px; margin: 2px 4px 8px; } .ing-sec > header b { font-size: 1rem; } .ing-sec > header span { color: var(--muted); font-size: .8rem; } .ing-sec em { color: #b91c1c; font-style: normal; font-weight: 800; }
   @media (max-width: 640px) { .ing-sec > header { flex-direction: column; gap: 2px; } }
@@ -10942,7 +11014,7 @@ const BLOQUE = {
 /* Versión publicada. Al subir cambios a GitHub hay que incrementarla acá y en
    la constante VERSION de sw.js: es lo que dispara la actualización automática
    en los dispositivos que ya tienen la app instalada. */
-const APP_VERSION = '3.58.14';
+const APP_VERSION = '3.60.0';
 
 /* ================= ANATOMÍA PATOLÓGICA ================= */
 const TIPOS_MUESTRA = [
@@ -11364,7 +11436,9 @@ function tableroSinSesion() {
   tableroAplicar();
 }
 function suscribirTablero() {
-  firebase.database().ref('tablero').on('value', (sn) => {
+  const rt = firebase.database().ref('tablero');
+  rt.off('value');   // 3.58.15 · nunca dos escuchas
+  rt.on('value', (sn) => {
     tablero = sn.val() || {};
     tabLeido = true;
     try { localStorage.setItem(TAB_KEY, JSON.stringify(tablero)); } catch (e) {}
@@ -11561,6 +11635,7 @@ async function verificarCredencial(correo, clave) {
    Dirección, porque necesitan que las reglas de la base los reconozcan para
    poder leer lo que solo ellos pueden leer. */
 async function entrarComoRol(correo, clave) {
+  await paseAsentado();   // 3.58.15
   const cred = await firebase.auth().signInWithEmailAndPassword(String(correo).trim(), clave);
   const rol = await rolDelCorreo(cred.user.email);
   if (!rol) {
@@ -11600,6 +11675,12 @@ async function volverAlPaseAnonimo() {
    dispositivo sin red— la app NO se traba: sigue trabajando contra la copia
    local, que es justamente para lo que existe, y vuelve a intentarlo en la
    próxima apertura. */
+let paseEnCurso = null;   // 3.58.15 · el pedido del pase anónimo que todavía no contestó
+/* 3.58.15 · Con señal mala, el pase anónimo pedido al abrir podía llegar DESPUÉS de que la persona ingresó
+   y pisarle la cuenta. Quien ingresa espera a que ese pedido termine (6 s como mucho). */
+function paseAsentado() {
+  return paseEnCurso ? Promise.race([paseEnCurso, new Promise((r) => setTimeout(r, 6000))]) : Promise.resolve();
+}
 function identificarseEnLaNube() {
   if (typeof firebase === 'undefined' || !firebase.auth) return Promise.resolve(false);
   let auth;
@@ -11613,16 +11694,20 @@ function identificarseEnLaNube() {
     setTimeout(() => terminar(false), 4000);
     const off = auth.onAuthStateChanged((u) => {
       if (typeof off === 'function') off();
-      if (u) return terminar(true);   // ya traía pase de una apertura anterior
-      auth.signInAnonymously()
-        .then(() => terminar(true))
+      // 3.58.15 · Si el pase llega pasado el plazo, la base ya había dicho que no a todo: se vuelve a escuchar.
+      const llego = () => { if (resuelto) reescuchar(); else terminar(true); };
+      if (u) return llego();   // ya traía pase de una apertura anterior
+      paseEnCurso = auth.signInAnonymously()
+        .then(llego)
         .catch((e) => {
           console.warn('HRU Quirófanos: sin pase de la nube —', e && (e.code || e.message));
           terminar(false);
-        });
+        })
+        .then(() => { paseEnCurso = null; });
     });
   });
 }
+function reescuchar() { if (!tabLeido) suscribirTablero(); resuscribir(); }
 
 async function initStore(onReady) {
   loadCola();
@@ -11669,6 +11754,7 @@ async function initStore(onReady) {
       if (--pending === 0) { clearTimeout(guarda); listo(); }
     }));
     suscribirFirmas();   // 3.52.2 · la firma de cada médico
+    if (conSesionApp()) sesVigilar();   // 3.58.15 · se reabrió con la sesión puesta
     // Los seis contadores del tablero abierto: nodo aparte, sin datos de nadie.
     suscribirEstadisticasPublicas();
   });
@@ -11702,12 +11788,99 @@ function sesionAlDia() {
         crudoCol.cirugias = sn.val();
         DB.cirugias = cirMarcarNube(sn.val() ? Object.values(sn.val()).filter(Boolean) : []);
         tabListas.add('cirugias'); saveLocal('cirugias'); refreshView();
-      }).catch(() => {});
+      }).catch((e) => { if (esNegado(e)) sesNegado(); });
     } catch (e) {}
   }
   if (hubo) { refreshView(); tableroPedir(); }
   return hubo;
 }
+/* ================= 3.58.15 · NUNCA MÁS «s/d» =================
+   Pedido de Claudio (22-12): en el celular, Admisión entró a Ingresos del día y no salían los nombres
+   de los pacientes ni el botón para firmar con el dedo; en la computadora, sí. Causa: hasta que llegan
+   los datos reales se seguía viendo la copia pública del tablero, que a propósito no tiene nombre, obra
+   social ni firma. Con buena conexión dura un instante; con poca señal duraba mucho, y si la base no
+   contestaba o decía que no, quedaba así para siempre y sin aviso.
+   Ahora: (1) lo de hoy y mañana se pide primero, solo eso, que es liviano; (2) mientras falta, Ingresos
+   dice «Trayendo los pacientes…» en vez de mostrar fichas sin nombre; (3) si la base dice que no, se
+   reintenta tres veces y después queda el botón «Reintentar»; (4) si el teléfono perdió la cuenta, pide
+   volver a ingresar. No hay ningún reloj permanente: todo termina cuando llegan los datos. */
+const ses = { neg: 0, lenta: false, hoy: false, tLenta: null, tNeg: null };
+function sesConRol() { return !!(admis || secre || jefe); }
+/* La Dirección mira con el pase anónimo (no lee turnos): para ella no hay nada que esperar. */
+function sesEspera() { return cloudOn && !!(sessionStorage.getItem('hru_user') || jefe || admis || jefenf || secre) && !tabListas.has('cirugias'); }
+function sesSinCuenta() {
+  if (!sesEspera() || !nubeLista || !conectado || !sesConRol()) return false;
+  try { const u = firebase.auth().currentUser; return !u || u.isAnonymous; } catch (e) { return false; }
+}
+function sesFaltan() { return sesEspera() && (sesSinCuenta() || !(DB.cirugias || []).some((c) => !c._pub) || (DB.cirugias || []).some((c) => c._pub)); }
+/* ¿Se puede mostrar ya este día? Lo de hoy y mañana llega antes que el resto. */
+function sesDiaListo(d) { return !sesFaltan() || (ses.hoy && !sesSinCuenta() && d >= hoyISO() && d <= sumarDias(hoyISO(), 1)); }
+function sesFin() {
+  clearTimeout(ses.tLenta); clearTimeout(ses.tNeg); ses.tLenta = ses.tNeg = null;
+  ses.neg = 0; ses.lenta = false; ses.hoy = false; sesPintar();
+}
+function sesVigilar() {
+  if (!sesFaltan()) { sesFin(); return; }
+  clearTimeout(ses.tLenta);
+  ses.lenta = false;
+  ses.tLenta = setTimeout(() => { ses.tLenta = null; if (sesFaltan()) { ses.lenta = true; sesPintar(); refreshView(); } }, 8000);
+  sesPintar();
+}
+/* La base dijo que no aunque hay sesión (el permiso de la cuenta todavía no le había llegado). */
+function sesNegado() {
+  if (!sesEspera() || ses.tNeg) return;
+  if (sesSinCuenta() || ses.neg >= 3) { ses.lenta = true; sesPintar(); refreshView(); return; }
+  ses.tNeg = setTimeout(() => { ses.tNeg = null; if (sesEspera()) sesPedir(); }, [1500, 4000, 9000][ses.neg++]);
+}
+function sesPedir() {
+  sesRapido();
+  TAB_COLS.forEach((col) => { if (!tabListas.has(col)) suscribirCol(col, null); });
+}
+function sesReintentar() {
+  ses.neg = 0; clearTimeout(ses.tNeg); ses.tNeg = null;
+  sesVigilar(); refreshView();
+  let p = Promise.resolve();
+  try { const u = firebase.auth().currentUser; if (u) p = u.getIdToken(true).catch(() => {}); } catch (e) {}
+  p.then(() => { if (sesEspera()) sesPedir(); });
+}
+function sesReingresar() { if (secre && !admis && !jefe) openSecreModal(); else if (jefe && !admis) openJefeModal(); else openAdmisModal(); }
+/* Hoy y mañana, para que Admisión pueda empezar enseguida. */
+function sesRapido() {
+  if (!admis || !sesEspera() || 'cirugias' in crudoCol) return;
+  const a = hoyISO(), b = sumarDias(a, 1);
+  try {
+    const q = (col, campo) => firebase.database().ref(col).orderByChild(campo).startAt(a).endAt(b).once('value');
+    Promise.all([q('cirugias', 'fecha'), q('consentimientos', 'fechaCx')]).then(([sc, si]) => {
+      if (!admis || !sesEspera()) return;
+      const L = cirMarcarNube(sc.val() ? Object.values(sc.val()).filter(Boolean) : []);
+      DB.cirugias = (DB.cirugias || []).filter((c) => c._pub ? !(c.fecha >= a && c.fecha <= b) : !L.some((x) => String(x.id) === String(c.id))).concat(L);
+      if (!tabListas.has('consentimientos') && si.val()) DB.consentimientos = Object.values(si.val()).filter(Boolean);
+      ses.hoy = true; sesPintar(); if (nubeLista) refreshView();
+    }).catch(() => {});   // si dice que no, la escucha principal también lo dice y reintenta
+  } catch (e) {}
+}
+function sesTexto() {
+  if (sesSinCuenta()) return { i: '🔑', t: 'Este teléfono perdió la sesión', d: 'Por eso no puede traer los nombres. Vuelva a ingresar con la cuenta del sector.', b: '<button type="button" class="btn btn-blue" onclick="sesReingresar()">Volver a ingresar</button>' };
+  if (ses.lenta) return { i: '📶', t: conectado ? 'Está tardando más de lo normal' : 'Sin conexión', d: 'Acérquese al wifi o a un lugar con señal. Los datos no se perdieron.', b: '<button type="button" class="btn btn-blue" onclick="sesReintentar()">↻ Reintentar</button>' };
+  return { i: '', t: 'Trayendo los pacientes…', d: 'Los nombres y la firma aparecen en unos segundos.', b: '' };
+}
+/* En Ingresos y Autorizados: la espera ocupa el lugar de las fichas. */
+function sesEsperaHTML() {
+  const x = sesTexto();
+  return `<section class="ses-esp" role="status"><div class="ses-esp-c">${x.i ? `<span class="ses-i" aria-hidden="true">${x.i}</span>` : '<span class="ses-gira" aria-hidden="true"></span>'}<div><b>${x.t}</b><p>${x.d}</p></div>${x.b}</div>
+    ${x.b ? '' : '<i class="ses-h"></i><i class="ses-h"></i><i class="ses-h"></i>'}</section>`;
+}
+/* En las demás pantallas: una franja arriba de todo. */
+function sesPintar() {
+  const m = $('main'); if (!m || !m.parentElement) return;
+  let o = $('ses-aviso');
+  const propia = !(jefe && !admis) && ['ingresos', 'autorizados'].includes(view) && !sesDiaListo(view === 'ingresos' ? (ingDia || hoyISO()) : '');
+  if (!sesFaltan() || propia) { if (o) o.remove(); return; }
+  if (!o) { o = document.createElement('div'); o.id = 'ses-aviso'; o.setAttribute('role', 'status'); m.parentElement.insertBefore(o, m); }
+  const x = sesTexto(), parcial = ses.hoy && !x.b && view === 'ingresos';
+  o.innerHTML = `${x.i ? `<span class="ses-i" aria-hidden="true">${x.i}</span>` : '<span class="ses-gira" aria-hidden="true"></span>'}<span><b>${parcial ? 'Hoy y mañana ya están.' : x.t}</b> ${parcial ? 'Trayendo los otros días…' : x.b ? x.d : ''}</span>${x.b.replace('btn ', 'btn btn-sm ')}`;
+}
+window.addEventListener('online', () => { if (sesFaltan() && nubeLista) sesReintentar(); });
 /* Deja de escuchar una colección. */
 function soltarCol(col) {
   tabListas.delete(col);
@@ -11780,6 +11953,7 @@ function suscribirCol(col, alPrimero) {
     if (!denegado) { conectado = false; pintarConexion(); }
     if (TAB_COLS.includes(col) && !conSesionApp()) { tableroAplicar(); if (!alPrimero && nubeLista) refreshView(); }
     if (first) { first = false; if (alPrimero) alPrimero(); }
+    if (denegado && TAB_COLS.includes(col) && conSesionApp()) sesNegado();   // 3.58.15
   });
 }
 
@@ -11861,6 +12035,7 @@ async function ciDocAsegurar(c) {
    ahora permitirse, y al revés. */
 function resuscribir() {
   if (!cloudOn || typeof firebase === 'undefined' || !firebase.apps.length) return;
+  sesRapido();   // 3.58.15 · primero lo de hoy y mañana (liviano); después, todo lo demás
   if (!conSesionApp()) { tableroSinSesion(); histOlvidar(); }   // 3.36 · al salir no queda la copia con datos de pacientes
   /* 3.57 · Antes se soltaba y se volvía a pedir TODO en cada entrada o salida de una cuenta
      (cada vez, la base entera de nuevo). Ahora solo se piden las colecciones que no se están
@@ -13715,8 +13890,10 @@ function calcRecordatorios() {
    es una apertura de la app, así que si tiene avisos sin ver le suena el tono
    una vez, igual que a quien abre la app desde cero. */
 function cambioDeIdentidad(entra) {
+  paPintar();   // 3.59 · las respuestas de la cuenta anterior no quedan a la vista
   if (entra && pulseraPend) setTimeout(pulseraAlAbrir, 700);
   if (entra) sesionAlDia();   // 3.54.1 · nunca la copia pública con la sesión abierta
+  if (entra) sesVigilar(); else sesFin();   // 3.58.15 · si los datos reales tardan, se dice
   // El desplegable de la campana puede haber quedado abierto con los avisos del
   // anterior: se cierra antes de recalcular, no vaya a quedar a la vista.
   closeRecordatorios();
@@ -14045,6 +14222,7 @@ function refreshView() {
   if (!vistaSinClave(view)) { salirAlInicio(); return; }
   salaVigilar();                   // 3.39 · la planilla común se abre sola en el equipo
   if (sxId !== null) sxPintar();   // 3.38 · la pantalla de sala se actualiza sola
+  if (!sesEspera() && (ses.tLenta || ses.hoy || ses.lenta || $('ses-aviso'))) sesFin();   // 3.58.15 · llegó todo
   // No se re-renderizan las vistas con formularios en curso para no perder lo tipeado
   const conFormulario = ['nueva', 'acceso', 'perfil', 'consentimientos', 'excepcion'];
   if (conFormulario.includes(view)) return;
@@ -14981,6 +15159,7 @@ function volverApilar(desde, hacia) {
 }
 function pintarVolver() {
   const b = $('volver-btn'); if (!b) return;
+  if (view === 'ingresos' && soloAdmision()) { b.hidden = true; return; }   // 3.60 · es su pantalla de inicio: no hay adónde volver y tapaba la lista
   // 3.56 · La Secretaría tiene una sola pantalla: su «Volver» recorre lo que fue mirando adentro.
   if (soloSecretaria()) {
     volverPila = [];
@@ -15107,6 +15286,7 @@ function go(v, silencioso) {
     window.scrollTo(0, 0);
   }
   pintarVolver();
+  sesPintar();   // 3.58.15
 }
 function vistaDelHash() {
   const h = location.hash.replace('#', '');
@@ -15256,10 +15436,13 @@ function renderPanel() {
    cerrar la app (pueden nombrar pacientes y los equipos del hospital se comparten). */
 let paHist = [], paReloj = null, paManualFr = null;
 /* Preguntas modelo para las sugerencias mientras se escribe («…» = completar). */
-const PA_PLANTILLAS = ['¿Por qué el módulo de … salió al 50 %?', '¿Qué le falta al turno de …?', '¿Qué le falta a mi próximo turno?', '¿Por qué no puedo bajar el parte del …?', '¿Cuándo se publica el parte?', '¿Puedo anotar el …?', '¿Puedo anotar una endoscopía el …?', '¿Cómo pido una cuenta?', '¿Cómo informo una incidencia?', '¿Cómo escribo un reclamo?', '¿Cómo instalo la app en el teléfono?', '¿Cómo cambio mi contraseña?', '¿Cómo genero el pase del paciente?', '¿Cómo cargo el consentimiento?'];
+const PA_PLANTILLAS = ['¿Qué tengo pendiente?', '¿Cuándo hay lugar en quirófano?', '¿Cuándo hay lugar en endoscopía?', 'Repaso de mañana', '¿A quién le falta la firma?', '¿A quién le falta autorizar?', 'Cambiar la hora de …', 'Suspender el turno de …', 'Mensaje para …', '¿Qué puedo preguntar?', '¿Por qué el módulo de … salió al 50 %?', '¿Qué le falta al turno de …?', '¿Qué le falta a mi próximo turno?', '¿Por qué no puedo bajar el parte del …?', '¿Cuándo se publica el parte?', '¿Puedo anotar el …?', '¿Puedo anotar una endoscopía el …?', '¿Cómo pido una cuenta?', '¿Cómo informo una incidencia?', '¿Cómo escribo un reclamo?', '¿Cómo instalo la app en el teléfono?', '¿Cómo cambio mi contraseña?', '¿Cómo genero el pase del paciente?', '¿Cómo cargo el consentimiento?'];
 const PA_VACIAS = new Set(('por que porque como cuando donde quien cual cuales para con sin del de la las los el al lo le les me mi mis su sus un una unos unas y o no si ya es son esta este esto eso hay puedo puede pueden podes tengo tiene hacer hace bajar ver veo pagas pagan paga pago pagaron pagaste cobro cobre cobra valor modulo modulos turno turnos cirugia cirugias endoscopia endoscopias estudio parte partes paciente pacientes falta faltan dia dias hoy manana pasado ayer lunes martes miercoles jueves viernes sabado domingo app aplicacion anotar programar reservar sacar pedir mitad liquida liquidan liquidaron proximo siguiente quirofano sala esta estan todavia aun nada algo usted vos ustedes dice dijo deberia seria nov dic ene feb mar abr may jun jul ago sep oct').split(' '));
 const PA_MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const PA_DIAS = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+/* 3.59 · Las respuestas son de quien preguntó: al entrar, salir o cambiar de cuenta se borran solas. */
+let paDe = '';
+function paMismo() { const u = usuarioActual(), k = [u ? u.email : '', jefe, director, admis, jefenf, secre].join('|'); if (k !== paDe) { paDe = k; paHist = []; } }
 function paConSesion() { return !!(usuarioActual() || jefe || director || admis); }
 /* Lo que quien pregunta ya puede ver en la app; nada más. */
 function paCirVisibles() {
@@ -15321,7 +15504,8 @@ function paFecha(q) {
     let y = m[3] ? Number(m[3]) : Number(h.slice(0, 4));
     d = valida(y, mi, Number(m[1]));
     if (d && !m[3] && d < sumarDias(h, -120)) d = valida(y + 1, mi, Number(m[1]));
-  } else if (/pasado manana/.test(s)) d = sumarDias(h, 2);
+  } else if ((m = s.match(/\b(?:en|dentro de) (\d{1,2}|un|una|dos|tres|cuatro) (dia|semana)s?\b/))) d = sumarDias(h, (Number(m[1]) || { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4 }[m[1]]) * (m[2] === 'semana' ? 7 : 1));   // 3.59
+  else if (/pasado manana/.test(s)) d = sumarDias(h, 2);
   else if (/\bmanana\b/.test(s)) d = sumarDias(h, 1);
   else if (/\bhoy\b/.test(s)) d = h;
   else if (/\bayer\b/.test(s)) d = sumarDias(h, -1);
@@ -15473,7 +15657,7 @@ function paManual(q) {
     .filter((z) => z.s >= 4).sort((a, b) => b.s - a.s).slice(0, 2);
   if (!sc.length) return { tono: 'info', titulo: 'No lo encontré en el Manual', puntos: ['Pruebe con otras palabras, o búsquelo en el Manual de uso completo.', paConSesion() ? 'Si es sobre un paciente, escriba su apellido: «¿qué le falta al turno de Pérez?».' : 'Si es sobre un paciente, un turno o un pago, ingrese con su cuenta.'], acciones: [paBtn('Abrir el Manual', "abrirLibro('uso')")] };
   const corta = (t) => t.length > 340 ? t.slice(0, 337).replace(/\s+\S*$/, '') + '…' : t;
-  return { tono: 'info', titulo: `Del Manual de uso · ${sc[0].x.sub || sc[0].x.cap}`, puntos: sc.map((z) => corta(z.x.t)), acciones: [paBtn('Abrir el Manual', "abrirLibro('uso')")], fuente: 'Manual de uso' };
+  return { tono: 'info', titulo: `Del Manual de uso · ${sc[0].x.sub || sc[0].x.cap}`, puntos: sc.map((z) => corta(z.x.t)), acciones: PA_ATAJOS.filter((x) => x[0].test(sinTildes(q)) && (x[3] == null || !!x[3] === !!usuarioActual())).slice(0, 1).map((x) => paBtn(x[1], x[2])).concat([paBtn('Abrir el Manual', "abrirLibro('uso')")]), fuente: 'Manual de uso' };
 }
 /* ---- Cuántas: conteos de los turnos que quien pregunta puede ver ---- */
 function paConteo(q, s) {
@@ -15638,10 +15822,193 @@ function paFeriados() {
   }
   return { tono: 'info', titulo: P.length ? 'Próximos feriados' : 'Sin feriados en los próximos 4 meses', puntos: P.concat(P.length ? ['Esos días no hay programación ni cierre de lista.'] : []), acciones: [] };
 }
+/* ================= 3.59 · MÁS AUTOMATIZACIONES EN «PREGUNTALE A LA APP» =================
+   Pedido de Claudio (22-12): ampliar lo que hace la barra e inspirarse en GitHub. Ideas (no código) de
+   Botkit y Rasa (repreguntar), Chrono (fechas dichas), Cal (primer lugar libre), cmdk y kbar (acciones).
+   Reglas: sigue sin IA y sin mandar nada afuera; cada uno ve solo lo que ya puede ver; la barra NUNCA
+   cambia nada sola: abre la ventana de siempre, con sus permisos y su confirmación. */
+const paNom = (c) => (c.paciente && c.paciente.nombre) || 's/d';
+const paJ = (c) => JSON.stringify(c.id);
+const paVivo = (c) => !['finalizada', 'suspendida', 'caducada', 'anticipada'].includes(c.estado);
+const paOrden = (a, b) => String(a.fecha || '').localeCompare(String(b.fecha || '')) || String(a.horaProg || '').localeCompare(String(b.horaProg || ''));
+/* «¿Y mañana?», «¿y el de Gómez?»: se rehace la pregunta anterior con el dato nuevo. */
+function paSeguir(q) {
+  paMismo();
+  const s = sinTildes(q).replace(/[¿?¡!.]/g, '').trim(), ant = paHist[0] && (paHist[0].qq || paHist[0].q);
+  if (!ant || !/^y\b/.test(s) || s.split(/\s+/).length > 7) return q;
+  const nueva = q.replace(/[¿?¡!.]/g, '').trim().replace(/^y\s+/i, '');
+  let base = sinTildes(ant).replace(/[¿?¡!]/g, '');
+  const area = /endosc|cirug|quirof|obstet|cesarea|parto/;
+  if (paFecha(nueva) || /semana|mes\b/.test(s)) base = base.replace(/\b(pasado manana|manana|hoy|ayer|(proximo |este |el )?(lunes|martes|miercoles|jueves|viernes|sabado|domingo)|\d{1,2}\s*[\/\-.]\s*\d{1,2}([\/\-.]\d{2,4})?|\d{1,2} de [a-z]+|(en|dentro de) \w+ (dia|semana)s?|(esta|la) semana( que viene| pasada)?|(este|el) mes( pasado)?)\b/g, ' ');
+  else if (area.test(s)) base = base.replace(/\b(endoscopias?|cirugias?|quirofanos?|obstetricia|cesareas?|partos?)\b/g, ' ');
+  else base = base.split(/\s+/).filter((w) => !(paTokens(w).length && paPacientes(w).length)).join(' ');
+  return (base + ' ' + nueva).replace(/\s+/g, ' ').trim();
+}
+/* Un turno por el paciente que nombra la pregunta; si hay varios vivos, se eligen con un botón. */
+function paUno(q, f, titulo, hacer) {
+  let L = paPacientes(q).filter(paVivo).sort(paOrden);
+  if (f) { const k = L.filter((c) => c.fecha === f.d); if (k.length) L = k; }
+  if (!L.length) return null;
+  if (L.length === 1) return hacer(L[0]);
+  return { tono: 'info', titulo: `${titulo}: ¿cuál de los ${L.length}?`, puntos: L.slice(0, 6).map((c) => `${fmtFecha(c.fecha)} ${c.horaProg || '—'} h · ${paNom(c)} · ${c.procedimiento || ''}`), acciones: L.slice(0, 6).map((c) => { const x = hacer(c); return x.acciones[0] ? paBtn(`${titulo === 'Mensaje' ? 'Copiar · ' : ''}${fmtFecha(c.fecha)} · ${paNom(c)}`, x.acciones[0].on) : null; }).filter(Boolean) };
+}
+/* Pedir una acción: se abre la ventana correspondiente; ahí se confirma. */
+function paAccion(c, s) {
+  const cab = `${paNom(c)} · ${fmtFecha(c.fecha)}${c.horaProg ? ' ' + c.horaProg + ' h' : ''}`, ver = paBtn('Abrir el turno', `openCirugia(${paJ(c)})`);
+  const puede = esDuenoTurno(c) || jefeDe(c);
+  const no = (t) => ({ tono: 'warn', titulo: `No se puede desde su cuenta — ${cab}`, puntos: [t], acciones: [ver] });
+  const si = (t, p, b, on) => ({ tono: 'ok', titulo: `${t} — ${cab}`, puntos: [p, 'Todavía no cambió nada: se confirma en la ventana que se abre.'], acciones: [paBtn(b, on), ver] });
+  if (/consentimiento/.test(s)) {
+    if (!puede) return no('El consentimiento lo genera el médico del turno o la Jefatura del área.');
+    return si('Consentimiento', consentimientoDeTurno(c) ? 'Ya está generado: se abre para verlo o corregirlo.' : 'Se abre con los datos del turno ya cargados.', 'Abrir el consentimiento', `irAConsentimiento(${paJ(c)})`);
+  }
+  if (/\bpase\b|\bqr\b/.test(s)) {
+    if (!puede) return no('El pase del paciente lo maneja el médico del turno o la Jefatura del área.');
+    return si('Pase del paciente', c.pase && c.pase.token ? 'El pase ya existe: se ve, se reenvía o se imprime.' : 'Todavía no se generó: la ventana dice si falta algún requisito.', 'Abrir el pase', `openPase(${paJ(c)})`);
+  }
+  if (/\borden\b/.test(s)) {
+    if (!puede && !admis) return no('La orden de autorización la firma el médico del turno.');
+    return si('Orden de autorización', c.orden && c.orden.firma ? 'Está firmada.' : 'Todavía no está firmada.', 'Abrir la orden', `oaAbrir(${paJ(c)})`);
+  }
+  if (!puede) return no('Lo cambia el médico que anotó el turno o la Jefatura del área.');
+  if (operada(c)) return { tono: 'info', titulo: `Ya se hizo — ${cab}`, puntos: ['No se puede cambiar de día ni suspender.'], acciones: [ver] };
+  if (/\bhora\b|horario/.test(s) && puedeCambiarHora(c)) return si('Cambiar la hora', 'Mismo día y misma sala, con los horarios que quedan libres.', 'Elegir la hora', `turnoCambiarHora(${paJ(c)})`);
+  return si(/suspend|cancel/.test(s) ? 'Suspender' : /elimin|borr/.test(s) ? 'Eliminar' : 'Cambiar el turno', 'Se abre con las opciones: cambiar la hora, pasarlo a otro día, suspenderlo o eliminarlo.', 'Elegir qué hacer', `turnoQueHacer(${paJ(c)})`);
+}
+/* Texto para avisarle al paciente. Sin práctica, diagnóstico ni sala: puede leerlo otra persona. */
+const paMsjTexto = (c) => `Hola, ${paNom(c)}. Le escribimos del Hospital Regional Ushuaia. Su turno es el ${fmtDiaLargo(c.fecha).toLowerCase()}${c.horaProg ? ' a las ' + c.horaProg + ' h' : ''}. Traiga su DNI${c.pase && c.pase.token ? ' y revise las indicaciones en el pase que recibió por correo' : ''}. Si no puede venir, avísenos cuanto antes.`;
+function paMensaje(c) {
+  if (!(esDuenoTurno(c) || jefeDe(c) || admis)) return { tono: 'warn', titulo: 'El aviso lo manda el médico del turno, la Jefatura o Admisión', puntos: [], acciones: [] };
+  if ((c.fecha || '') < hoyISO()) return { tono: 'info', titulo: `Ese turno ya pasó — ${paNom(c)}`, puntos: [`Era el ${fmtDiaLargo(c.fecha).toLowerCase()}.`], acciones: [paBtn('Abrir el turno', `openCirugia(${paJ(c)})`)] };
+  const tel = c.paciente && c.paciente.telefono;
+  return { tono: 'ok', titulo: `Mensaje para ${paNom(c)}`, puntos: [paMsjTexto(c), `${tel ? 'Teléfono: ' + tel + '. ' : 'El turno no tiene teléfono cargado. '}No nombra la práctica, por si lo lee otra persona.`], acciones: [paBtn('Copiar el mensaje', `paCopiar(this,${paJ(c)})`)] };
+}
+/* El texto se arma al tocar, con el turno de ESE botón: con dos apellidos iguales no se cruzan. */
+function paCopiar(b, id) {
+  const c = paCirVisibles().find((x) => x.id === id); if (!c) { b.textContent = 'Ese turno ya no está'; return; }
+  const ok = () => { b.textContent = '✓ Copiado'; }, mal = () => { b.textContent = 'No se pudo: copielo a mano'; };
+  try { navigator.clipboard.writeText(paMsjTexto(c)).then(ok, mal); } catch (e) { mal(); }
+}
+/* Primeros lugares libres de un área, desde hoy o desde la fecha dicha. No necesita cuenta. */
+function paLibres(d, area) {
+  if (d < hoyISO() || cierreSuperado(d)) return [];
+  return SALAS.filter((x) => (area ? x.id === area : x.tipo === 'qx')).flatMap((x) => x.franjas.filter((y) => ['M', 'T'].includes(y.p)).map((y) => ({ x, y })))
+    .filter((z) => { if (!turnoHabilitado(d, z.x.id, z.y.p) || !anticipacionOk(d, z.y)) return false; const e = excEstadoFranja(d, z.x.id, z.y.id); return !!e && !e.ocupada && !e.pasada; });
+}
+function paLugar(f, s) {
+  const area = /endosc|veda|colono|gastrosc/.test(s) ? 'END' : /obstetr|cesarea|parto/.test(s) ? 'QOBS' : '';
+  const nom = area === 'END' ? 'Endoscopía' : area === 'QOBS' ? 'Obstetricia' : 'Quirófanos';
+  const lunP = sumarDias(lunesDe(hoyISO()), 7), prox = /semana que viene|proxima semana/.test(s);
+  let d = f ? f.d : prox ? lunP : hoyISO(); const tope = prox ? sumarDias(lunP, 6) : sumarDias(d, 60), D = [];
+  for (; d <= tope && D.length < 4; d = sumarDias(d, 1)) { const L = paLibres(d, area); if (L.length) D.push({ d, L }); }
+  if (!D.length) return { tono: 'warn', titulo: `${nom}: sin lugar ${prox ? 'la semana que viene' : 'en los próximos 60 días'}`, puntos: [`No hay franjas abiertas y libres. Las abre ${area === 'END' ? 'el Jefe/a de Endoscopía' : 'la Jefatura de Quirófanos'}.`], acciones: [] };
+  return { tono: 'ok', titulo: `${nom}: el primer lugar es el ${fmtDiaLargo(D[0].d).toLowerCase()} a las ${D[0].L[0].y.t} h`,
+    puntos: D.map((x) => `${fmtDiaLargo(x.d)}: ${x.L.length} lugar${x.L.length === 1 ? '' : 'es'} (${[...new Set(x.L.map((z) => z.y.t))].slice(0, 5).join(', ')} h)`),
+    acciones: D.slice(0, 3).map((x) => paBtn(`Ver el ${fmtFecha(x.d)}`, `diaSel='${x.d}';go('grilla')`)) };
+}
+/* Qué tengo que hacer: junta lo pendiente de quien pregunta, lo más urgente primero. */
+function paPendientes() {
+  const u = usuarioActual(), h = hoyISO(), m = sumarDias(h, 1), T = [];
+  const pon = (c, p, t, b, on) => T.push({ c, p, t, b, on });
+  if (admis && !jefe) {
+    admisPorAcreditar().forEach((c) => pon(c, cierreTardio(c) ? 0 : 1, 'falta acreditar'));
+    admisPorAutorizar().filter((c) => (ingPasos(c)[0] || {}).e === 'ya').forEach((c) => pon(c, c.fecha <= m ? 1 : 3, 'falta autorizar'));   // 3.60 · si espera al médico, no es tarea de Admisión
+    paCirVisibles().filter((c) => c.fecha === h || c.fecha === m).forEach((c) => {
+      const x = paFaltaAdm(c); if (x.length) pon(c, c.fecha === h ? 2 : 3, 'falta ' + x.join(', '));
+    });
+  } else {
+    paCirVisibles().forEach((c) => {
+      const mio = u && c.cirujanoEmail === u.email, jf = jefeDe(c);
+      if (!mio && !jf) return;
+      if (estadoVisible(c) === 'sin_resolver') { pon(c, 0, 'pasó la fecha: hay que decir qué pasó'); return; }
+      if (c.estado === 'realizada') { pon(c, cierreTardio(c) ? 0 : 1, (cierreTardio(c) ? 'pasaron las 48 h: ' : `quedan ${Math.max(0, Math.ceil(cierreHorasRestan(c)))} h para cerrar: `) + 'falta ' + ctFalta(c)); return; }
+      if (!paVivo(c) || (c.fecha || '') < h || c.estado === 'en_curso') return;
+      const F = pendientesTurno(c).map((x) => x.corto).filter((x) => mio || /Jefatura|Admisión rechazó/.test(x));
+      if (mio && c.orden && !c.orden.firma && !oaPapel(c)) F.push('firmar la orden');
+      if (F.length) pon(c, c.fecha <= m ? 1 : c.fecha <= sumarDias(h, 7) ? 2 : 3, 'falta ' + F.join(', '));
+    });
+  }
+  T.sort((a, b) => a.p - b.p || paOrden(a.c, b.c));
+  if (!T.length) return { tono: 'ok', titulo: 'No tiene nada pendiente', puntos: ['Revisé los turnos que puede ver con su cuenta.'], acciones: [] };
+  const ya = new Set(), B = T.filter((x) => !ya.has(x.c.id) && ya.add(x.c.id)).slice(0, 3);
+  return { tono: T[0].p === 0 ? 'mal' : 'warn', titulo: `${T.length} pendiente${T.length === 1 ? '' : 's'}: empiece por ${paNom(T[0].c)}`,
+    puntos: T.slice(0, 8).map((x) => `${fmtFecha(x.c.fecha)}${x.c.horaProg ? ' ' + x.c.horaProg + ' h' : ''} · ${paNom(x.c)}: ${x.t}`).concat(T.length > 8 ? [`… y ${T.length - 8} más.`] : []),
+    acciones: B.map((x) => paBtn(paNom(x.c), `openCirugia(${paJ(x.c)})`)) };
+}
+function paFaltaAdm(c) {
+  if (!['pendiente', 'validada', 'confirmada', 'en_curso', 'realizada'].includes(c.estado)) return [];
+  const N = { fir: 'la firma', cam: 'la cama', pul: 'la pulsera' };   // 3.60 · los mismos pasos que muestra Ingresos
+  return ingPasos(c).filter((x) => x.e === 'ya' && N[x.k]).map((x) => N[x.k]);
+}
+/* «¿A quién le falta la firma?»: la lista de un día (o de la próxima semana) por lo que falta. */
+function paQuienes(f, s) {
+  const h = hoyISO(), K = [[/firma|consentim/, 'la firma del consentimiento', (c) => (admis && !jefe ? paFaltaAdm(c).includes('la firma') : ciPresPuede(c) && !c.ciPresencial), 1], [/pulsera/, 'la pulsera', (c) => paFaltaAdm(c).includes('la pulsera'), 1], [/\bcama/, 'la cama', (c) => paFaltaAdm(c).includes('la cama'), 1],
+    [/autoriz|admision/, 'la autorización de Admisión', (c) => !authOk(c), 0], [/\bpase\b/, 'el pase', (c) => !esUrgenciaPa(c) && !(c.pase && c.pase.token), 0], [/anestes|apto/, 'el apto anestésico', (c) => !(c.coordinacion && c.coordinacion.anestesia), 0], [/preop|estudios/, 'los estudios', (c) => !(c.hce && c.hce.preop), 0]].find((x) => x[0].test(s));
+  const a = f ? f.d : h, b = f ? f.d : sumarDias(h, /semana/.test(s) || !(K && K[3]) ? 7 : 1);
+  const crit = K ? K[2] : (c) => pendientesTurno(c).length > 0;
+  const L = paCirVisibles().filter((c) => paVivo(c) && c.fecha >= a && c.fecha <= b).filter(crit).sort(paOrden);
+  const cuando = f ? 'el ' + fmtFecha(a) : b === sumarDias(h, 1) ? 'entre hoy y mañana' : 'en los próximos 7 días', que = K ? K[1] : 'algo';
+  return { tono: L.length ? 'warn' : 'ok', titulo: L.length ? `A ${L.length} paciente${L.length === 1 ? '' : 's'} le${L.length === 1 ? '' : 's'} falta ${que} ${cuando}` : `A nadie le falta ${que} ${cuando}`,
+    puntos: L.slice(0, 10).map((c) => `${fmtFecha(c.fecha)} ${c.horaProg || '—'} h · ${paNom(c)}${K ? '' : ': ' + pendientesTurno(c).map((x) => x.corto).slice(0, 3).join(', ')}`).concat(L.length > 10 ? [`… y ${L.length - 10} más.`] : []),
+    acciones: L.slice(0, 3).map((c) => paBtn(paNom(c), `openCirugia(${paJ(c)})`)) };
+}
+function esUrgenciaPa(c) { return !!(c.urgencia || authExenta(c)); }
+/* Repaso de un día: cuántos, dónde, de qué hora a qué hora y qué falta. */
+function paRepaso(f) {
+  const d = f ? f.d : sumarDias(hoyISO(), 1);
+  const L = paCirVisibles().filter((c) => c.fecha === d && !['suspendida', 'caducada', 'anticipada', 'borrador'].includes(c.estado)).sort(paOrden), P = f && f.ojo ? [f.ojo] : [];
+  if (!L.length) return { tono: 'info', titulo: `${fmtDiaLargo(d)}: sin turnos a su vista`, puntos: P.concat(esLaborable(d) ? [] : [`Es ${motivoNoLaborable(d)}.`]), acciones: [] };
+  const S = {}; L.forEach((c) => { const k = c.quirofano || 'Sin sala'; (S[k] = S[k] || []).push(c); });
+  Object.keys(S).sort().forEach((k) => P.push(`${k}: ${S[k].length} turno${S[k].length === 1 ? '' : 's'}, desde las ${S[k][0].horaProg || '—'} h.`));
+  const F = L.filter((c) => paVivo(c) && pendientesTurno(c).length);
+  F.slice(0, 5).forEach((c) => P.push(`${c.horaProg || '—'} h · ${paNom(c)}: falta ${pendientesTurno(c).map((x) => x.corto).slice(0, 3).join(', ')}`));
+  if (F.length > 5) P.push(`… y ${F.length - 5} más con algo pendiente.`);
+  if (!F.length) P.push('A ninguno le falta nada.');
+  return { tono: F.length ? 'warn' : 'ok', titulo: `${fmtDiaLargo(d)}: ${L.length} turno${L.length === 1 ? '' : 's'}${F.length ? `, ${F.length} con algo pendiente` : ''}`, puntos: P, acciones: F.slice(0, 2).map((c) => paBtn(paNom(c), `openCirugia(${paJ(c)})`)).concat(admis && !jefe ? [] : [paBtn('Ver el día', `diaSel='${d}';go('grilla')`)]) };
+}
+/* «¿Qué puedo preguntar?»: recién si lo pide (el cuadro sigue limpio, pedido del 10-11). */
+function paAyuda() {
+  const P = ['Lugar: «¿cuándo hay lugar en endoscopía?».', 'Fechas: «¿hasta qué hora puedo pedir turno?», «¿qué feriados vienen?».', 'Uso: «¿cómo instalo la app?», «¿cómo informo una incidencia?».'];
+  if (!paConSesion()) return { tono: 'info', titulo: 'Sin ingresar puede preguntar', puntos: P.concat(['Con su cuenta, además: sus pendientes, sus turnos y sus módulos.']), acciones: [paBtn('Ingresar', "go('acceso')")] };
+  return { tono: 'info', titulo: 'Con su cuenta puede preguntar', puntos: ['Pendientes: «¿qué tengo pendiente?».', 'Un día: «repaso de mañana».', 'Lo que falta: «¿a quién le falta la firma?», «¿a quién le falta autorizar?».', 'Un paciente: «¿qué le falta al turno de Pérez?».', 'Acciones: «cambiar la hora de Pérez», «suspender a Pérez», «mensaje para Pérez».'].concat(P, ['Después puede seguir con «¿y mañana?» o «¿y el de Gómez?».']), acciones: [] };
+}
+/* Botón directo debajo de lo que explica el Manual. */
+const PA_ATAJOS = [[/instal/, 'Instalar la app', 'promptInstall()'], [/contrasen|clave/, 'Ir a Mi Perfil', "go('perfil')", 1], [/contrasen|clave|cuenta|registr|ingres/, 'Ir a Ingresar', "go('acceso')", 0], [/incidencia/, 'Informar una incidencia', "go('nueva')"], [/reclam/, 'Ir a Reclamos', "go('reclamos')"]];
+function paAuto(q, s, f, ses) {
+  if (/^ayuda$|que (te |le )?(puedo|se puede|podes|sabes|puede) (te )?(preguntar|consultar|hacer|contestar|responder)/.test(s.replace(/[¿?¡!.]/g, '').trim())) return paAyuda();
+  if (/(cuando|donde|que dias?) hay (lugar|turno|franja)|(primer|proxim)[oa]s? (lugar|franja|turno libre|dia (con lugar|libre))|(lugar|franjas?) libres?|busc\w* (un )?lugar/.test(s)) {
+    if (f && !/primer|proxim|desde/.test(s)) return paAnotar(f, s);
+    return paLugar(f, s);
+  }
+  const como = /^\W*(como|por que|porque|cuant)/.test(s);
+  const pide = !como && !/contrasen|\bclave|\bperfil|\bmi (firma|correo|foto|matricula|cuenta|servicio)/.test(s) && /\b(suspend\w*|cancel\w*|elimin\w*|borr\w*|reprogram\w*|posterg\w*|adelant\w*|pasar|pasa|pasalo|mover|move|cambi\w*|abrir|abri|generar|genera|firmar|mandar|reenviar)\b/.test(s) && /suspend|cancel|elimin|borr|reprogram|posterg|adelant|pasar|pasa|mover|move|cambi|consentimiento|\bpase\b|\bqr\b|\borden\b/.test(s) && !/\bcuant/.test(s);
+  const mensaje = !como && /mensaje|whatsapp|avis(ar|arle|ale)\b|redact/.test(s);
+  const pend = !como && /pendientes?\b|que (me |nos )?(falta|queda) (hacer|por hacer|resolver|cerrar)|que hago (ahora|primero)|por donde (empiezo|arranco)/.test(s) && !/\bcuant/.test(s) && !paTokens(q).some((t) => paPacientes(t).length);
+  const quienes = /(quien|quienes|que pacientes|cuales)\b.*\bfalt|falt\w* .*(todos|alguien)|a (quien|quienes) (no )?(le|les)/.test(s);
+  const repaso = /repaso|resum|como viene/.test(s);
+  if (!(pide || mensaje || pend || quienes || repaso)) return null;
+  if (!ses) return pide && !paTokens(q.replace(/suspend\w*|cancel\w*|elimin\w*|borr\w*|reprogram\w*|cambi\w*/gi, '')).length ? null : paLock();
+  if (director && !usuarioActual() && !jefe && !admis && pide) return null;
+  if (sesFaltan()) return paTrayendo();
+  if (pide || mensaje) {
+    const x = paUno(q, null, mensaje ? 'Mensaje' : 'Elegir el turno', mensaje ? paMensaje : (c) => paAccion(c, s));
+    if (x) return x;
+    if (mensaje) return { tono: 'info', titulo: '¿Para qué paciente?', puntos: ['Escriba el apellido: «mensaje para Pérez». Armo el texto con el día y la hora de su turno.'], acciones: [] };
+    return { tono: 'info', titulo: 'No encontré ese paciente', puntos: ['No hay un turno sin cerrar con ese nombre entre los que usted puede ver.', 'Escriba la acción y el apellido: «suspender a Pérez», «cambiar la hora de Pérez».'], acciones: [] };
+  }
+  if (quienes) return paQuienes(f, s);
+  if (repaso) return paRepaso(f || (/\bdia\b/.test(s) ? { d: hoyISO() } : null));
+  return paPendientes();
+}
+function paTrayendo() { return { tono: 'warn', titulo: 'Todavía están llegando los turnos', puntos: ['Con poca señal tarda unos segundos. Vuelva a preguntar enseguida.'], acciones: [paBtn('Reintentar', 'sesReintentar()')] }; }
 /* ---- Despachador ---- */
 function paResponder(q) {
   const s = sinTildes(q), f = paFecha(q), ses = paConSesion(), it = paIntencion(s, f);
-  const ir = paIr(s.replace(/[¿?¡!.]/g, '').trim()); if (ir) return ir;
+  const ir = ses && paPacientes(q).length ? null : paIr(s.replace(/[¿?¡!.]/g, '').trim()); if (ir) return ir;
+  // 3.59 · «¿Cómo suspendo un turno?» pregunta por el uso, no por un paciente llamado «Suspendo».
+  if (/^\W*como (se |puedo |hago |tengo que |\w{3,}o\b)/.test(s) && !(ses && paPacientes(q).length)) return paManual(q);
+  const au = paAuto(q, s, f, ses); if (au) return au;
+  if (ses && sesFaltan() && ['copa', 'agenda', 'conteo', 'modcuenta', 'modulo', 'turno'].includes(it)) return paTrayendo();
   const u = usuarioActual();
   if (it === 'copa') return usuarioActual() ? paCopa() : paLock();
   if (it === 'camas') return ses ? paCamas() : paLock();
@@ -15690,7 +16057,7 @@ function paBarraHTML() {
       <div class="pa-cab">
         <span class="pa-orbe" aria-hidden="true"><span class="pa-anillo"></span><span class="pa-anillo"></span><span class="pa-nucleo"><b>?</b></span><i></i><i></i><i></i></span>
         <div class="pa-tit"><h2>Preguntale a la app<br><span>lo que consideres</span></h2>
-          <small>${ses ? '🔓 Con su cuenta: turnos, pacientes, módulos y partes que usted ya puede ver' : '🔒 Sin ingresar: cómo se usa la app. Pacientes, turnos o pagos, con su cuenta'}</small></div>
+          <small>${ses ? '🔓 Con su cuenta: sus pendientes, turnos, pacientes y módulos. También puede pedir acciones' : '🔒 Sin ingresar: cómo se usa la app y qué días hay lugar. Pacientes, turnos o pagos, con su cuenta'}</small></div>
       </div>
       <form class="pa-form" onsubmit="event.preventDefault();paPreguntar()" autocomplete="off">
         <span class="pa-lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
@@ -15714,6 +16081,7 @@ function paRespHTML(x) {
     </article></div>`;
 }
 function paHistHTML() {
+  paMismo();
   if (!paHist.length) return '';
   return paHist.map(paRespHTML).join('') + `<button type="button" class="pa-borrar" onclick="paHist=[];paPintar();paEstado('quieto')">Borrar las preguntas (no se guardan)</button>`;
 }
@@ -15765,13 +16133,14 @@ async function paPreguntar() {
   const res = $('pa-res');
   if (res) res.insertAdjacentHTML('afterbegin', `<div class="pa-par pa-pensando"><div class="pa-yo"><span>${esc(q)}</span></div><article class="pa-app pa-info"><span class="pa-puntos" aria-label="Buscando"><i></i><i></i><i></i></span></article></div>`);
   const sq = sinTildes(q);
-  if (paConSesion() && /guardia|anestesi|enfermer|instrument|circulante|colega|doctor|dra?\b/.test(sq)) { const ff = paFecha(q); await paGuardiaPrecargar(ff ? ff.d : guardiaDiaActual()); }
+  if (paConSesion() && /guardia|anestesi|enfermer|instrument|circulante|colega|doctor|dra?\b/.test(sq)) { const ff = paFecha(paSeguir(q)); await paGuardiaPrecargar(ff ? ff.d : guardiaDiaActual()); }
   else if (paConSesion()) await paGuardiaPrecargar(guardiaDiaActual());
   const t0 = performance.now();
-  let r; try { r = paResponder(q); } catch (e) { r = { tono: 'warn', titulo: 'No pude armar la respuesta', puntos: ['Pruebe con otras palabras.'], acciones: [] }; }
+  const qq = paSeguir(q);   // 3.59 · «¿y mañana?»
+  let r; try { r = paResponder(qq); } catch (e) { console.warn('Preguntale:', e); r = { tono: 'warn', titulo: 'No pude armar la respuesta', puntos: ['Pruebe con otras palabras.'], acciones: [] }; }
   const ms = Math.max(1, Math.round(performance.now() - t0)), n = paConSesion() ? paCirVisibles().length : 0;
   setTimeout(() => {
-    paHist.unshift({ q, r, t: nowDT(), ms, n }); paHist = paHist.slice(0, 3); paPintar();
+    paHist.unshift({ q, qq, r, t: nowDT(), ms, n }); paHist = paHist.slice(0, 3); paPintar();
     if (el) el.value = '';
     if (b) b.disabled = true;
     paEstado(r.tono === 'lock' ? 'info' : r.tono);
@@ -23454,16 +23823,229 @@ function renderIngresosJefe() {
     </div>
   </div>`;
 }
+/* ================= 3.60 · ADMISIÓN SIMPLE =================
+   Pedido de Claudio (22-12): «menos complejo, menos estímulos y botones por paciente». Tres formas de
+   lo mismo: 1) Lista corta, 2) De a uno, 3) Llegó alguien (últimos 3 números del DNI). Cada paciente
+   muestra UN botón: lo próximo que le falta. No hay acciones nuevas: son las de siempre, con sus
+   permisos. Lo que se usa poco queda en «Más opciones», y la pantalla de antes en «Ver todo el detalle». */
+const IA_MODOS = ['lista', 'uno', 'llego', 'completa'];
+let ingModo = (() => { try { const m = localStorage.getItem('hru_ing_modo'); return IA_MODOS.includes(m) ? m : 'lista'; } catch (e) { return 'lista'; } })();
+let iaSel = null, iaMas = false, iaNum = '', iaQ = '', iaUno = null, iaSalto = [], iaFin = '';
+const iaId = (id) => DB.cirugias.find((x) => String(x.id) === String(id)) || null;
+const iaJ = (c) => esc(JSON.stringify(c.id));
+function iaModo(m) {
+  ingModo = m; iaSel = null; iaMas = false; iaNum = ''; iaQ = ''; iaUno = null; iaSalto = []; iaFin = '';
+  try { localStorage.setItem('hru_ing_modo', m); } catch (e) {}
+  renderIngresos(); window.scrollTo(0, 0);
+}
+function iaDia(d) { if (!d) return; ingDia = d; iaSel = null; iaMas = false; iaNum = ''; iaUno = null; iaSalto = []; iaFin = ''; renderIngresos(); }
+/* Los pasos de un paciente en Admisión. e: 'ok' hecho · 'ya' lo puede hacer Admisión ahora · 'esp' depende
+   de otro o de la fecha. De acá salen el renglón, el botón, la barrita y lo que contesta «Preguntale». */
+function ingPasos(c) {
+  const P = [], J = iaJ(c), hecha = operada(c), dif = authPendienteDiferida(c);
+  const mas = (k, n, e, f, b, on, d) => P.push({ k, n, e, f, b, on, d: d || '' });
+  if (rcActivo(c)) { mas('aut', 'Autorización', 'ya', 'Dar el OK', 'Ver la reprogramación', `openCirugia(${J})`, 'Se suspendió por falta de cama: necesita su OK en la ficha.'); return P; }
+  if (hecha && (dif || !c.auth)) mas('aut', 'Autorización', 'ya', esEndo(c) ? 'Falta acreditar' : 'Falta regularizar', esEndo(c) ? 'Acreditar' : 'Regularizar', `pedirAutorizacion(${J})`);
+  else if (c.auth === 'NO AUTORIZADO') {
+    const vuelve = c.orden && c.orden.firma && String(c.orden.firma.t || '') > String(c.authFecha || '');
+    mas('aut', 'Autorización', vuelve ? 'ya' : 'esp', vuelve ? 'Falta autorizar' : 'No autorizada', 'Autorizar', `pedirAutorizacion(${J})`, vuelve ? 'El médico volvió a firmar la orden después del rechazo.' : (c.authMotivo || 'El médico tiene que corregirla.'));
+  } else if (dif) mas('aut', 'Autorización', 'ya', 'Falta regularizar', 'Regularizar', `pedirAutorizacion(${J})`, 'Urgencia: no espera la autorización.');
+  else if (authOk(c)) mas('aut', 'Autorización', 'ok');
+  else {
+    const q = c.estado === 'pendiente' && !hecha ? requisitosAdmision(c) : [];
+    if (q.length) mas('aut', 'Autorización', 'esp', 'Espera al médico', '', '', 'Falta: ' + q.map(reqCorto).join(', ') + '.');
+    else mas('aut', 'Autorización', 'ya', 'Falta autorizar', 'Autorizar', `pedirAutorizacion(${J})`);
+  }
+  // Urgencias: la firma se toma a pie de cama y la hace el médico; no es tarea de la ventanilla.
+  if (c.ciPresencial) mas('fir', 'Firma', 'ok');
+  else if (!authExenta(c)) {
+    if (c.ciRevocado) mas('fir', 'Firma', 'esp', 'Espera al médico', '', '', 'El paciente revocó el consentimiento: el médico tiene que hablar con él.');
+    else if (c.auth === 'NO AUTORIZADO' && P[0].e === 'esp') mas('fir', 'Firma', 'esp', 'No autorizada', '', '', 'La firma se toma cuando se autorice.');
+    else if (ciPresPuede(c)) mas('fir', 'Firma', 'ya', 'Falta la firma', 'Firmar el consentimiento', `cpAbrir(${J})`);
+    else if (!hecha) mas('fir', 'Firma', 'esp', consentimientoDeTurno(c) ? 'Firma desde la víspera' : 'Espera al médico', '', '', consentimientoDeTurno(c) ? 'La firma se toma desde el día anterior al turno.' : 'El médico todavía no generó el consentimiento.');
+  }
+  if (sinInternacion(c)) {
+    if (c.pulsera) mas('pul', 'Pulsera', 'ok');
+    else if (hecha || c.estado === 'en_curso') { /* ya está adentro: la pulsera no se pide */ }
+    else if (pulseraAmbulatoriaPuede(c)) mas('pul', 'Pulsera', 'ya', 'Falta la pulsera', 'Imprimir la pulsera', `pulseraAmbulatoria(${J})`);
+    else mas('pul', 'Pulsera', 'esp', c.estado === 'confirmada' ? 'Pulsera desde la víspera' : esEndo(c) ? 'Pulsera al autorizar' : 'Espera a la Jefatura', '', '', c.estado === 'confirmada' ? 'La pulsera se imprime desde el día anterior.' : esEndo(c) ? 'Con la autorización queda confirmada y se puede imprimir.' : 'La Jefatura de Quirófanos todavía no confirmó el turno.');
+  } else if (camaDe(c)) mas('cam', 'Cama', 'ok');
+  else if (hecha && c.fecha < hoyISO()) { /* de otro día y ya hecha: la cama se anota desde «Más opciones» */ }
+  else if (ambLocal(c) && ambPuedeMarcar(c)) mas('cam', 'Sin cama', 'ya', 'Falta marcar sin cama', 'Marcar sin cama', `ambMarcar(${J},true)`, 'Anestesia local: no se interna.');
+  else if (camaPuedeCargarse(c)) mas('cam', 'Cama', 'ya', 'Falta la cama', 'Anotar la cama', `pedirCama(${J})`, 'Al guardarla se imprime la pulsera.');
+  else mas('cam', 'Cama', 'esp', c.estado === 'confirmada' ? 'Cama desde la víspera' : 'Espera a la Jefatura', '', '', c.estado === 'confirmada' ? 'La cama se anota desde el día anterior.' : 'La Jefatura de Quirófanos todavía no confirmó el turno.');
+  return P;
+}
+const iaYa = (c) => ingPasos(c).find((x) => x.e === 'ya') || null;
+const iaEsp = (c) => ingPasos(c).find((x) => x.e === 'esp') || null;
+const iaHora = (a, b) => (rcActivo(b) - rcActivo(a)) || String(a.fecha || '').localeCompare(String(b.fecha || '')) || String(a.horaProg || '').localeCompare(String(b.horaProg || ''));
+const iaLugar = (c) => esEndo(c) ? 'Endoscopía' : /obst/i.test(c.quirofano || '') ? 'Obstetricia' : c.quirofano || 'Sin sala';
+/* Un toque = una acción: dos toques seguidos no la repiten. */
+let iaSelYa = false, iaToque = 0, iaAntes = { id: '', h: [] };
+function iaHacer(id) {
+  if (Date.now() - iaToque < 700) return; iaToque = Date.now();
+  const c = iaId(id), x = c && iaYa(c); if (!x) { renderIngresos(); return; }
+  ({ aut: () => (rcActivo(c) ? openCirugia(c.id) : pedirAutorizacion(c.id)), fir: () => cpAbrir(c.id), pul: () => pulseraAmbulatoria(c.id),
+    cam: () => (ambLocal(c) && ambPuedeMarcar(c) ? ambMarcar(c.id, true) : pedirCama(c.id)) })[x.k]();
+}
+function iaCarta(c, conCerrar) {
+  const P = ingPasos(c), ya = P.find((x) => x.e === 'ya'), es = P.find((x) => x.e === 'esp'), k = camaDe(c), J = iaJ(c), pc = c.paciente || {}, act = ya || es;
+  // La pulsera: un tramo por paso. El que se acaba de completar se llena delante de la persona, una sola vez.
+  const hechos = P.filter((x) => x.e === 'ok').map((x) => x.k), nuevo = iaAntes.id === String(c.id) ? hechos.filter((x) => !iaAntes.h.includes(x)) : [];
+  iaAntes = { id: String(c.id), h: hechos };
+  const M = [];
+  M.push(['Abrir la ficha', `openCirugia(${J})`]);
+  if (c.auth && ya?.k !== 'aut' && admModificable(c)) M.push(['Cambiar el dictamen', `pedirAutorizacion(${J})`]);
+  if (camaPuedeCargarse(c) && (k || ya?.k !== 'cam' || ambLocal(c))) M.push([k ? 'Cambiar la cama' : 'Anotar una cama', `pedirCama(${J})`]);
+  if (ambPuedeMarcar(c) && !c.ambulatoria && !ambLocal(c)) M.push(['No se interna: sin cama', `ambMarcar(${J},true)`]);
+  if (c.ambulatoria && !operada(c)) M.push(['Necesita cama', `ambMarcar(${J},false)`]);
+  if (k) M.push([c.pulsera ? 'Reimprimir la pulsera' : 'Imprimir la pulsera', `reimprimirPulsera(${J})`]);
+  else if (sinInternacion(c) && pulseraAmbulatoriaPuede(c) && ya?.k !== 'pul') M.push([c.pulsera ? 'Reimprimir la pulsera' : 'Imprimir la pulsera', `pulseraAmbulatoria(${J})`]);
+  if (c.ciPresencial) M.push(['Ver la firma', `cpAbrir(${J})`]);
+  else if (ciPresPuede(c) && ya?.k !== 'fir') M.push([authExenta(c) ? 'Firma a pie de cama' : 'Firmar el consentimiento', `cpAbrir(${J})`]);
+  return `<article class="ia-carta" aria-label="${esc(pc.nombre || 's/d')}">
+    <p class="ia-cuando">${c.fecha === hoyISO() ? '' : `${esc(fmtDiaLargo(c.fecha))} · `}<b>${esc(c.horaProg || '—')} h</b> · ${esc(iaLugar(c))}</p>
+    <h2>${esc(pc.nombre || 's/d')}</h2>${rcSello(c, true)}
+    <p class="ia-dato">${esc(c.procedimiento || '')}</p>
+    <p class="ia-dato">DNI <b>${esc(pc.dni || 'sin cargar')}</b>${pc.edad != null && pc.edad !== '' ? ` · ${esc(pc.edad)} años` : ''} · ${esc(c.obraSocial || 'sin obra social')}</p>
+    ${pc.telefono ? `<p class="ia-dato">Teléfono ${esc(pc.telefono)}</p>` : ''}
+    ${k ? `<p class="ia-dato"><b>${esc(camaTexto(c, true))}</b></p>` : c.ambulatoria ? '<p class="ia-dato">Ambulatoria, sin cama</p>' : ''}
+    ${P.length ? `<ol class="ia-pasos${ya || es ? '' : ' fin'}" style="--n:${P.length}">${P.map((x) => `<li class="${x.e}${x === act ? ' act' : ''}${nuevo.includes(x.k) ? ' nuevo' : ''}"><i>${x.e === 'ok' ? '✓' : ''}</i>${esc(x.n)}<span class="ia-oc">${x.e === 'ok' ? ': hecho' : ': falta'}</span></li>`).join('')}</ol>` : ''}
+    ${ya ? `${ya.d ? `<p class="ia-nota">${esc(ya.d)}</p>` : ''}<button type="button" class="ia-gr" onclick="iaHacer(${J})">${esc(ya.b)}</button>`
+      : es ? `<div class="ia-esp"><b>${esc(es.f)}</b><span>${esc(es.d)}</span></div>`
+        : `<div class="ia-ok"><b>✓ Listo</b><span>${operada(c) ? 'Admisión no tiene nada pendiente.' : 'Ya puede pasar.'}</span></div>`}
+    ${ya && es && /médico|No autorizada/.test(es.f) ? `<p class="ia-nota">Además: ${esc(es.f.charAt(0).toLowerCase() + es.f.slice(1))}.</p>` : ''}
+    <button type="button" class="ia-ch" aria-expanded="${iaMas}" onclick="iaMas=!iaMas;renderIngresos()">Más opciones ${iaMas ? '▴' : '▾'}</button>
+    ${iaMas ? `<div class="ia-mas">${M.map(([t, on]) => `<button type="button" onclick="${on}">${t}</button>`).join('')}</div>` : ''}
+    ${conCerrar || ''}</article>`;
+}
+function iaAbrir(id) {
+  iaSel = String(iaSel) === String(id) ? null : id; iaMas = false; iaSelYa = iaSel !== null && !!iaYa(iaId(id) || {}); renderIngresos();
+  if (iaSel !== null) { const el = document.querySelector('.ia-carta'); if (el && (el.getBoundingClientRect().bottom > innerHeight - 70 || el.getBoundingClientRect().top < 60)) { const f = el.previousElementSibling || el; window.scrollTo(0, Math.max(0, f.getBoundingClientRect().top + window.pageYOffset - 76)); } }
+}
+function iaFila(c) {
+  const ya = iaYa(c), es = iaEsp(c), ab = String(iaSel) === String(c.id), cls = ya ? 'ya' : es ? 'esp' : 'ok';
+  return `<li><button type="button" class="ia-fila ${cls}" aria-expanded="${ab}" onclick="iaAbrir(${iaJ(c)})"><time>${c.fecha === ingDia ? '' : `<small>${c.fecha === hoyISO() ? 'Hoy' : esc(String(c.fecha || '').slice(8, 10) + '/' + String(c.fecha || '').slice(5, 7))}</small>`}${esc(c.horaProg || '—')}</time>
+    <span><b>${esc(c.paciente?.nombre || 's/d')}</b><small>${esEndo(c) && c.procedimiento ? '' : esc(iaLugar(c)) + ' · '}${esc(c.procedimiento || '')}</small></span><em>${esc(ya ? ya.f : es ? es.f : '✓ Listo')}</em></button>${ab ? iaCarta(c) : ''}</li>`;
+}
+/* El día de un vistazo: un tramo por paciente, en el orden de la hora. */
+function iaDiaHTML(L) {
+  if (!L.length) return '';
+  const E = L.map((c) => iaYa(c) ? 'ya' : iaEsp(c) ? 'esp' : 'ok'), n = E.filter((x) => x === 'ok').length, a = E.filter((x) => x === 'ya').length;
+  const t = n === L.length ? 'Todos listos' : `${n} de ${L.length} listo${L.length === 1 ? '' : 's'}`;
+  return `<div class="ia-hoy"><p><b>${t}</b>${a ? `<span>${a} para atender</span>` : ''}</p><div class="ia-barra" aria-hidden="true">${E.map((x) => `<i class="${x}"></i>`).join('')}</div></div>`;
+}
+function iaSeccion(t, L, cls) { return L.length ? `<section class="ia-sec ${cls || ''}"><h2>${t} <span>${cls === undefined && t === 'Para atender' ? L.filter(iaYa).length : L.length}</span></h2><ul>${L.map(iaFila).join('')}</ul></section>` : ''; }
+function iaListaHTML(lista, listo) {
+  // El paciente abierto no salta de lugar al terminarlo: pasa a «Listos» recién cuando se cierra su ficha.
+  const queda = (c) => iaSelYa && String(iaSel) === String(c.id);
+  const A = lista.filter((c) => iaYa(c) || queda(c)), B = lista.filter((c) => !A.includes(c) && iaEsp(c)), C = lista.filter((c) => !A.includes(c) && !iaEsp(c)), en = new Set(lista.map((c) => c.id));
+  const aut = admisPorAutorizar().filter((c) => !en.has(c.id)).sort(iaHora), acr = admisPorAcreditar().filter((c) => !en.has(c.id));
+  return (listo ? (lista.length ? `${iaSeccion('Para atender', A) || '<p class="ia-vacio ok"><b>✓ Nada para hacer ahora</b>Los pacientes de este día están listos o esperan a otro sector.</p>'}${iaSeccion('Esperan a otro', B)}${iaSeccion('Listos', C)}`
+    : `<p class="ia-vacio"><b>No hay pacientes para el ${esc(fmtFecha(ingDia))}</b>Puede elegir otro día arriba.</p>`) : sesEsperaHTML())
+    + iaSeccion('Autorizar otros días', aut, 'ia-otros') + iaSeccion('Ya hechos, sin acreditar', acr, 'ia-otros');
+}
+/* 2 · De a uno. Se queda con el paciente que tiene delante hasta terminarlo; recién ahí pasa al siguiente. */
+function iaCola(lista) {
+  const en = new Set(lista.map((c) => c.id));
+  return lista.filter(iaYa).concat(admisPorAutorizar().filter((c) => !en.has(c.id) && iaYa(c)).sort(iaHora), admisPorAcreditar().filter((c) => !en.has(c.id) && iaYa(c)));
+}
+function iaQuedan(Q) {
+  const n = Q.filter((c) => c.fecha === ingDia).length, o = Q.length - n, dia = ingDia === hoyISO() ? 'de hoy' : 'de este día';
+  return (Q.length === 1 ? 'Queda ' : 'Quedan ') + [n ? `<b>${n}</b> ${dia}` : '', o ? `<b>${o}</b> de otros días` : ''].filter(Boolean).join(' y ');
+}
+function iaUnoHTML(lista, listo) {
+  if (!listo) return sesEsperaHTML();
+  const Q = iaCola(lista); let c = iaUno !== null ? iaId(iaUno) : null;
+  if (c && !Q.some((x) => String(x.id) === String(c.id))) { iaFin = c.paciente?.nombre || ''; iaMas = false; c = null; }
+  if (!Q.length) { iaUno = null; return `<p class="ia-vacio ok"><b>✓ No queda nadie por atender</b>${iaFin ? 'El último paciente fue ' + esc(iaFin) + '. ' : ''}Los demás están listos o esperan a otro sector.</p>`; }
+  iaSalto = iaSalto.filter((id) => Q.some((x) => String(x.id) === id));
+  if (!c) { c = Q.find((x) => !iaSalto.includes(String(x.id))); if (!c) { iaSalto = []; c = Q[0]; } iaUno = c.id; }
+  return `${iaFin ? `<p class="ia-fin" role="status">✓ ${esc(iaFin)}: terminado. Ahora, el siguiente.</p>` : ''}<p class="ia-guia">${iaQuedan(Q)}</p>
+    ${iaCarta(c, Q.length > 1 ? '<button type="button" class="ia-ch ia-sig" onclick="iaSiguiente()">No llegó: ver el siguiente →</button>' : '')}`;
+}
+function iaSiguiente() { if (iaUno !== null) iaSalto.push(String(iaUno)); iaUno = null; iaMas = false; iaFin = ''; renderIngresos(); window.scrollTo(0, 0); }
+/* 3 · Llegó alguien. Primero los del día elegido; si no está, dice qué día tiene turno. */
+function iaBuscar(dia) {
+  const vivo = (c) => !c._pub && ['pendiente', 'validada', 'confirmada', 'en_curso', 'realizada'].includes(c.estado), q = sinTildes(iaQ).trim();
+  const ok = iaNum ? (c) => { const n = soloDigitos(c.paciente?.dni).slice(-3); return n.length === 3 && n.startsWith(iaNum); } : q.length >= 3 ? (c) => q.split(/\s+/).every((w) => sinTildes(c.paciente?.nombre || '').includes(w)) : null;
+  if (!ok) return null;
+  const T = DB.cirugias.filter((c) => vivo(c) && ok(c));
+  if (iaNum && iaNum.length < 3) return { hoy: T.filter((c) => c.fecha === dia).sort(iaHora), otros: [] };
+  return { hoy: T.filter((c) => c.fecha === dia).sort(iaHora), otros: T.filter((c) => c.fecha !== dia && c.fecha >= hoyISO()).sort(iaHora) };
+}
+function iaResHTML() {
+  const R = iaBuscar(ingDia); if (!R) return '';
+  const c = iaSel !== null ? iaId(iaSel) : R.hoy.length === 1 ? R.hoy[0] : null;
+  if (c) return iaCarta(c);
+  const B = (L) => `<ul>${L.slice(0, 8).map((x) => `<li><button type="button" class="ia-fila" onclick="iaSel=${iaJ(x)};iaMas=false;renderIngresos()"><time>${esc(x.horaProg || '—')}</time><span><b>${esc(x.paciente?.nombre || 's/d')}</b><small>${x.fecha === ingDia ? '' : esc(fmtFecha(x.fecha)) + ' · '}DNI ${esc(x.paciente?.dni || '—')}</small></span><em>Es este</em></button></li>`).join('')}</ul>`;
+  const dia = ingDia === hoyISO() ? 'hoy' : 'el ' + fmtFecha(ingDia);
+  if (R.hoy.length) return `<p class="ia-guia">Hay ${R.hoy.length}. ¿Quién es?</p>${B(R.hoy)}`;
+  if (R.otros.length) return `<p class="ia-vacio"><b>No tiene turno ${esc(dia)}</b>Aparece otro día:</p>${B(R.otros)}`;
+  return `<p class="ia-vacio"><b>Nadie con ${iaNum ? 'ese número' : 'ese apellido'} ${esc(dia)}</b>${iaNum ? 'Revise el documento o busque por apellido.' : 'Pruebe con los últimos 3 números del DNI.'}</p>`;
+}
+function iaLlegoHTML(listo) {
+  if (!listo) return sesEsperaHTML();
+  // Con uno o dos números ya se ve quién puede ser: si está, se toca y no hace falta seguir.
+  const R = iaBuscar(ingDia), hay = !!R && !iaNum, sug = iaNum && iaNum.length < 3 ? (R.hoy.length > 2 ? `<p>${R.hoy.length} posibles: siga escribiendo</p>`
+    : R.hoy.map((c) => `<button type="button" onclick="iaElegir(${iaJ(c)})"><b>${esc(c.paciente?.nombre || 's/d')}</b><small>${esc(c.horaProg || '—')} h</small></button>`).join('') || '<p>Nadie de este día. Siga: puede tener turno otro día.</p>') : '';
+  if (iaNum.length === 3 || (iaNum && iaSel !== null)) return `<div aria-live="polite">${iaResHTML()}</div><button type="button" class="ia-ch ia-sig" onclick="iaOtra()">← Buscar a otra persona</button>`;
+  return `<p class="ia-guia">Escriba los <b>últimos 3 números</b> del documento</p>
+    <div class="ia-dni" aria-label="Números escritos: ${iaNum.split('').join(' ') || 'ninguno'}" role="status">${[0, 1, 2].map((i) => `<i${i === iaNum.length ? ' class="v"' : ''}>${iaNum[i] || ''}</i>`).join('')}</div>
+    <div class="ia-sug" aria-live="polite">${sug || '<p>Aparecen los nombres a medida que escribe</p>'}</div>
+    <div class="ia-tec">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" onclick="iaTecla('${n}')">${n}</button>`).join('')}<span></span><button type="button" onclick="iaTecla('0')">0</button><button type="button" onclick="iaTecla('b')" ${iaNum ? '' : 'disabled'}>Borrar</button></div>
+    <label class="ia-ape" for="ia-q">O por apellido<input id="ia-q" type="search" autocomplete="off" placeholder="Apellido" value="${esc(iaQ)}" oninput="iaEscribe(this.value)"></label>
+    <div id="ia-res" aria-live="polite">${hay ? iaResHTML() : ''}</div>`;
+}
+function iaEscribe(v) { iaQ = v; iaNum = ''; iaSel = null; iaMas = false; const el = $('ia-res'); if (el) el.innerHTML = iaResHTML(); }
+function iaTecla(n) { iaQ = ''; iaSel = null; iaMas = false; if (n === 'b') iaNum = iaNum.slice(0, -1); else if (iaNum.length < 3) iaNum += n; renderIngresos(); if (iaNum.length === 3) window.scrollTo(0, 0); }
+function iaElegir(id) { iaSel = id; iaMas = false; renderIngresos(); window.scrollTo(0, 0); }
+function iaOtra() { iaNum = ''; iaQ = ''; iaSel = null; iaMas = false; renderIngresos(); window.scrollTo(0, 0); }
+/* De a uno: también se pasa deslizando la ficha hacia la izquierda (el botón hace lo mismo). */
+let iaDedo = null;
+document.addEventListener('touchstart', (e) => { iaDedo = view === 'ingresos' && ingModo === 'uno' && e.touches.length === 1 && e.target.closest && e.target.closest('.ia-carta') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+document.addEventListener('touchend', (e) => {
+  if (!iaDedo) return; const t = e.changedTouches[0], dx = t.clientX - iaDedo[0], dy = Math.abs(t.clientY - iaDedo[1]); iaDedo = null;
+  if (dx < -80 && dy < 50 && document.querySelector('.ia-carta .ia-sig') && !document.querySelector('.overlay.open')) iaSiguiente();
+}, { passive: true });
+/* En la PC los números también se escriben con el teclado. */
+document.addEventListener('keydown', (e) => {
+  if (view !== 'ingresos' || ingModo !== 'llego' || (jefe && !admis) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '') || document.querySelector('.overlay.open')) return;
+  if (/^[0-9]$/.test(e.key)) { if (iaNum.length === 3) iaNum = ''; iaTecla(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); iaTecla('b'); } else if (e.key === 'Escape') iaOtra();
+});
+function iaTabs() {
+  return `<nav class="ia-tabs" aria-label="Forma de atender">${[['lista', 'Lista corta'], ['uno', 'De a uno'], ['llego', 'Llegó alguien']].map(([m, t]) => `<button type="button" aria-pressed="${ingModo === m}" onclick="iaModo('${m}')">${t}</button>`).join('')}</nav>`;
+}
+function iaDias() {
+  const h = hoyISO(), m = sumarDias(h, 1), d = ingDia, otro = d !== h && d !== m;
+  return `<div class="ia-dias"><button type="button" aria-pressed="${d === h}" onclick="iaDia('${h}')">Hoy</button><button type="button" aria-pressed="${d === m}" onclick="iaDia('${m}')">Mañana</button><input type="date" class="${otro ? 'on' : ''}" aria-label="Otro día" value="${d}" onchange="iaDia(this.value)"></div>`;
+}
+function renderIngSimple(lista, listo) {
+  const foco = document.activeElement && document.activeElement.id === 'ia-q' ? document.activeElement.selectionStart : null;
+  const env = camasEnvio(hoyISO()), L = lista.slice().sort(iaHora);
+  // Una respuesta a la Jefatura a medio escribir no se borra si llega un dato de otro equipo.
+  const bor = {}; document.querySelectorAll('#main .cq-f input').forEach((i) => { if (i.value) bor[i.id] = [i.value, i === document.activeElement]; });
+  $('main').innerHTML = `<div class="ia"><header class="ia-cab"><h1>Ingresos</h1>${iaDias()}</header>${iaTabs()}
+    ${env && !env.recibido ? `<div class="ia-env"><span>Enfermería envió el mapa de camas a las ${esc(String(env.t || '').slice(11, 16))} h</span><button type="button" onclick="camasRecibido('${hoyISO()}')">Recibido</button></div>` : ''}
+    ${consultasRecibidasHTML('adm')}
+    ${listo && ingModo !== 'llego' ? iaDiaHTML(L) : ''}<div class="ia-cuerpo">${ingModo === 'uno' ? iaUnoHTML(L, listo) : ingModo === 'llego' ? iaLlegoHTML(listo) : iaListaHTML(L, listo)}</div>
+    <footer class="ia-pie"><button type="button" onclick="go('camas')">Mapa de camas</button><button type="button" onclick="iaModo('completa')">Ver todo el detalle</button></footer></div>`;
+  Object.keys(bor).forEach((id) => { const i = $(id); if (i) { i.value = bor[id][0]; if (bor[id][1]) i.focus(); } });
+  if (foco !== null) { const i = $('ia-q'); if (i) { i.focus(); try { i.setSelectionRange(foco, foco); } catch (e) {} } }
+}
 function renderIngresos() {
   if (view === 'ingresos' && ingresosAbierto !== ingDia + '|' + view) { ingresosAbierto = ingDia + '|' + view; setTimeout(() => { try { ciCopiasPendientes(); } catch (e) {} }, 0); }
   // 3.30 · La Jefatura de Quirófanos solo mira: su propia pantalla, sin botones que cambien nada.
   if (jefe && !admis) { renderIngresosJefe(); return; }
   const hoy = hoyISO();
   if (!ingDia) ingDia = hoy;
+  const listo = sesDiaListo(ingDia); sesPintar();   // 3.58.15 · nunca una ficha sin nombre
   const d = ingDia;
   const env = camasEnvio(hoy);
   const R = camasResumen();
-  const lista = DB.cirugias.filter((c) => c.fecha === d && ['pendiente', 'validada', 'confirmada', 'en_curso', 'realizada'].includes(c.estado)).sort(ordenPrelacion);
+  const lista = !listo ? [] : DB.cirugias.filter((c) => !c._pub && c.fecha === d && ['pendiente', 'validada', 'confirmada', 'en_curso', 'realizada'].includes(c.estado)).sort(ordenPrelacion);
+  if (ingModo !== 'completa') { renderIngSimple(lista, listo); return; }   // 3.60
   const fila = (c) => {
     const k = camaDe(c), S = k ? SECTORES_CAMA[k.s] : null;
     const aut = authOk(c), rc = rcActivo(c);
@@ -23497,6 +24079,7 @@ function renderIngresos() {
         <button class="btn btn-sm ${d === sumarDias(hoy, 1) ? 'btn-blue' : 'btn-outline'}" onclick="ingDia='${sumarDias(hoy, 1)}';renderIngresos()">Mañana</button>
         <input type="date" value="${d}" onchange="ingDia=this.value;renderIngresos()" style="padding:8px 10px;border-radius:10px;border:1px solid var(--line);font-family:inherit">
       </div></div>
+    ${iaTabs()}
     <div class="cm-envio ${env ? (env.recibido ? 'ok' : 'env') : ''}" style="cursor:pointer" onclick="if(!event.target.closest('button'))go('camas')">
       <span class="cm-envio-i">${env ? (env.recibido ? '✅' : '📥') : '⏰'}</span>
       <div><b>${env ? (env.recibido ? `Mapa de camas recibido · ${esc(env.recibido.por || '')} · ${esc(String(env.recibido.t || '').slice(11, 16))} h` : `Enfermería envió el mapa de camas a las ${esc(String(env.t || '').slice(11, 16))} h`) : 'Todavía no llegó el mapa de camas de hoy'}</b>
@@ -23513,7 +24096,7 @@ function renderIngresos() {
       if (!L.length) return '';
       const sinCamaN = L.filter((c) => !camaDe(c) && camaPuedeCargarse(c)).length;
       return `<section class="ing-sec${a === 'endo' ? ' endo-sec' : ''}"><header><b>${esc(PARTE_AREAS[a].b)}</b><span>${L.length} paciente${L.length === 1 ? '' : 's'}${sinCamaN ? ` · <em>${sinCamaN} sin cama</em>` : ''}${a === 'endo' ? ' · confirma Admisión · sin cama' : ''}</span></header>${a === 'endo' ? enChipsHTML(L) : ''}${L.map(fila).join('')}</section>`;
-    }).join('') || `<div class="empty">No hay pacientes programados para el ${fmtFecha(d)}.</div>`}
+    }).join('') || (listo ? `<div class="empty">No hay pacientes programados para el ${fmtFecha(d)}.</div>` : sesEsperaHTML())}
     <p class="form-note">La cama se anota desde la víspera. Al guardarla, en el mapa pasa a rojo y se imprime la pulsera. Las endoscopías son ambulatorias: no llevan cama, solo la pulsera, y quedan confirmadas con su autorización (no pasan por la Jefatura de Quirófanos). Una cirugía que no se interna (por ejemplo, con anestesia local) se marca con «🚶 Sin cama · ambulatoria»: tampoco lleva cama, solo la pulsera.</p>`;
 }
 /* 3.33 · Lo que Admisión tiene para autorizar, de hoy en adelante (el número de la solapa). */
@@ -23567,7 +24150,7 @@ function enChipsHTML(L) {
 /* 09-11 · Endoscopías ya hechas que Admisión todavía no acreditó (las de guardia), de los últimos 60 días. */
 function admisPorAcreditar() {
   const desde = sumarDias(hoyISO(), -60);
-  return DB.cirugias.filter((c) => c.estado === 'realizada' && (c.fecha || '') >= desde && (authPendienteDiferida(c) || !c.auth))
+  return DB.cirugias.filter((c) => !c._pub && c.estado === 'realizada' && (c.fecha || '') >= desde && (authPendienteDiferida(c) || !c.auth))
     .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || String(a.horaProg || '').localeCompare(String(b.horaProg || '')));
 }
 /* 3.51.7 · Endoscopía suspendida: el aviso va al Jefe/a de Endoscopía (no a la Jefatura de Quirófanos).
@@ -23598,7 +24181,7 @@ function admisPorAutorizar() {
   // 15-11 · El turno NO AUTORIZADO vuelve a la lista si el médico firmó la orden de autorización
   // después del rechazo (turnos rechazados antes de que existiera la orden con el pase).
   const reenviada = (c) => c.auth === 'NO AUTORIZADO' && c.orden && c.orden.firma && String(c.orden.firma.t || '') > String(c.authFecha || '');
-  return DB.cirugias.filter((c) => c.estado === 'pendiente' && (!c.auth || reenviada(c)) && !rcActivo(c) && !turnoProvisional(c) && c.fecha >= hoy)
+  return DB.cirugias.filter((c) => !c._pub && c.estado === 'pendiente' && (!c.auth || reenviada(c)) && !rcActivo(c) && !turnoProvisional(c) && c.fecha >= hoy)
     .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || String(a.horaProg || '').localeCompare(String(b.horaProg || '')));
 }
 /* 3.54 · Pedido de Claudio (19-11): «Procedimientos autorizados». Una vez que Admisión autorizaba,
@@ -23771,6 +24354,8 @@ function renderAutorizados() {
         + bloque(L.filter(esProx), '📅 Para los próximos días', actual ? 'todo lo ya autorizado desde el lunes ' + esc(fmtFecha(sumarDias(dom, 1))) + ' en adelante' : 'autorizados esa semana para más adelante', 'prox'))
         || `<div class="empty">${autBusca ? 'Nada coincide con la búsqueda en esta semana.' : actual ? 'Todavía no hay procedimientos autorizados esta semana.' : 'No hubo procedimientos autorizados esa semana.'}</div>`}
     <p class="form-note">A la vista queda la semana en curso y, aparte, todo lo ya autorizado para los próximos días. Las semanas anteriores no ocupan lugar extra: se leen de la base, tal como quedaron guardadas, solo cuando las pide con «← Anterior» o con «Ir a la semana del…», y no se guardan en este equipo.</p>`;
+  sesPintar();
+  if (sesFaltan() && !jefe) { const b = document.querySelector('.pra-busca'); if (b) { while (b.nextElementSibling) b.nextElementSibling.remove(); b.insertAdjacentHTML('afterend', sesEsperaHTML()); } }   // 3.58.15
   requestAnimationFrame(autCintaCentrar);
 }
 function admisRecordatorios(add) {
@@ -28183,7 +28768,7 @@ function entrarFirebase(mail, clave) {
   if (!cloudOn || typeof firebase === 'undefined' || !firebase.auth) return Promise.resolve({ ok: false, motivo: 'sin-nube' });
   let auth;
   try { auth = firebase.auth(); } catch (e) { return Promise.resolve({ ok: false, motivo: 'sin-nube' }); }
-  return auth.signInWithEmailAndPassword(mail, clave)
+  return paseAsentado().then(() => auth.signInWithEmailAndPassword(mail, clave))   // 3.58.15
     .then(() => ({ ok: true }))
     .catch((e) => {
       const code = (e && e.code) || 'error';
@@ -28206,6 +28791,7 @@ function entrarFirebase(mail, clave) {
 async function crearOEntrarFirebase(mail, clave) {
   if (!cloudOn || typeof firebase === 'undefined' || !firebase.auth) return { ok: false, motivo: 'sin-nube' };
   try {
+    await paseAsentado();   // 3.58.15
     const cred = await firebase.auth().createUserWithEmailAndPassword(mail, clave);
     try { await mandarVerificacion(cred.user); } catch (e) {}
     return { ok: true, creada: true };
@@ -38126,7 +38712,7 @@ function cpPintar() {
   const cab = `<button class="modal-close" onclick="cpCerrar()" aria-label="Cerrar">✕</button>
     <header class="cp-hero"><span>${cp.cama ? 'Urgencia · consentimiento a pie de cama' : 'Admisión y Egresos · consentimiento informado'}</span><h2>${esc(cp.quien.nombre || pa.nombre || 'Paciente')}</h2>
       <p>${cp.quien.rep ? `Representante legal de ${esc(cp.quien.paciente)} · ` : ''}${esc(c.procedimiento || '')}<br>${esc(fmtDiaLargo(c.fecha))} · ${esc(c.horaProg || '—')} h · ${esc(c.quirofano || '')}</p></header>
-    <div class="cp-e ${e ? 'ok' : 'no'}">${e ? `📱 Lo aceptó en su pase el ${esc(fmtDT(e.t))} (firma electrónica).` : cp.cama ? '🛏 Es una urgencia: léanlo juntos ahora, completo, y responda sus dudas antes de que firme.' : '📱 No lo aceptó en su pase: léanlo juntos ahora, completo, antes de firmar.'}</div>${!p && ciPresPosterior(c) ? `<div class="cp-e no">⚠️ ${esEndo(c) ? 'El estudio' : 'El procedimiento'} ya se hizo. La firma se puede asentar igual, pero queda registrada como <b>posterior al procedimiento</b> (en el historial y en la constancia).</div>` : ''}`;
+    ${p && !e ? '' : `<div class="cp-e ${e ? 'ok' : 'no'}">${e ? `📱 Lo aceptó en su pase el ${esc(fmtDT(e.t))} (firma electrónica).` : cp.cama ? '🛏 Es una urgencia: léanlo juntos ahora, completo, y responda sus dudas antes de que firme.' : '📱 No lo aceptó en su pase: léanlo juntos ahora, completo, antes de firmar.'}</div>`}${!p && ciPresPosterior(c) ? `<div class="cp-e no">⚠️ ${esEndo(c) ? 'El estudio' : 'El procedimiento'} ya se hizo. La firma se puede asentar igual, pero queda registrada como <b>posterior al procedimiento</b> (en el historial y en la constancia).</div>` : ''}`;
   if (p) {
     $('cp-modal').innerHTML = cab + `<div class="cp-hecho"><b>${p.via === 'excepcion' ? '⚠️ Excepción por emergencia asentada' : `✓ Firmado de puño y letra${p.lugar === 'cama' ? ' a pie de cama' : ''}`}</b>
       ${p.via === 'excepcion' ? `<p>${esc(p.motivo || '')}</p>` : p.via === 'pantalla' && p.img ? `<img src="${p.img}" alt="Firma">` : '<p>Firmó el ejemplar impreso con lapicera: el original quedó en la historia clínica.</p>'}
